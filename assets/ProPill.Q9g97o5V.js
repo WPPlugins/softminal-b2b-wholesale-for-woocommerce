@@ -1,0 +1,1 @@
+import{G as e,x as t,zt as n}from"./vue.esm-bundler.C9ZCUFRY.js";import{t as r}from"./_plugin-vue_export-helper.BDNMzG2s.js";var i={class:`smb2b-pro-pill`},a=r({__name:`ProPill`,setup(r){return(r,a)=>(e(),t(`span`,i,n(r.$t(`Pro`)),1))}},[[`__scopeId`,`data-v-6e5e09b3`]]);export{a as t};

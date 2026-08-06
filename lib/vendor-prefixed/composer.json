@@ -1,0 +1,20 @@
+{
+    "name": "softminal/pdf-scoped",
+    "description": "Namespace-scoped dompdf PDF stack (prefixed SoftminalB2B\\Vendor) so it cannot collide with libraries bundled by WooCommerce or other plugins.",
+    "license": "proprietary",
+    "autoload": {
+        "classmap": [
+            "dompdf/",
+            "masterminds/",
+            "sabberworm/",
+            "thecodingmachine/"
+        ],
+        "files": [
+            "thecodingmachine/safe/lib/special_cases.php",
+            "thecodingmachine/safe/generated/classobj.php",
+            "thecodingmachine/safe/generated/errorfunc.php",
+            "thecodingmachine/safe/generated/iconv.php",
+            "thecodingmachine/safe/generated/pcre.php"
+        ]
+    }
+}

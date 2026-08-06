@@ -1,0 +1,12 @@
+{
+    "name": "wp-starter/vite",
+    "description": "Vite asset helper for WordPress plugins",
+    "type": "library",
+    "license": "GPL-2.0+",
+    "version": "1.0.0",
+    "autoload": {
+        "psr-4": {
+            "SoftminalB2B\\Vite\\": "src/"
+        }
+    }
+}

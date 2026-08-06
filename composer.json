@@ -1,0 +1,26 @@
+{
+    "name": "softminal/b2b-suite-for-woocommerce",
+    "description": "Real B2B for WooCommerce \u2014 wholesale pricing, company accounts, net terms, quotes, and bulk ordering. One plugin, one price.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0+",
+    "authors": [
+        {
+            "name": "Softminal",
+            "homepage": "https://softminal.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "SoftminalB2B\\": "includes/"
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "lib/vite"
+        }
+    ],
+    "require": {
+        "wp-starter/vite": "^1.0"
+    }
+}

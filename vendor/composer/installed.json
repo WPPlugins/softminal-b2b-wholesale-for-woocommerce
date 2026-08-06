@@ -1,0 +1,31 @@
+{
+    "packages": [
+        {
+            "name": "wp-starter/vite",
+            "version": "1.0.0",
+            "version_normalized": "1.0.0.0",
+            "dist": {
+                "type": "path",
+                "url": "lib/vite",
+                "reference": "9e85db0369409fbf5ce7be9f0f31340b85089b02"
+            },
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "SoftminalB2B\\Vite\\": "src/"
+                }
+            },
+            "license": [
+                "GPL-2.0+"
+            ],
+            "description": "Vite asset helper for WordPress plugins",
+            "transport-options": {
+                "relative": true
+            },
+            "install-path": "../wp-starter/vite"
+        }
+    ],
+    "dev": true,
+    "dev-package-names": []
+}

@@ -1,0 +1,41 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "3612c4323fe2051d625c38a763cc7992",
+    "packages": [
+        {
+            "name": "wp-starter/vite",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "lib/vite",
+                "reference": "9e85db0369409fbf5ce7be9f0f31340b85089b02"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "SoftminalB2B\\Vite\\": "src/"
+                }
+            },
+            "license": [
+                "GPL-2.0+"
+            ],
+            "description": "Vite asset helper for WordPress plugins",
+            "transport-options": {
+                "relative": true
+            }
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {},
+    "platform-dev": {},
+    "plugin-api-version": "2.9.0"
+}
