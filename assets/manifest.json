@@ -298,7 +298,7 @@
     ]
   },
   "resources/admin/main.js": {
-    "file": "main.DwAFGorg.js",
+    "file": "main.BCdER2ab.js",
     "name": "main",
     "src": "resources/admin/main.js",
     "isEntry": true,
@@ -343,7 +343,7 @@
     ],
     "css": [
       "main.OpouK1gK.css",
-      "index.BUfBM0yq.css"
+      "index.JHJ7qdEy.css"
     ]
   },
   "resources/admin/views/Access.vue": {
@@ -640,7 +640,7 @@
     ]
   },
   "resources/admin/views/Registrations.vue": {
-    "file": "Registrations.0KRf68PD.js",
+    "file": "Registrations.BouYpp3f.js",
     "name": "Registrations",
     "src": "resources/admin/views/Registrations.vue",
     "isDynamicEntry": true,
@@ -654,7 +654,7 @@
       "_Pagination.2telzDpW.js"
     ],
     "css": [
-      "Registrations.BOFSGw6o.css"
+      "Registrations.CU9hy5qN.css"
     ]
   },
   "resources/admin/views/TaxVat.vue": {
@@ -723,7 +723,7 @@
     ]
   },
   "resources/admin/views/settings/General.vue": {
-    "file": "General.CmCEJTAs.js",
+    "file": "General.BZx6KB_F.js",
     "name": "General",
     "src": "resources/admin/views/settings/General.vue",
     "isDynamicEntry": true,
@@ -736,11 +736,11 @@
       "__plugin-vue_export-helper.BDNMzG2s.js"
     ],
     "css": [
-      "General.DZhcvBYA.css"
+      "General.O--O2Au0.css"
     ]
   },
   "resources/css/index.css": {
-    "file": "index.BUfBM0yq.css",
+    "file": "index.JHJ7qdEy.css",
     "name": "index",
     "names": [
       "index.css"

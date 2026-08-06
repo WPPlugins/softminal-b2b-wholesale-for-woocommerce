@@ -4,7 +4,7 @@ Tags: wholesale, b2b, wholesale pricing, trade, bulk order
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -123,6 +123,10 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 12. Hidden prices — require an approved trade account before prices and add-to-cart appear.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fixed: registration setup text referred to a non-existent editor block — the registration form is added with the `[smb2b_registration]` shortcode.
+* Fixed: minor paragraph spacing in the admin screens.
 
 = 1.0.0 =
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
