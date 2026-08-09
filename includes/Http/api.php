@@ -142,5 +142,6 @@ Route::middleware('can:read')->group(function () {
         Route::put('purchase-lists/{id}', [PurchaseListsController::class, 'update']);
         Route::delete('purchase-lists/{id}', [PurchaseListsController::class, 'destroy']);
         Route::post('purchase-lists/{id}/reorder', [PurchaseListsController::class, 'reorder']);
+        Route::post('purchase-lists/{id}/share', [PurchaseListsController::class, 'share']);
     });
 });

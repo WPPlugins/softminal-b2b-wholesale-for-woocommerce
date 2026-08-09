@@ -34,6 +34,10 @@ class TaxToggle
 
         self::$registered = true;
 
+        // Default ON lives in Settings::$defaults (not seeded here — init is
+        // skipped entirely on tax-disabled stores, which would leave the
+        // settings screen contradicting the documented default).
+
         // A click on the toggle lands as a query arg; store it and redirect clean.
         add_action('template_redirect', [self::class, 'handleClick']);
 
@@ -58,13 +62,22 @@ class TaxToggle
      */
     public static function displayMode($value)
     {
-        if (is_admin() || Context::forUser()->isRetail()) {
+        if (is_admin() || !self::enabled() || Context::forUser()->isRetail()) {
             return $value;
         }
 
         $choice = self::choice();
 
         return $choice !== '' ? $choice : $value;
+    }
+
+    /**
+     * Merchant kill-switch (1.2.0): some stores want one fixed display.
+     * Stored yes/no; anything unset counts as ON so upgrades change nothing.
+     */
+    private static function enabled(): bool
+    {
+        return \SoftminalB2B\Services\Settings::get('tax_toggle_enabled', 'yes') !== 'no';
     }
 
     /**
@@ -89,7 +102,7 @@ class TaxToggle
 
     public static function render(): void
     {
-        if (Context::forUser()->isRetail()) {
+        if (!self::enabled() || Context::forUser()->isRetail()) {
             return;
         }
 

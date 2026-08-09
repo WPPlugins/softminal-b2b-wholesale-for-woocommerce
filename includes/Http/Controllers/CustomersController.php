@@ -117,6 +117,7 @@ class CustomersController extends Controller
             'orders'         => $this->orderCount($id),
             'total_spent'    => $this->totalSpent($id),
             'since'          => get_userdata($id) ? mysql2date('Y-m-d', $user->user_registered) : '',
+            'preview_url'    => \SoftminalB2B\Storefront\ViewAsCustomer::previewUrl($id),
         ];
     }
 

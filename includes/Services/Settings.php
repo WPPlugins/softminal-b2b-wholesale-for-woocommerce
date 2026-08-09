@@ -25,6 +25,10 @@ class Settings
 
         // Pricing display (week 2-3)
         'price_display_suffix'       => '',
+        // Ex/Inc VAT storefront switch (1.2.0) — ON unless the merchant
+        // turns it off; a default here keeps the settings screen and the
+        // runtime in agreement without any seeding code.
+        'tax_toggle_enabled'         => 'yes',
         'show_savings_badge'         => 'yes',
         'tax_display_b2b'            => 'excl',
 

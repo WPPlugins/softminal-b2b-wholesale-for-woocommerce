@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Plugin Basic Information
-define('SMB2B_VERSION', '1.1.0');
+define('SMB2B_VERSION', '1.2.0');
 define('SMB2B_DIR', plugin_dir_path(dirname(__FILE__)));
 define('SMB2B_URL', plugin_dir_url(dirname(__FILE__)));
 define('SMB2B_PLUGIN_BASE', plugin_basename(dirname(__FILE__)));
@@ -22,7 +22,7 @@ define('SMB2B_TABLE_PREFIX', 'smb2b_');
 
 // Schema version — bump whenever includes/Install.php table definitions change.
 // Core owns ALL migrations, including the Pro add-on's tables (IMPLEMENTATION §1).
-define('SMB2B_DB_VERSION', '1.4.0');
+define('SMB2B_DB_VERSION', '1.5.0');
 
 // API Information — namespace is `smb2b/v1` per IMPLEMENTATION §2. This is a
 // published contract once Pro ships; changing it later breaks integrations.

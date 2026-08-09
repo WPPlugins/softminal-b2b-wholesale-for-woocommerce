@@ -4,7 +4,7 @@ Tags: wholesale, b2b, wholesale pricing, trade, bulk order
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -124,21 +124,34 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 
 == Changelog ==
 
-= 1.1.0 — 2026-08-09 =
+= 1.2.0 =
+* New: Shared purchase lists (Pro) — share a saved list with your company so colleagues can load and reorder it; only the owner can edit it.
+* New: View shop as… — preview your storefront as any customer, a customer group, or a logged-out guest straight from the admin bar. The preview follows you from page to page and shows exactly their prices, catalogue and payment options.
+* New: Quantity-discount progress bar (Pro) — "Add N more to pay X each" on product pages, based on what is already in the cart.
+* New: You can now turn the Ex/Inc VAT price switch off (Settings → General).
+* Improved: your quote history is paginated.
+* Fixed: bulk ordering grids and discount tables now follow your tax display setting, so prices always match the product price shown beside them.
+* Fixed: privately hidden variations no longer appear in the bulk ordering grid.
+* Fixed: clearer reasons when a grid line cannot be added because of quantity limits.
+
+= 1.1.0 =
 * New: A simple table to order multiple sizes and colors at once. Copy-paste directly from Excel and add everything to your cart in one click.
 * New: Quantity discount tables now update automatically when customers select different options.
 * New: Order Approvals — easily review, approve, or reject orders held by spending limits right from your dashboard.
 * New: Quote Notifications — email alerts now send automatically when new quote messages arrive, and pending quotes are clearly flagged for your reply.
 * Fixed: Pending-quotes counter always displayed zero.
 
-= 1.0.1 — 2026-08-07 =
+= 1.0.1 =
 * Fixed: registration setup text referred to a non-existent editor block — the registration form is added with the `[smb2b_registration]` shortcode.
 * Fixed: minor paragraph spacing in the admin screens.
 
-= 1.0.0 — 2026-08-07 =
+= 1.0.0 =
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Adds shared company purchase lists, the View-shop-as preview, a quantity-discount progress bar and tax-display fixes. Includes a small database update, applied automatically.
 
 = 1.1.0 =
 Adds the Bulk Ordering Grid (Pro), Variation Price Breaks, an Order Approvals page and quote notifications. Safe update; no data changes.

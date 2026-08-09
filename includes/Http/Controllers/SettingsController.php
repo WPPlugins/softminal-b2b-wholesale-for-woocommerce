@@ -29,6 +29,7 @@ class SettingsController extends Controller
         'registration_default_group'  => 'int',
         'price_display_suffix'        => 'text',
         'show_savings_badge'          => 'bool',
+        'tax_toggle_enabled'          => 'bool',
         'bulk_order_page_size'        => 'int',
         'bulk_order_show_thumbnails'  => 'bool',
         'bulk_order_show_sku'         => 'bool',

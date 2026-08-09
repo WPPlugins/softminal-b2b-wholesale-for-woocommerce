@@ -85,8 +85,9 @@ class BulkOrderForm
         $userId = get_current_user_id();
 
         // Bulk ordering is for buyers who can see their prices. Guests and
-        // pending applicants are shown a prompt, not the form.
-        if (!is_user_logged_in()) {
+        // pending applicants are shown a prompt, not the form — and a guest
+        // PREVIEW must see exactly what a guest sees.
+        if (!is_user_logged_in() || ViewAsCustomer::isGuestPreview()) {
             return self::notice(
                 __('Please log in to use the bulk order form.', 'softminal-b2b-wholesale-for-woocommerce'),
                 function_exists('wc_get_page_permalink') ? wc_get_page_permalink('myaccount') : ''

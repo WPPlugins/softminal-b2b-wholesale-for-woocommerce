@@ -102,6 +102,22 @@ class Context
             }
         }
 
+        /**
+         * Lets "view as" (A7) preview the shop as a member of a given group
+         * without touching the viewer's real assignment. Return a positive
+         * group id to force it, null to leave the resolution alone, or 0 to
+         * clear the group (simulate retail).
+         *
+         * @param int|null $groupId The resolved group (company override,
+         *                          assignment or none).
+         * @param int      $userId
+         */
+        $forced = apply_filters('smb2b_pricing_context_group', $groupId, $userId);
+
+        if ($forced !== null) {
+            $groupId = is_numeric($forced) && (int) $forced > 0 ? (int) $forced : null;
+        }
+
         $slug     = null;
         $settings = [];
 

@@ -654,7 +654,11 @@ class QuantityRules
             : self::forProduct((int) $id);
     }
 
-    private static function cartQuantityFor(int $productId, int $variationId): int
+    /**
+     * Public seam: Pro's tier progress bar reads the same cart quantity the
+     * rule engine enforces, so the nudge can never disagree with checkout.
+     */
+    public static function cartQuantityFor(int $productId, int $variationId): int
     {
         if (!function_exists('WC') || !WC()->cart) {
             return 0;

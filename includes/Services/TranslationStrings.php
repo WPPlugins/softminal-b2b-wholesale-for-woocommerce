@@ -397,6 +397,7 @@ class TranslationStrings
             'Orders' => __('Orders', 'softminal-b2b-wholesale-for-woocommerce'),
             'Total spent' => __('Total spent', 'softminal-b2b-wholesale-for-woocommerce'),
             'Customer since' => __('Customer since', 'softminal-b2b-wholesale-for-woocommerce'),
+            'View as' => __('View as', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %s: dynamic value(s) inserted at runtime */
             'Remove %1$s from %2$s?' => __('Remove %1$s from %2$s?', 'softminal-b2b-wholesale-for-woocommerce'),
             'their group' => __('their group', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1146,6 +1147,8 @@ class TranslationStrings
             'Paste this onto any page to show the trade-account application form.' => __('Paste this onto any page to show the trade-account application form.', 'softminal-b2b-wholesale-for-woocommerce'),
             'How prices are shown' => __('How prices are shown', 'softminal-b2b-wholesale-for-woocommerce'),
             'Show B2B customers how much they save' => __('Show B2B customers how much they save', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Let B2B customers switch between ex-VAT and inc-VAT prices' => __('Let B2B customers switch between ex-VAT and inc-VAT prices', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Shows a small Ex/Inc VAT switch on the shop and product pages. Only appears when your store charges tax.' => __('Shows a small Ex/Inc VAT switch on the shop and product pages. Only appears when your store charges tax.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Text after the price (optional)' => __('Text after the price (optional)', 'softminal-b2b-wholesale-for-woocommerce'),
             'ex. VAT' => __('ex. VAT', 'softminal-b2b-wholesale-for-woocommerce'),
             'Invoice business details' => __('Invoice business details', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1404,6 +1407,11 @@ class TranslationStrings
             'deleteList'        => __('Delete', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %s: the list name */
             'listDeleteConfirm' => __('Delete the list “%s”?', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: the colleague who shared the list */
+            'sharedBy'          => __('Shared by %s', 'softminal-b2b-wholesale-for-woocommerce'),
+            'sharedBadge'       => __('Shared', 'softminal-b2b-wholesale-for-woocommerce'),
+            'shareList'         => __('Share with your company', 'softminal-b2b-wholesale-for-woocommerce'),
+            'unshareList'       => __('Make personal', 'softminal-b2b-wholesale-for-woocommerce'),
         ];
     }
 
@@ -1426,6 +1434,11 @@ class TranslationStrings
             'deleteList'        => __('Delete', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %s: the list name */
             'listDeleteConfirm' => __('Delete the list “%s”?', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: the colleague who shared the list */
+            'sharedBy'          => __('Shared by %s', 'softminal-b2b-wholesale-for-woocommerce'),
+            'sharedBadge'       => __('Shared', 'softminal-b2b-wholesale-for-woocommerce'),
+            'shareList'         => __('Share with your company', 'softminal-b2b-wholesale-for-woocommerce'),
+            'unshareList'       => __('Make personal', 'softminal-b2b-wholesale-for-woocommerce'),
         ];
     }
 }

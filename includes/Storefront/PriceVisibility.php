@@ -62,7 +62,8 @@ class PriceVisibility
             return false;
         }
 
-        $hidden = !is_user_logged_in();
+        // Guest preview must show what a real guest sees — hidden prices too.
+        $hidden = !is_user_logged_in() || ViewAsCustomer::isGuestPreview();
 
         /**
          * Lets Pro extend hiding to catalogue-mode and per-group visibility

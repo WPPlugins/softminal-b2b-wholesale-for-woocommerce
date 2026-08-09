@@ -16,6 +16,7 @@ if (!defined('ABSPATH')) {
  *
  * @property int|null $id
  * @property int      $user_id
+ * @property int|null $company_id NULL = personal; set = shared with that company
  * @property string   $name
  * @property array    $items
  */
@@ -26,6 +27,7 @@ class PurchaseList extends Model
 
     protected $fillable = [
         'user_id',
+        'company_id',
         'name',
         'items',
     ];

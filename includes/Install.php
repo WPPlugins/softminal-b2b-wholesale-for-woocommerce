@@ -305,15 +305,19 @@ class Install
         // are a JSON array of {product_id, variation_id, quantity} — a list is
         // always read and written as a whole snapshot, so a child table would be
         // needless joins. Reorder re-prices live, so no price is stored here.
+        // company_id (DB 1.5.0): NULL = personal; set = shared with that
+        // company, visible to every member (Pro concept, core owns the schema).
         $sql[] = "CREATE TABLE {$p}purchase_lists (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             user_id BIGINT UNSIGNED NOT NULL,
+            company_id BIGINT UNSIGNED NULL,
             name VARCHAR(191) NOT NULL,
             items LONGTEXT NOT NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             PRIMARY KEY  (id),
-            KEY user_lookup (user_id)
+            KEY user_lookup (user_id),
+            KEY company_lookup (company_id)
         ) {$charset};";
 
         return $sql;

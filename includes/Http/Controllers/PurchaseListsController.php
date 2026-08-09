@@ -26,16 +26,79 @@ class PurchaseListsController extends Controller
     private const MAX_LISTS = 100;
 
     /**
-     * All of the current buyer's lists, newest first, with their lines so the
-     * client can load one into the table without a second request.
+     * All of the current buyer's lists, newest first, plus lists colleagues
+     * have shared with the buyer's company (Pro companies). Shared lists carry
+     * the owner's name and are read-only for everyone but their owner.
      */
     public function index(\WP_REST_Request $request, $params = [])
     {
-        $lists = PurchaseList::where('user_id', get_current_user_id())
-            ->orderBy('updated_at', 'DESC')
-            ->get();
+        $userId = get_current_user_id();
 
-        return $this->success(['lists' => array_map([$this, 'present'], $lists)]);
+        // get() returns a Collection — flatten to arrays before merging or
+        // mapping (the Ledger once shipped this exact type confusion).
+        $lists = iterator_to_array(PurchaseList::where('user_id', $userId)
+            ->orderBy('updated_at', 'DESC')
+            ->get());
+
+        $companyId = $this->companyId($userId);
+
+        if ($companyId !== null) {
+            $shared = iterator_to_array(PurchaseList::where('company_id', $companyId)
+                ->andWhere('user_id', '!=', $userId)
+                ->orderBy('updated_at', 'DESC')
+                ->get());
+
+            $lists = array_merge($lists, $shared);
+
+            // Keep the documented "newest first" across BOTH sources — the
+            // merge is two independently-sorted blocks otherwise.
+            usort($lists, static function ($a, $b) {
+                return strcmp((string) $b->updated_at, (string) $a->updated_at);
+            });
+        }
+
+        return $this->success([
+            'lists'     => array_map([$this, 'present'], $lists),
+            // The client shows the share toggle only when sharing can work.
+            'can_share' => $companyId !== null,
+        ]);
+    }
+
+    /**
+     * Share a list with the owner's company, or make it personal again.
+     * Owner-only; needs a company membership (a Pro concept resolved through
+     * the same seam pricing uses, so core carries no Pro dependency).
+     */
+    public function share(\WP_REST_Request $request, $params = [])
+    {
+        $list = $this->ownedOrNull($request);
+
+        if (!$list) {
+            return $this->notFound();
+        }
+
+        $shared = filter_var($request->get_param('shared'), FILTER_VALIDATE_BOOLEAN);
+
+        if ($shared) {
+            $companyId = $this->companyId(get_current_user_id());
+
+            if ($companyId === null) {
+                return $this->error(__('Sharing needs a company account.', 'softminal-b2b-wholesale-for-woocommerce'), 422);
+            }
+
+            $list->company_id = $companyId;
+        } else {
+            $list->company_id = null;
+        }
+
+        $list->save();
+
+        return $this->success(
+            ['list' => $this->present($list)],
+            $shared
+                ? __('Shared with your company.', 'softminal-b2b-wholesale-for-woocommerce')
+                : __('This list is personal again.', 'softminal-b2b-wholesale-for-woocommerce')
+        );
     }
 
     /**
@@ -131,7 +194,9 @@ class PurchaseListsController extends Controller
             return $this->error(__('The cart is unavailable right now.', 'softminal-b2b-wholesale-for-woocommerce'), 503);
         }
 
-        $list = $this->ownedOrNull($request);
+        // Reorder is allowed from your own lists AND lists shared with your
+        // company; editing stays owner-only.
+        $list = $this->accessibleOrNull($request);
 
         if (!$list) {
             return $this->notFound();
@@ -181,6 +246,47 @@ class PurchaseListsController extends Controller
         return $list;
     }
 
+    /**
+     * A list the current user may USE: their own, or one shared with their
+     * company. Mutations must keep using ownedOrNull().
+     */
+    private function accessibleOrNull(\WP_REST_Request $request): ?PurchaseList
+    {
+        $id   = absint($request->get_param('id'));
+        $list = $id ? PurchaseList::find($id) : null;
+
+        if (!$list) {
+            return null;
+        }
+
+        $userId = get_current_user_id();
+
+        if ((int) $list->user_id === $userId) {
+            return $list;
+        }
+
+        $companyId = $this->companyId($userId);
+
+        if ($companyId !== null && (int) $list->company_id === $companyId) {
+            return $list;
+        }
+
+        return null;
+    }
+
+    /**
+     * The user's company id via the same seam pricing uses (Pro answers it;
+     * null on free or for buyers outside a company).
+     */
+    private function companyId(int $userId): ?int
+    {
+        $membership = apply_filters('smb2b_pricing_context_company', null, $userId);
+
+        return is_array($membership) && !empty($membership['company_id'])
+            ? (int) $membership['company_id']
+            : null;
+    }
+
     private function cleanName($raw): string
     {
         // Trim, strip tags, and cap at the column width (191).
@@ -195,6 +301,13 @@ class PurchaseListsController extends Controller
     private function present(PurchaseList $list): array
     {
         $items = is_array($list->items) ? $list->items : [];
+        $mine  = (int) $list->user_id === get_current_user_id();
+        $owner = '';
+
+        if (!$mine) {
+            $user  = get_userdata((int) $list->user_id);
+            $owner = $user ? $user->display_name : '';
+        }
 
         return [
             'id'         => (int) $list->id,
@@ -202,6 +315,9 @@ class PurchaseListsController extends Controller
             'items'      => $items,
             'item_count' => count($items),
             'updated_at' => $list->updated_at,
+            'shared'     => $list->company_id !== null,
+            'mine'       => $mine,
+            'owner'      => $owner,
         ];
     }
 }
