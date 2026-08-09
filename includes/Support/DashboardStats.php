@@ -347,10 +347,41 @@ class DashboardStats
             return ['quotes' => null];
         }
 
+        // Waiting on the merchant = submitted or in review. (This once counted
+        // a 'pending' status no quote ever has, so it was always 0.)
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-        $pending = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$table}` WHERE status = 'pending'");
+        $pending = (int) $wpdb->get_var("SELECT COUNT(*) FROM `{$table}` WHERE status IN ('submitted', 'review')");
 
-        return ['quotes' => $pending];
+        return array_merge(['quotes' => $pending], self::quoteMessageAttention($table));
+    }
+
+    /**
+     * Open quotes whose latest thread message is the buyer's — a negotiation
+     * waiting on a reply. Null when there is no message table or no threads,
+     * so free stores never see an empty Pro widget.
+     *
+     * @return array<string, int|null>
+     */
+    private static function quoteMessageAttention(string $quotesTable): array
+    {
+        global $wpdb;
+
+        $messages = Install::tableName('quote_messages');
+        if (!self::tableExists($messages)) {
+            return ['quote_messages' => null];
+        }
+
+        // Table names are plugin-owned identifiers from Install::tableName(), not user input.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        $unanswered = (int) $wpdb->get_var(
+            "SELECT COUNT(*) FROM `{$quotesTable}` q
+             JOIN `{$messages}` m ON m.quote_id = q.id
+              AND m.id = (SELECT MAX(id) FROM `{$messages}` WHERE quote_id = q.id)
+             WHERE q.status IN ('submitted', 'review', 'offered')
+               AND m.user_id = q.user_id"
+        );
+
+        return ['quote_messages' => $unanswered > 0 ? $unanswered : null];
     }
 
     /**

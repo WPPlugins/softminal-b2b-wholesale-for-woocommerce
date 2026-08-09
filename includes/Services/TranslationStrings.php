@@ -20,6 +20,7 @@ class TranslationStrings
             self::common(),
             self::dashboard(),
             self::access(),
+            self::approvals(),
             self::bogo(),
             self::companies(),
             self::customers(),
@@ -129,6 +130,7 @@ class TranslationStrings
             'Quick actions' => __('Quick actions', 'softminal-b2b-wholesale-for-woocommerce'),
             'Applications waiting for approval' => __('Applications waiting for approval', 'softminal-b2b-wholesale-for-woocommerce'),
             'Quotes waiting for your reply' => __('Quotes waiting for your reply', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Quote messages awaiting a reply' => __('Quote messages awaiting a reply', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %s: number of accounts (singular) */
             'Overdue on %s account' => __('Overdue on %s account', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %s: number of accounts (plural) */
@@ -144,6 +146,38 @@ class TranslationStrings
      *
      * @return array<string, string>
      */
+    private static function approvals(): array
+    {
+        return [
+            'Order approvals' => __('Order approvals', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Orders held by a spend limit or approval chain. Approve to send the buyer a payment link, or reject to release the reserved stock.' => __('Orders held by a spend limit or approval chain. Approve to send the buyer a payment link, or reject to release the reserved stock.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Order approvals are a Pro feature' => __('Order approvals are a Pro feature', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Set per-order and monthly spend limits for company buyers, and hold orders that exceed them until an approver signs off. Included in B2B Suite Pro.' => __('Set per-order and monthly spend limits for company buyers, and hold orders that exceed them until an approver signs off. Included in B2B Suite Pro.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'No orders waiting for approval' => __('No orders waiting for approval', 'softminal-b2b-wholesale-for-woocommerce'),
+            'When a company order exceeds a spend limit it is held here instead of being paid. Nothing is waiting right now.' => __('When a company order exceeds a spend limit it is held here instead of being paid. Nothing is waiting right now.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Order' => __('Order', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Total' => __('Total', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Held because' => __('Held because', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Spend limit exceeded' => __('Spend limit exceeded', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Placed' => __('Placed', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Approve' => __('Approve', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Reject' => __('Reject', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: order number */
+            'Approve order #%s' => __('Approve order #%s', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: order number */
+            'Reject order #%s' => __('Reject order #%s', 'softminal-b2b-wholesale-for-woocommerce'),
+            'The buyer is emailed a payment link and the order moves on.' => __('The buyer is emailed a payment link and the order moves on.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'The buyer is told the order was declined and the reserved stock is released.' => __('The buyer is told the order was declined and the reserved stock is released.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Note (optional, kept on the order)' => __('Note (optional, kept on the order)', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Why you decided this way…' => __('Why you decided this way…', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Approve order' => __('Approve order', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Reject order' => __('Reject order', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Done.' => __('Done.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Approvals' => __('Approvals', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Orders held for a sign-off' => __('Orders held for a sign-off', 'softminal-b2b-wholesale-for-woocommerce'),
+        ];
+    }
+
     private static function access(): array
     {
         return [
@@ -1018,6 +1052,9 @@ class TranslationStrings
     {
         return [
             'Bulk order form' => __('Bulk order form', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Bulk ordering matrix' => __('Bulk ordering matrix', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Show the spreadsheet-style Size × Color quantity grid on variable product pages for B2B buyers — arrow-key navigation and paste straight from Excel.' => __('Show the spreadsheet-style Size × Color quantity grid on variable product pages for B2B buyers — arrow-key navigation and paste straight from Excel.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Included in B2B Suite Pro.' => __('Included in B2B Suite Pro.', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %s: dynamic value(s) inserted at runtime */
             'How the storefront bulk order table (%s) looks and behaves.' => __('How the storefront bulk order table (%s) looks and behaves.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Save changes' => __('Save changes', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1257,6 +1294,38 @@ class TranslationStrings
             'SEO audit dashboard & generic-alt detection' => __('SEO audit dashboard & generic-alt detection', 'softminal-b2b-wholesale-for-woocommerce'),
             '65+ languages, bring your own API key (Claude / GPT / Gemini)' => __('65+ languages, bring your own API key (Claude / GPT / Gemini)', 'softminal-b2b-wholesale-for-woocommerce'),
             'Learn more' => __('Learn more', 'softminal-b2b-wholesale-for-woocommerce'),
+        ];
+    }
+
+    /**
+     * Bulk ordering matrix (window.smb2bMatrix.i18n). Keyed by short ids.
+     *
+     * @return array<string, string>
+     */
+    public static function matrix(): array
+    {
+        return [
+            'title'      => __('Bulk order', 'softminal-b2b-wholesale-for-woocommerce'),
+            'hint'       => __('Type quantities, use arrow keys to move, or paste a block straight from a spreadsheet.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'quantity'   => __('Quantity', 'softminal-b2b-wholesale-for-woocommerce'),
+            'outOfStock' => __('Out of stock', 'softminal-b2b-wholesale-for-woocommerce'),
+            'addToCart'  => __('Add all to cart', 'softminal-b2b-wholesale-for-woocommerce'),
+            'adding'     => __('Adding…', 'softminal-b2b-wholesale-for-woocommerce'),
+            'clear'      => __('Clear', 'softminal-b2b-wholesale-for-woocommerce'),
+            'viewCart'   => __('View cart', 'softminal-b2b-wholesale-for-woocommerce'),
+            'error'      => __('Something went wrong. Please try again.', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %d: number of units */
+            'unitOne'    => __('%d unit', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %d: number of units */
+            'unitMany'   => __('%d units', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %d: number of items added */
+            'addedOne'   => __('%d item added to your cart.', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %d: number of items added */
+            'addedMany'  => __('%d items added to your cart.', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %d: number of items that could not be added */
+            'failedOne'  => __('%d could not be added — hover the red cell for the reason.', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %d: number of items that could not be added */
+            'failedMany' => __('%d could not be added — hover the red cells for the reasons.', 'softminal-b2b-wholesale-for-woocommerce'),
         ];
     }
 

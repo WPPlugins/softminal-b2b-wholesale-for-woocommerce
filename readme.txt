@@ -4,7 +4,7 @@ Tags: wholesale, b2b, wholesale pricing, trade, bulk order
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -124,14 +124,24 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 
 == Changelog ==
 
-= 1.0.1 =
+= 1.1.0 — 2026-08-09 =
+* New: A simple table to order multiple sizes and colors at once. Copy-paste directly from Excel and add everything to your cart in one click.
+* New: Quantity discount tables now update automatically when customers select different options.
+* New: Order Approvals — easily review, approve, or reject orders held by spending limits right from your dashboard.
+* New: Quote Notifications — email alerts now send automatically when new quote messages arrive, and pending quotes are clearly flagged for your reply.
+* Fixed: Pending-quotes counter always displayed zero.
+
+= 1.0.1 — 2026-08-07 =
 * Fixed: registration setup text referred to a non-existent editor block — the registration form is added with the `[smb2b_registration]` shortcode.
 * Fixed: minor paragraph spacing in the admin screens.
 
-= 1.0.0 =
+= 1.0.0 — 2026-08-07 =
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds the Bulk Ordering Grid (Pro), Variation Price Breaks, an Order Approvals page and quote notifications. Safe update; no data changes.
 
 = 1.0.0 =
 Initial release.
