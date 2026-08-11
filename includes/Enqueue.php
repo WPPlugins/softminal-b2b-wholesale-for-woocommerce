@@ -83,6 +83,15 @@ class Enqueue {
                 'nonce'    => wp_create_nonce('wp_rest'),
                 'debug'    => Vite::isDev(),
                 'userName' => wp_get_current_user()->display_name,
+                // Store currency symbol (decoded to a real glyph, e.g. ৳/$/€) so
+                // price inputs can show the unit — display formatting still comes
+                // from the server via *_html fields.
+                'currency' => function_exists('get_woocommerce_currency_symbol')
+                    ? html_entity_decode(get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8')
+                    : '',
+                // left|right|left_space|right_space — so a price input can place
+                // the symbol on the side the store already uses for prices.
+                'currencyPos' => get_option('woocommerce_currency_pos', 'left'),
                 // The nav badges Pro screens, so it needs the tier before the
                 // first paint. Individual endpoints already return this, but
                 // waiting on one would make the badges pop in after render.

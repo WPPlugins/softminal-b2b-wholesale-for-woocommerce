@@ -36,9 +36,10 @@ class Install
 
         update_option(self::VERSION_OPTION, SMB2B_DB_VERSION);
 
-        // Register the My Account "Purchase Lists" endpoint then flush rewrite
-        // rules once, so its pretty URL resolves without a manual permalink save.
+        // Register the My Account endpoints then flush rewrite rules once, so
+        // their pretty URLs resolve without a manual permalink save.
         \SoftminalB2B\Storefront\PurchaseListsAccount::registerEndpoint();
+        \SoftminalB2B\Storefront\MessageCentre::registerEndpoint();
         flush_rewrite_rules();
     }
 
@@ -86,6 +87,8 @@ class Install
             'credit_accounts',
             'credit_transactions',
             'purchase_lists',
+            'conversations',
+            'messages',
         ];
     }
 
@@ -245,10 +248,12 @@ class Install
             status VARCHAR(20) NOT NULL DEFAULT 'draft',
             expires_at DATETIME NULL,
             order_id BIGINT UNSIGNED NULL,
+            conversation_id BIGINT UNSIGNED NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             PRIMARY KEY  (id),
             KEY user_id (user_id),
+            KEY conversation_id (conversation_id),
             KEY expiry_cron (status, expires_at)
         ) {$charset};";
 
@@ -318,6 +323,52 @@ class Install
             PRIMARY KEY  (id),
             KEY user_lookup (user_id),
             KEY company_lookup (company_id)
+        ) {$charset};";
+
+        // Added in DB 1.6.0. Built-in Communication & Negotiations
+        // ([[project-messaging-feature]]). A conversation is a buyer<->shop
+        // thread that optionally anchors to an order/product/quote (anchor_type
+        // + anchor_id; empty = general). Read state is two cursors — one per
+        // side — holding the id of the last message that side has seen, so
+        // "unread" is a pure id comparison with no per-message flags. The
+        // denormalised last_message_* columns keep the inbox list sortable and
+        // the unread test cheap without touching the messages table. company_id
+        // (Pro) makes the thread readable by every member of that company;
+        // Free always leaves it NULL. Quote threads migrate onto these tables
+        // later (one message model) — quote_messages stays until they do.
+        $sql[] = "CREATE TABLE {$p}conversations (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            subject VARCHAR(191) NOT NULL DEFAULT '',
+            buyer_id BIGINT UNSIGNED NOT NULL,
+            company_id BIGINT UNSIGNED NULL,
+            anchor_type VARCHAR(20) NOT NULL DEFAULT '',
+            anchor_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            status VARCHAR(20) NOT NULL DEFAULT 'open',
+            last_message_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            last_author_type VARCHAR(10) NOT NULL DEFAULT '',
+            last_message_at DATETIME NULL,
+            buyer_last_read_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            shop_last_read_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY buyer_lookup (buyer_id),
+            KEY company_lookup (company_id),
+            KEY inbox (status, last_message_at)
+        ) {$charset};";
+
+        // author_type is 'buyer', 'shop', or 'system' (status transitions and
+        // other events write a system line into the thread so the read cursors
+        // cover events as well as chat — the thread doubles as an audit trail).
+        $sql[] = "CREATE TABLE {$p}messages (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            conversation_id BIGINT UNSIGNED NOT NULL,
+            user_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            author_type VARCHAR(10) NOT NULL DEFAULT 'buyer',
+            body TEXT NOT NULL,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY thread (conversation_id, id)
         ) {$charset};";
 
         return $sql;

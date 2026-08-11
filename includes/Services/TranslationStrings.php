@@ -26,6 +26,7 @@ class TranslationStrings
             self::customers(),
             self::documents(),
             self::groups(),
+            self::messages(),
             self::migrate(),
             self::netTerms(),
             self::onboarding(),
@@ -876,9 +877,10 @@ class TranslationStrings
             /* translators: %s: dynamic value(s) inserted at runtime */
             'Quote #%s' => __('Quote #%s', 'softminal-b2b-wholesale-for-woocommerce'),
             'Product' => __('Product', 'softminal-b2b-wholesale-for-woocommerce'),
-            /* translators: %s: dynamic value(s) inserted at runtime */
-            'Qty %1$s · asked %2$s' => __('Qty %1$s · asked %2$s', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Your price each' => __('Your price each', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %1$s: quantity, %2$s: the buyer's current price per unit */
+            'Qty %1$s · their price %2$s' => __('Qty %1$s · their price %2$s', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Your offer (each)' => __('Your offer (each)', 'softminal-b2b-wholesale-for-woocommerce'),
+            'No line items on this quote.' => __('No line items on this quote.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Offer expires' => __('Offer expires', 'softminal-b2b-wholesale-for-woocommerce'),
             'Message to buyer (optional)' => __('Message to buyer (optional)', 'softminal-b2b-wholesale-for-woocommerce'),
             'Send offer' => __('Send offer', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -888,6 +890,14 @@ class TranslationStrings
             'Write a reply…' => __('Write a reply…', 'softminal-b2b-wholesale-for-woocommerce'),
             'Send' => __('Send', 'softminal-b2b-wholesale-for-woocommerce'),
             'Draft' => __('Draft', 'softminal-b2b-wholesale-for-woocommerce'),
+            'New' => __('New', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Delete' => __('Delete', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Delete quote' => __('Delete quote', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: quote id */
+            'Delete quote #%s?' => __('Delete quote #%s?', 'softminal-b2b-wholesale-for-woocommerce'),
+            'This removes the quote and its items. The conversation thread is kept. This can’t be undone.' => __('This removes the quote and its items. The conversation thread is kept. This can’t be undone.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Only draft, declined, or expired quotes can be deleted.' => __('Only draft, declined, or expired quotes can be deleted.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Quote deleted.' => __('Quote deleted.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Submitted' => __('Submitted', 'softminal-b2b-wholesale-for-woocommerce'),
             'Under review' => __('Under review', 'softminal-b2b-wholesale-for-woocommerce'),
             'Offered' => __('Offered', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1007,7 +1017,8 @@ class TranslationStrings
             'resolved price + the rule trail' => __('resolved price + the rule trail', 'softminal-b2b-wholesale-for-woocommerce'),
             'customer groups and their pricing' => __('customer groups and their pricing', 'softminal-b2b-wholesale-for-woocommerce'),
             'trade accounts and status' => __('trade accounts and status', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Full reference in' => __('Full reference in', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Full reference in the' => __('Full reference in the', 'softminal-b2b-wholesale-for-woocommerce'),
+            'REST API documentation' => __('REST API documentation', 'softminal-b2b-wholesale-for-woocommerce'),
             'Outbound webhooks' => __('Outbound webhooks', 'softminal-b2b-wholesale-for-woocommerce'),
             'Pro' => __('Pro', 'softminal-b2b-wholesale-for-woocommerce'),
             'Push events to your ERP, CRM, or automation the moment they happen — a new registration, a submitted quote, an order awaiting approval, an overdue invoice. Each delivery is signed (' => __('Push events to your ERP, CRM, or automation the moment they happen — a new registration, a submitted quote, an order awaiting approval, an overdue invoice. Each delivery is signed (', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1023,7 +1034,7 @@ class TranslationStrings
             'Not yet delivered' => __('Not yet delivered', 'softminal-b2b-wholesale-for-woocommerce'),
             'Send test' => __('Send test', 'softminal-b2b-wholesale-for-woocommerce'),
             'Delete' => __('Delete', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Full API reference: price resolution, read endpoints and webhook payloads are documented in' => __('Full API reference: price resolution, read endpoints and webhook payloads are documented in', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Full API reference: price resolution, read endpoints and webhook payloads are documented in the' => __('Full API reference: price resolution, read endpoints and webhook payloads are documented in the', 'softminal-b2b-wholesale-for-woocommerce'),
             'Delivery URL' => __('Delivery URL', 'softminal-b2b-wholesale-for-woocommerce'),
             'Events to send' => __('Events to send', 'softminal-b2b-wholesale-for-woocommerce'),
             'Cancel' => __('Cancel', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1086,6 +1097,8 @@ class TranslationStrings
             'e.g. Orders placed before 2pm ship same day. Prices exclude VAT.' => __('e.g. Orders placed before 2pm ship same day. Prices exclude VAT.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Shown in a highlighted note at the top. Basic HTML (links, bold) is allowed.' => __('Shown in a highlighted note at the top. Basic HTML (links, bold) is allowed.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Accent colour' => __('Accent colour', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Match my theme’s colour automatically' => __('Match my theme’s colour automatically', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Using your active theme’s primary colour, where the theme provides one.' => __('Using your active theme’s primary colour, where the theme provides one.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Your B2B storefront colour — buttons, highlights, focus states and the selected-row tint.' => __('Your B2B storefront colour — buttons, highlights, focus states and the selected-row tint.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Also applies to the B2B registration form.' => __('Also applies to the B2B registration form.', 'softminal-b2b-wholesale-for-woocommerce'),
             '(A block placement can override it just for that table.)' => __('(A block placement can override it just for that table.)', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1175,6 +1188,8 @@ class TranslationStrings
         return [
             'Dashboard' => __('Dashboard', 'softminal-b2b-wholesale-for-woocommerce'),
             'Setup progress and what needs attention' => __('Setup progress and what needs attention', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Inbox' => __('Inbox', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Buyer questions and negotiations' => __('Buyer questions and negotiations', 'softminal-b2b-wholesale-for-woocommerce'),
             'Pricing' => __('Pricing', 'softminal-b2b-wholesale-for-woocommerce'),
             'Customer groups' => __('Customer groups', 'softminal-b2b-wholesale-for-woocommerce'),
             'Who gets which pricing' => __('Who gets which pricing', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1207,6 +1222,20 @@ class TranslationStrings
             'Who can see prices and add to cart' => __('Who can see prices and add to cart', 'softminal-b2b-wholesale-for-woocommerce'),
             'Bulk order form' => __('Bulk order form', 'softminal-b2b-wholesale-for-woocommerce'),
             'Display, tools, accent colour and custom CSS' => __('Display, tools, accent colour and custom CSS', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Pages' => __('Pages', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Shortcodes for your B2B storefront pages' => __('Shortcodes for your B2B storefront pages', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Add these shortcodes to any page to place a B2B storefront surface for your buyers.' => __('Add these shortcodes to any page to place a B2B storefront surface for your buyers.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Storefront shortcodes' => __('Storefront shortcodes', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Free' => __('Free', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Pro' => __('Pro', 'softminal-b2b-wholesale-for-woocommerce'),
+            'B2B registration form' => __('B2B registration form', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Where prospects apply for a trade account. Approved applications appear under Registrations.' => __('Where prospects apply for a trade account. Approved applications appear under Registrations.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Bulk / quick order form' => __('Bulk / quick order form', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Buyers set quantities across many products on one screen. Also available as the “B2B bulk order form” editor block.' => __('Buyers set quantities across many products on one screen. Also available as the “B2B bulk order form” editor block.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Buyer message centre' => __('Buyer message centre', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Buyers read and reply to their threads. Also added automatically as a “Messages” tab under My Account.' => __('Buyers read and reply to their threads. Also added automatically as a “Messages” tab under My Account.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Buyer quote centre' => __('Buyer quote centre', 'softminal-b2b-wholesale-for-woocommerce'),
+            'The add-to-quote basket and the buyer’s quotes. Requires Quotes enabled in Settings.' => __('The add-to-quote basket and the buyer’s quotes. Requires Quotes enabled in Settings.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Documents' => __('Documents', 'softminal-b2b-wholesale-for-woocommerce'),
             'PDF documents' => __('PDF documents', 'softminal-b2b-wholesale-for-woocommerce'),
             'Pick a ready-made invoice design' => __('Pick a ready-made invoice design', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1230,6 +1259,8 @@ class TranslationStrings
         return [
             'Dashboard' => __('Dashboard', 'softminal-b2b-wholesale-for-woocommerce'),
             'Settings' => __('Settings', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Unread messages' => __('Unread messages', 'softminal-b2b-wholesale-for-woocommerce'),
+            'New quote requests' => __('New quote requests', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %s: dynamic value(s) inserted at runtime */
             'Theme: %s' => __('Theme: %s', 'softminal-b2b-wholesale-for-woocommerce'),
             'Toggle color theme' => __('Toggle color theme', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1255,6 +1286,7 @@ class TranslationStrings
     {
         return [
             'Help & support' => __('Help & support', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Get Pro' => __('Get Pro', 'softminal-b2b-wholesale-for-woocommerce'),
             'Everything you need to set up B2B Suite, get answers fast, and tell us how it’s going.' => __('Everything you need to set up B2B Suite, get answers fast, and tell us how it’s going.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Dedicated support' => __('Dedicated support', 'softminal-b2b-wholesale-for-woocommerce'),
             'Stuck on group pricing, registration approval or checkout? Our team helps you set it up and troubleshoot — no question is too small.' => __('Stuck on group pricing, registration approval or checkout? Our team helps you set it up and troubleshoot — no question is too small.', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1439,6 +1471,79 @@ class TranslationStrings
             'sharedBadge'       => __('Shared', 'softminal-b2b-wholesale-for-woocommerce'),
             'shareList'         => __('Share with your company', 'softminal-b2b-wholesale-for-woocommerce'),
             'unshareList'       => __('Make personal', 'softminal-b2b-wholesale-for-woocommerce'),
+        ];
+    }
+
+    /**
+     * Buyer message centre (storefront Vue bundle — resources/storefront/messages).
+     *
+     * @return array<string, string>
+     */
+    public static function messagesStorefront(): array
+    {
+        return [
+            'error'              => __('Something went wrong. Please try again.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'loading'            => __('Loading…', 'softminal-b2b-wholesale-for-woocommerce'),
+            'title'              => __('Messages', 'softminal-b2b-wholesale-for-woocommerce'),
+            'newMessage'         => __('New message', 'softminal-b2b-wholesale-for-woocommerce'),
+            'noMessages'         => __('No messages yet. Start a conversation with the store.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'back'               => __('Back', 'softminal-b2b-wholesale-for-woocommerce'),
+            'subject'            => __('Subject', 'softminal-b2b-wholesale-for-woocommerce'),
+            'subjectPlaceholder' => __('What is this about? (optional)', 'softminal-b2b-wholesale-for-woocommerce'),
+            'message'            => __('Message', 'softminal-b2b-wholesale-for-woocommerce'),
+            'messagePlaceholder' => __('Type your message to the store…', 'softminal-b2b-wholesale-for-woocommerce'),
+            'replyPlaceholder'   => __('Write a reply…', 'softminal-b2b-wholesale-for-woocommerce'),
+            'cancel'             => __('Cancel', 'softminal-b2b-wholesale-for-woocommerce'),
+            'send'               => __('Send', 'softminal-b2b-wholesale-for-woocommerce'),
+            'resolved'           => __('Resolved', 'softminal-b2b-wholesale-for-woocommerce'),
+            'open'               => __('Open', 'softminal-b2b-wholesale-for-woocommerce'),
+            'refresh'            => __('Refresh', 'softminal-b2b-wholesale-for-woocommerce'),
+            'newMessages'        => __('New messages', 'softminal-b2b-wholesale-for-woocommerce'),
+            'sendHint'           => __('Enter to send · Shift+Enter for a new line', 'softminal-b2b-wholesale-for-woocommerce'),
+            'items'              => __('items', 'softminal-b2b-wholesale-for-woocommerce'),
+            'expires'            => __('expires', 'softminal-b2b-wholesale-for-woocommerce'),
+        ];
+    }
+
+    /**
+     * Admin Messages inbox (views/Messages.vue), the TopNav bell, and the nav
+     * entry. Keyed by the English source, like every other admin section, so the
+     * Vue `$t()` calls resolve and make-pot can extract them.
+     *
+     * @return array<string, string>
+     */
+    private static function messages(): array
+    {
+        return [
+            'Messages' => __('Messages', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Answer buyer questions and negotiations' => __('Answer buyer questions and negotiations', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Questions and negotiations from your trade customers. Reply here and the buyer is emailed; resolve a thread once it is handled.' => __('Questions and negotiations from your trade customers. Reply here and the buyer is emailed; resolve a thread once it is handled.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Search subjects…' => __('Search subjects…', 'softminal-b2b-wholesale-for-woocommerce'),
+            'All' => __('All', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Open' => __('Open', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Resolved' => __('Resolved', 'softminal-b2b-wholesale-for-woocommerce'),
+            'No conversations yet' => __('No conversations yet', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of unread messages */
+            '%s new' => __('%s new', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Select a conversation to read and reply.' => __('Select a conversation to read and reply.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Reopen' => __('Reopen', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Mark resolved' => __('Mark resolved', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Write a reply…' => __('Write a reply…', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Enter to send · Shift+Enter for a new line' => __('Enter to send · Shift+Enter for a new line', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Send reply' => __('Send reply', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Refresh' => __('Refresh', 'softminal-b2b-wholesale-for-woocommerce'),
+            'New messages' => __('New messages', 'softminal-b2b-wholesale-for-woocommerce'),
+            'items' => __('items', 'softminal-b2b-wholesale-for-woocommerce'),
+            'expires' => __('expires', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Order' => __('Order', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Convert to quote' => __('Convert to quote', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Converted to a quote.' => __('Converted to a quote.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Loading…' => __('Loading…', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Conversation' => __('Conversation', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Delete' => __('Delete', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Delete conversation?' => __('Delete conversation?', 'softminal-b2b-wholesale-for-woocommerce'),
+            'This permanently removes the conversation and all its messages. This can’t be undone.' => __('This permanently removes the conversation and all its messages. This can’t be undone.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Conversation deleted.' => __('Conversation deleted.', 'softminal-b2b-wholesale-for-woocommerce'),
         ];
     }
 }

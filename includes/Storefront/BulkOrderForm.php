@@ -246,7 +246,10 @@ class BulkOrderForm
     {
         $css = '';
 
-        $accent = sanitize_hex_color((string) Settings::get('bulk_order_accent', ''));
+        // A stored hex wins; empty means "match the theme" — resolve the
+        // merchant's own theme colour rather than defaulting to ours.
+        $stored = (string) Settings::get('bulk_order_accent', '');
+        $accent = $stored !== '' ? sanitize_hex_color($stored) : \SoftminalB2B\Support\ThemeColor::accent();
         if ($accent) {
             $css .= ".smb2b-bulk{--sb-pri:{$accent}}\n";
         }

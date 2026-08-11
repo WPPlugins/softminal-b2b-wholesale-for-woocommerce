@@ -4,7 +4,7 @@ Tags: wholesale, b2b, wholesale pricing, trade, bulk order
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -33,6 +33,8 @@ WooCommerce is a trademark of Automattic Inc. Softminal B2B Suite for WooCommerc
 * **Net terms & credit** — offer pay-on-account at checkout, set a credit limit per company, and send statements and overdue reminders automatically.
 
 * **Request a quote** — let buyers build a quote basket and negotiate; an accepted quote converts straight to an order.
+
+* **Buyer messaging** — customers message you from their account, and you reply from one unified Inbox in the admin where general questions and quote negotiations live together, each thread flagged when it needs you. Basic buyer↔merchant messaging is free.
 
 * **Minimum, maximum and pack quantities** — enforce order quantities per product, per category or order-wide, shown clearly at the shop, cart and checkout.
 
@@ -121,8 +123,21 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 10. Bulk order form — a fast order pad for buyers, plus quick order by SKU or CSV.
 11. PDF invoices — choose from ready-made invoice designs and attach them to order emails.
 12. Hidden prices — require an approved trade account before prices and add-to-cart appear.
+13. Buyer messaging — answer customers from one unified Inbox; unread conversations are flagged in the menu and in the thread list, so nothing waiting on you is missed.
+14. Request a quote — review a buyer's request, send line-price offers with an expiry, and negotiate in the attached conversation; new requests are badged "New".
 
 == Changelog ==
+
+= 1.3.0 =
+* New: Buyer messaging — customers can message you from their account, and you answer from a new Inbox in the admin. Basic buyer↔merchant messaging is free.
+* New: One Inbox for everything — general questions and quote negotiations now live together, each thread flagged when it needs your reply.
+* New: Turn a conversation into a quote (Pro) — one click converts a buyer's question into a draft quote, carrying the whole chat across.
+* New: Pages settings tab — copy every storefront shortcode ([smb2b_registration], [smb2b_bulk_order], [smb2b_messages], [smb2b_quotes]) from one place.
+* New: Storefront accent colour now matches your theme automatically (Settings → Bulk order form), or set your own.
+* Improved: the bulk order form uses numbered pagination.
+* Improved: the messages Inbox loads more conversations as you scroll, and you can delete a thread.
+* Improved: quote requests waiting on you show a "New" badge; draft, declined and expired quotes can be deleted.
+* Fixed: several storefront and admin polish issues — message-centre button visibility, the quote centre for shop managers, the import results table, and dark-mode readability in dropdown menus and notifications.
 
 = 1.2.0 =
 * New: Shared purchase lists (Pro) — share a saved list with your company so colleagues can load and reorder it; only the owner can edit it.
@@ -149,6 +164,9 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Adds buyer messaging and a unified Inbox, one-click convert-to-quote (Pro), a Pages shortcode reference, and theme-matched storefront colour. Includes a small database update, applied automatically.
 
 = 1.2.0 =
 Adds shared company purchase lists, the View-shop-as preview, a quantity-discount progress bar and tax-display fixes. Includes a small database update, applied automatically.

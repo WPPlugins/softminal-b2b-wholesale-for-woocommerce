@@ -9,6 +9,8 @@ use SoftminalB2B\Http\Controllers\DocumentsController;
 use SoftminalB2B\Import\ImportController;
 use SoftminalB2B\Http\Controllers\GroupsController;
 use SoftminalB2B\Http\Controllers\LookupController;
+use SoftminalB2B\Http\Controllers\MessagesController;
+use SoftminalB2B\Http\Controllers\BuyerMessagesController;
 use SoftminalB2B\Http\Controllers\PriceRulesController;
 use SoftminalB2B\Http\Controllers\PurchaseListsController;
 use SoftminalB2B\Http\Controllers\PricingController;
@@ -112,6 +114,17 @@ Route::middleware('can:manage_woocommerce')->group(function () {
         Route::get('customers', [LookupController::class, 'customers']);
         Route::get('terms', [LookupController::class, 'terms']);
     });
+
+    // Communication & Negotiations — merchant side. Basic messaging is Free;
+    // company threads / convert-to-quote arrive with Pro on the same tables.
+    Route::prefix('messages')->group(function () {
+        Route::get('/', [MessagesController::class, 'index']);
+        Route::get('unread-count', [MessagesController::class, 'unreadCount']);
+        Route::get('{id}', [MessagesController::class, 'show']);
+        Route::post('{id}/reply', [MessagesController::class, 'reply']);
+        Route::post('{id}/status', [MessagesController::class, 'setStatus']);
+        Route::delete('{id}', [MessagesController::class, 'destroy']);
+    });
 });
 
 /**
@@ -143,5 +156,15 @@ Route::middleware('can:read')->group(function () {
         Route::delete('purchase-lists/{id}', [PurchaseListsController::class, 'destroy']);
         Route::post('purchase-lists/{id}/reorder', [PurchaseListsController::class, 'reorder']);
         Route::post('purchase-lists/{id}/share', [PurchaseListsController::class, 'share']);
+    });
+
+    // Communication & Negotiations — buyer side. Every method re-checks that the
+    // thread belongs to the current user (or their company on Pro).
+    Route::prefix('my-messages')->group(function () {
+        Route::get('/', [BuyerMessagesController::class, 'index']);
+        Route::post('/', [BuyerMessagesController::class, 'store']);
+        Route::get('unread-count', [BuyerMessagesController::class, 'unreadCount']);
+        Route::get('{id}', [BuyerMessagesController::class, 'show']);
+        Route::post('{id}/reply', [BuyerMessagesController::class, 'reply']);
     });
 });

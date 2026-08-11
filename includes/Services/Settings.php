@@ -45,7 +45,9 @@ class Settings
         'bulk_order_sticky_bar'      => 'yes',
         'bulk_order_hide_oos'        => 'no',
         'bulk_order_intro'           => '',
-        'bulk_order_accent'          => '#6D5EF5',
+        // Empty = match the active theme's primary colour (see the storefront
+        // CSS var fallback); a hex overrides it store-wide.
+        'bulk_order_accent'          => '',
 
         // Uninstall: keep everything by default. Removing non-financial data is
         // one opt-in; removing the credit ledger too is a second, because

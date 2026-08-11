@@ -20,6 +20,7 @@ use SoftminalB2B\Registration\RegistrationForm;
 use SoftminalB2B\Storefront\BlockEditor;
 use SoftminalB2B\Storefront\BulkOrderForm;
 use SoftminalB2B\Storefront\PurchaseListsAccount;
+use SoftminalB2B\Storefront\MessageCentre;
 use SoftminalB2B\Storefront\PriceVisibility;
 use SoftminalB2B\Storefront\PurchaseOrder;
 use SoftminalB2B\Storefront\Reorder;
@@ -73,6 +74,7 @@ class App
             Emails::init();
             BulkOrderForm::init();
             PurchaseListsAccount::init();
+            MessageCentre::init();
             BlockEditor::init();
             Reorder::init();
             PurchaseOrder::init();

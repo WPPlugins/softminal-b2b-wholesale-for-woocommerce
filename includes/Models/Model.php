@@ -282,6 +282,32 @@ abstract class Model
         return $this;
     }
 
+    /**
+     * Compare one column against another (`a > b`), not against a bound value —
+     * the one thing andWhere() cannot express, since it always binds the
+     * right-hand side. Both sides are sanitised as column identifiers; the
+     * operator is limited to the comparison set. Used for read-cursor tests
+     * like `last_message_id > shop_last_read_id`.
+     */
+    public function whereColumn($column, $operator, $otherColumn, $boolean = 'AND')
+    {
+        $operator = strtoupper((string) $operator);
+
+        if (!in_array($operator, ['=', '!=', '>', '<', '>=', '<='], true)) {
+            throw new \InvalidArgumentException('Invalid comparison operator: ' . esc_html($operator));
+        }
+
+        $this->query['where'][] = [
+            'column'      => (string) $column,
+            'operator'    => $operator,
+            'rightColumn' => (string) $otherColumn,
+            'value'       => null,
+            'boolean'     => $boolean
+        ];
+
+        return $this;
+    }
+
     public function whereNull($column, $boolean = 'AND')
     {
         $this->query['where'][] = [
@@ -813,6 +839,24 @@ abstract class Model
             }
 
             $booleans[] = $boolean;
+
+            // Column-to-column comparison (whereColumn): both sides are
+            // identifiers, nothing is bound. Operator was validated on the way
+            // in; re-guard here so a hand-built where entry can't inject.
+            if (isset($where['rightColumn'])) {
+                $right = esc_sql(sanitize_key((string) $where['rightColumn']));
+                $op    = in_array($operator, ['=', '!=', '>', '<', '>=', '<='], true) ? $operator : '=';
+
+                if ($right !== '') {
+                    $sqlParts[] = "`{$column}` {$op} `{$right}`";
+                } else {
+                    // Nothing to compare against — drop the clause but keep the
+                    // boolean list aligned with sqlParts.
+                    array_pop($booleans);
+                }
+
+                continue;
+            }
 
             if ($operator === 'IS NULL') {
                 $sqlParts[] = "`{$column}` IS NULL";

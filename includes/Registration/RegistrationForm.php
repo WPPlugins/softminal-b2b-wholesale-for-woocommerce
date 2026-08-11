@@ -256,7 +256,7 @@ class RegistrationForm
         // or button colours.
         $css = "
 .smb2b-register {
-  --r-pri:#6D5EF5; --r-ring:color-mix(in srgb, var(--r-pri) 35%, transparent); --r-fg:#18181B; --r-muted:#71717A;
+  --r-pri:var(--wp--preset--color--primary, #6D5EF5); --r-ring:color-mix(in srgb, var(--r-pri) 35%, transparent); --r-fg:#18181B; --r-muted:#71717A;
   --r-border:#D9D9E0; --r-card:#fff; --r-ok:#16A34A; --r-ok-weak:#E7F6EC;
   --r-err:#B91C1C; --r-err-weak:#FDECEC; --r-info:#1D4ED8; --r-info-weak:#EAF1FE;
   max-width:620px; color:var(--r-fg);
@@ -298,7 +298,9 @@ class RegistrationForm
 
         // Share the storefront accent colour (set under Settings → Bulk order
         // form). Only --r-pri needs setting; the focus ring derives from it.
-        $accent = sanitize_hex_color((string) Settings::get('bulk_order_accent', ''));
+        // Empty = match the theme's own colour, not ours.
+        $stored = (string) Settings::get('bulk_order_accent', '');
+        $accent = $stored !== '' ? sanitize_hex_color($stored) : \SoftminalB2B\Support\ThemeColor::accent();
         if ($accent) {
             $css .= "\n.smb2b-register{--r-pri:{$accent};}";
         }

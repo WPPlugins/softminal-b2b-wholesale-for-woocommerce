@@ -207,8 +207,11 @@ class ViewAsCustomer
             return;
         }
 
+        // Capability-gated above; the start path re-verifies the signed preview
+        // cookie and stop is idempotent, so no nonce is needed for this read.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         if (isset($_GET[self::QUERY_VAR])) {
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified in maybeStartPreview for starts; stop is harmless.
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended
             $value = sanitize_text_field(wp_unslash($_GET[self::QUERY_VAR]));
 
             if ($value === 'stop') {

@@ -357,8 +357,12 @@ class DashboardStats
 
     /**
      * Open quotes whose latest thread message is the buyer's — a negotiation
-     * waiting on a reply. Null when there is no message table or no threads,
-     * so free stores never see an empty Pro widget.
+     * waiting on a reply. Reads the UNIFIED message store: the quote's linked
+     * conversation, whose denormalised last_author_type says who spoke last (the
+     * quote_messages dual-write was retired in the messaging unification). Null
+     * when there is no conversation table or no threads, so free stores never
+     * see an empty Pro widget. The widget key stays 'quote_messages' so the
+     * dashboard renderer is unchanged.
      *
      * @return array<string, int|null>
      */
@@ -366,20 +370,20 @@ class DashboardStats
     {
         global $wpdb;
 
-        $messages = Install::tableName('quote_messages');
-        if (!self::tableExists($messages)) {
+        $conversations = Install::tableName('conversations');
+        if (!self::tableExists($conversations)) {
             return ['quote_messages' => null];
         }
 
         // Table names are plugin-owned identifiers from Install::tableName(), not user input.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $unanswered = (int) $wpdb->get_var(
             "SELECT COUNT(*) FROM `{$quotesTable}` q
-             JOIN `{$messages}` m ON m.quote_id = q.id
-              AND m.id = (SELECT MAX(id) FROM `{$messages}` WHERE quote_id = q.id)
+             JOIN `{$conversations}` c ON c.id = q.conversation_id
              WHERE q.status IN ('submitted', 'review', 'offered')
-               AND m.user_id = q.user_id"
+               AND c.last_author_type = 'buyer'"
         );
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         return ['quote_messages' => $unanswered > 0 ? $unanswered : null];
     }
