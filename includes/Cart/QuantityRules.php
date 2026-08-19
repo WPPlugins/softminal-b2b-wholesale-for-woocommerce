@@ -462,8 +462,10 @@ class QuantityRules
             return $passed;
         }
 
-        // Adding to an item already in the cart must be judged on the total.
-        $existing  = self::cartQuantityFor((int) $productId, (int) $variationId);
+        // Adding to what is already in the cart must be judged on the total the
+        // rule governs — the whole product for a parent-scoped rule, so a max
+        // can't be beaten by spreading units across variations.
+        $existing  = self::cartQuantityForRule($rule, (int) $productId, (int) $variationId);
         $total     = $existing + (int) $quantity;
         $violation = $rule->violationFor($total, self::productName((int) $productId, (int) $variationId));
 
@@ -556,7 +558,7 @@ class QuantityRules
         }
 
         $total = $addingToExisting
-            ? self::cartQuantityFor((int) $productId, (int) $variationId) + $quantity
+            ? self::cartQuantityForRule($rule, (int) $productId, (int) $variationId) + $quantity
             : $quantity;
 
         $violation = $rule->violationFor($total, $product->get_name());
@@ -614,9 +616,16 @@ class QuantityRules
             return [];
         }
 
-        $violations = [];
+        // A rule caps the whole thing it governs, not one cart line: a max of 10
+        // must not be beaten by splitting a product across two lines (add-on
+        // data makes distinct cart keys) or, for a parent-scoped rule, across
+        // two variations. So quantities are summed into one bucket per governed
+        // unit and each bucket is judged once against its rule.
+        //
+        // @var array<string, array{rule:QuantityRule, qty:int, product:int, variation:int}> $buckets
+        $buckets = [];
 
-        foreach ($cart->get_cart() as $item) {
+        foreach ($cart->get_cart() as $itemKey => $item) {
             // A BOGO gift line is added by the promotion engine, not the buyer,
             // and is deliberately exempt from min/max/pack rules — a two-unit
             // free gift must never trip a minimum-of-ten.
@@ -634,7 +643,36 @@ class QuantityRules
                 continue;
             }
 
-            $violation = $rule->violationFor($quantity, self::productName($productId, $variationId));
+            if ($rule->scope === QuantityRule::SCOPE_PRODUCT) {
+                [$unitType, $unitId] = self::productUnit($rule, $productId, $variationId);
+                $key                 = 'r' . (int) $rule->id . '|' . $unitType . $unitId;
+                $displayVariation    = $unitType === 'v' ? $variationId : 0;
+            } else {
+                // Broader scopes (category/global) are Pro's to define totals for;
+                // core leaves them judged per line, exactly as before.
+                $key              = 'line|' . $itemKey;
+                $displayVariation = $variationId;
+            }
+
+            if (!isset($buckets[$key])) {
+                $buckets[$key] = [
+                    'rule'      => $rule,
+                    'qty'       => 0,
+                    'product'   => $productId,
+                    'variation' => $displayVariation,
+                ];
+            }
+
+            $buckets[$key]['qty'] += $quantity;
+        }
+
+        $violations = [];
+
+        foreach ($buckets as $bucket) {
+            $violation = $bucket['rule']->violationFor(
+                $bucket['qty'],
+                self::productName($bucket['product'], $bucket['variation'])
+            );
 
             if ($violation !== null) {
                 $violations[] = $violation;
@@ -642,6 +680,29 @@ class QuantityRules
         }
 
         return $violations;
+    }
+
+    /**
+     * How a product-scope rule's quantities are pooled: a variation-specific
+     * rule caps only that variation, while a rule set on the parent product caps
+     * the product as a whole, across every variation. Returns [type, id] where
+     * type is 'v' (variation) or 'p' (product).
+     *
+     * @return array{0:string, 1:int}
+     */
+    private static function productUnit(QuantityRule $rule, int $productId, int $variationId): array
+    {
+        if ($variationId) {
+            // Compare against the default-language ids so a rule created on the
+            // original variation still recognises its translations.
+            $variationDefaults = array_map('intval', Multilingual::productIds([$variationId]));
+
+            if (in_array((int) $rule->object_id, $variationDefaults, true)) {
+                return ['v', $variationId];
+            }
+        }
+
+        return ['p', $productId];
     }
 
     private static function ruleForProductObject(\WC_Product $product): ?QuantityRule
@@ -652,6 +713,28 @@ class QuantityRules
         return $parentId
             ? self::forProduct((int) $parentId, (int) $id)
             : self::forProduct((int) $id);
+    }
+
+    /**
+     * The quantity already in the cart that counts toward one rule — the whole
+     * product for a parent-scoped rule (summed across variations), or just the
+     * one variation for a variation-specific rule. Keeps add-time validation in
+     * step with how violations() pools quantities at checkout. Public so the
+     * bulk-order form can judge each line on the running total, not in isolation.
+     */
+    public static function cartQuantityForRule(QuantityRule $rule, int $productId, int $variationId): int
+    {
+        if ($rule->scope === QuantityRule::SCOPE_PRODUCT) {
+            [$unitType] = self::productUnit($rule, $productId, $variationId);
+
+            // A parent-scoped rule pools every variation of the product: pass
+            // variation 0 so cartQuantityFor sums across them all.
+            if ($unitType === 'p') {
+                return self::cartQuantityFor($productId, 0);
+            }
+        }
+
+        return self::cartQuantityFor($productId, $variationId);
     }
 
     /**

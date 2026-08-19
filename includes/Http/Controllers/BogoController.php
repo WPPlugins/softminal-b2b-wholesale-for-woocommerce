@@ -23,19 +23,101 @@ class BogoController extends Controller
 {
     public function index(\WP_REST_Request $request, $params = [])
     {
-        $rules = [];
+        $page    = max(1, (int) $request->get_param('page'));
+        $perPage = min(100, max(1, (int) ($request->get_param('per_page') ?: 20)));
 
-        foreach (BogoRule::query()->orderBy('id', 'DESC')->get() as $rule) {
-            $rules[] = $this->present($rule);
+        // Server-side pagination: only the current page is fetched, not the whole
+        // bogo_rules table sliced on the client.
+        $result    = BogoRule::query()->orderBy('id', 'DESC')->paginate($perPage, $page);
+        $pageRules = $result['data'];
+
+        // Batch the labels for the page: group names in one whereIn, and the
+        // product/term caches primed in one query each, so the several objectLabel()
+        // calls per rule (buy target + reward product, in both present() and
+        // summary()) are all cache hits instead of a query apiece.
+        $groups = $this->groupNamesFor($pageRules);
+        $this->primeObjectCaches($pageRules);
+
+        $rules = [];
+        foreach ($pageRules as $rule) {
+            $rules[] = $this->present($rule, $groups);
         }
 
         return $this->success([
             'rules'         => $rules,
+            'total'         => (int) $result['meta']['total'],
+            'page'          => (int) $result['meta']['current_page'],
+            'per_page'      => (int) $result['meta']['per_page'],
             'buy_types'     => $this->buyTypeOptions(),
             'reward_types'  => $this->rewardTypeOptions(),
             'reward_scopes' => $this->rewardScopeOptions(),
             'tier'          => Tier::toArray(),
         ]);
+    }
+
+    /**
+     * Group id => name for the groups referenced by a page of rules, in one query.
+     *
+     * @param iterable<object> $rules
+     * @return array<int, string>
+     */
+    private function groupNamesFor($rules): array
+    {
+        $ids = [];
+        foreach ($rules as $rule) {
+            if ($rule->group_id) {
+                $ids[(int) $rule->group_id] = true;
+            }
+        }
+
+        if (empty($ids)) {
+            return [];
+        }
+
+        $names = [];
+        foreach (Group::query()->whereIn('id', array_keys($ids))->get() as $group) {
+            $names[(int) $group->id] = (string) $group->name;
+        }
+
+        return $names;
+    }
+
+    /**
+     * Prime the product post-cache and term cache for a page of rules in one
+     * query each: buy targets (product or category) and reward products.
+     *
+     * @param iterable<object> $rules
+     */
+    private function primeObjectCaches($rules): void
+    {
+        $productIds = [];
+        $termIds    = [];
+
+        foreach ($rules as $rule) {
+            if ($rule->buy_type === BogoRule::BUY_CATEGORY) {
+                if ($rule->buy_id) {
+                    $termIds[] = (int) $rule->buy_id;
+                }
+            } elseif ($rule->buy_id) {
+                $productIds[] = (int) $rule->buy_id;
+            }
+
+            if ($rule->reward_product_id) {
+                $productIds[] = (int) $rule->reward_product_id;
+            }
+        }
+
+        if (!empty($productIds) && function_exists('_prime_post_caches')) {
+            _prime_post_caches(array_values(array_unique($productIds)), false, true);
+        }
+
+        if (!empty($termIds)) {
+            get_terms([
+                'taxonomy'   => 'product_cat',
+                'include'    => array_values(array_unique($termIds)),
+                'hide_empty' => false,
+            ]);
+        }
     }
 
     public function store(\WP_REST_Request $request, $params = [])
@@ -300,13 +382,39 @@ class BogoController extends Controller
     }
 
     /**
+     * @param array<int, string>|null $groups id => name map for a page (batched);
+     *                                         null for single-rule callers.
      * @return array<string, mixed>
      */
-    private function present($rule): array
+    private function present($rule, ?array $groups = null): array
     {
         $buyType = (string) $rule->buy_type;
         $buyId   = (int) $rule->buy_id;
-        $group   = $rule->group_id ? Group::find((int) $rule->group_id) : null;
+        $gid     = $rule->group_id === null ? null : (int) $rule->group_id;
+
+        $groupName    = __('All customers', 'softminal-b2b-wholesale-for-woocommerce');
+        $groupMissing = false;
+
+        if ($gid !== null) {
+            $resolved = null;
+
+            if ($groups !== null) {
+                $resolved = $groups[$gid] ?? null;
+            } else {
+                $group    = Group::find($gid);
+                $resolved = $group ? (string) $group->name : null;
+            }
+
+            if ($resolved !== null && $resolved !== '') {
+                $groupName = (string) $resolved;
+            } else {
+                // The rule points at a group that no longer exists, so it now
+                // matches no live buyer. Say so rather than mislabelling it "All
+                // customers", which reads as the opposite of what it does.
+                $groupMissing = true;
+                $groupName    = __('Deleted group', 'softminal-b2b-wholesale-for-woocommerce');
+            }
+        }
 
         return [
             'id'            => (int) $rule->id,
@@ -323,10 +431,12 @@ class BogoController extends Controller
             'reward_product_label' => (int) $rule->reward_product_id
                 ? $this->objectLabel(BogoRule::BUY_PRODUCT, (int) $rule->reward_product_id)
                 : '',
-            'group_id'      => $rule->group_id === null ? null : (int) $rule->group_id,
-            'group_name'    => $group ? $group->name : __('All customers', 'softminal-b2b-wholesale-for-woocommerce'),
+            'group_id'      => $gid,
+            'group_name'    => $groupName,
+            'group_missing' => $groupMissing,
             'repeat_reward' => (bool) $rule->repeat_reward,
             'active'        => (bool) $rule->active,
+            'priority'      => (int) $rule->priority,
             'summary'       => $this->summary($rule),
         ];
     }

@@ -22,6 +22,15 @@ class ImportReport
     /** @var array<int, string> */
     private array $warnings = [];
 
+    /**
+     * High-impact changes the merchant should know happened — not failures, but
+     * things that visibly change the storefront (e.g. the whole catalogue going
+     * private). Shown prominently, above the "couldn't migrate" warnings.
+     *
+     * @var array<int, string>
+     */
+    private array $notices = [];
+
     public function created(string $entity): void
     {
         $this->bump($entity, 'created');
@@ -42,6 +51,15 @@ class ImportReport
         $this->warnings[] = $message;
     }
 
+    public function notice(string $message): void
+    {
+        // De-dupe: the same high-impact change (e.g. catalogue went private) can
+        // be triggered by more than one source rule.
+        if (!in_array($message, $this->notices, true)) {
+            $this->notices[] = $message;
+        }
+    }
+
     private function bump(string $entity, string $key): void
     {
         if (!isset($this->entities[$entity])) {
@@ -59,6 +77,7 @@ class ImportReport
         return [
             'committed' => $this->committed,
             'entities'  => $this->entities,
+            'notices'   => $this->notices,
             'warnings'  => $this->warnings,
         ];
     }

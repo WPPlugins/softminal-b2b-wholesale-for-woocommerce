@@ -104,7 +104,76 @@ class BogoRewards
         add_action('woocommerce_before_cart', [self::class, 'renderNudge']);
         add_action('wp_enqueue_scripts', [self::class, 'enqueueStyles']);
 
+        // Carry the gift flag onto the order line item at checkout. Fires for
+        // both the classic checkout and the Store API, so the created order
+        // records which line was a promotional gift and which rule granted it.
+        add_action('woocommerce_checkout_create_order_line_item', [self::class, 'stampGiftOrderItem'], 10, 4);
+
+        // "Order again" rebuilds the cart from the order's line items but drops
+        // our gift flag, so re-stamp it from the order-item meta and let
+        // reconcile re-earn (or drop) the gift on the new cart.
+        add_filter('woocommerce_order_again_cart_item_data', [self::class, 'restoreGiftFlagOnReorder'], 10, 3);
+
         add_action('smb2b_pricing_data_changed', [self::class, 'flush']);
+    }
+
+    /**
+     * Persist the gift marker onto the order line item. Without it the created
+     * order holds a zero-priced line with nothing identifying it as a reward, so
+     * an order-editor recalculation, an order-again, or any third-party
+     * re-pricing would silently charge it at full price — and there is no audit
+     * trail of the promotion. Stored as hidden meta (leading underscore).
+     *
+     * @param mixed $item        WC_Order_Item_Product for this line.
+     * @param string $cartItemKey
+     * @param array<string, mixed> $values The cart item, carrying self::FLAG.
+     * @param mixed $order        The order being created.
+     */
+    public static function stampGiftOrderItem($item, $cartItemKey, $values, $order): void
+    {
+        if (empty($values[self::FLAG]) || !$item instanceof \WC_Order_Item_Product) {
+            return;
+        }
+
+        $item->add_meta_data('_smb2b_bogo_rule', (int) $values[self::FLAG], true);
+        $item->add_meta_data('_smb2b_bogo_reward', 'yes', true);
+    }
+
+    /**
+     * Re-stamp the gift flag when a buyer reorders a past order.
+     *
+     * WooCommerce's "Order again" rebuilds the cart from the order's line items
+     * but does not carry our {@see self::FLAG} across, so a former reward would
+     * re-enter as a normal, full-price line — and, being unflagged, would even
+     * be counted as a trigger. Recovering the flag from the order-item meta
+     * hands the line back to reconcile(): a still-earned gift is re-priced as
+     * the reward and trimmed to what the new cart actually earns, while a gift
+     * the buyer no longer qualifies for (rule deleted, paused, or they are now
+     * retail) is dropped rather than charged. All the promotion logic stays in
+     * reconcile()/setGiftPrices(); this only restores the marker they key on.
+     *
+     * @param array<string, mixed> $data  Cart-item data being rebuilt for the line.
+     * @param mixed                $item  WC_Order_Item_Product for this line.
+     * @param mixed                $order The order being reordered.
+     * @return array<string, mixed>
+     */
+    public static function restoreGiftFlagOnReorder($data, $item, $order)
+    {
+        if (!$item instanceof \WC_Order_Item_Product) {
+            return $data;
+        }
+
+        if ($item->get_meta('_smb2b_bogo_reward') !== 'yes') {
+            return $data;
+        }
+
+        $ruleId = (int) $item->get_meta('_smb2b_bogo_rule');
+
+        if ($ruleId > 0) {
+            $data[self::FLAG] = $ruleId;
+        }
+
+        return $data;
     }
 
     public static function flush(): void
@@ -176,11 +245,64 @@ class BogoRewards
                     continue;
                 }
 
+                $giftProduct = wc_get_product((int) $rule->buy_id);
+
+                // The core rule gifts more of the trigger product itself. Skip
+                // quietly when it cannot actually be added: a variable product
+                // (converted after the rule was made — creation blocks it) has no
+                // addable variation, and an unpurchasable or out-of-stock product
+                // cannot be gifted. Attempting the add would fail and, worse,
+                // WooCommerce would show a stray error to a buyer who never asked
+                // for the gift.
+                if (!$giftProduct
+                    || $giftProduct->is_type('variable')
+                    || !$giftProduct->is_purchasable()
+                    || !$giftProduct->is_in_stock()
+                    || ($giftProduct->managing_stock() && !$giftProduct->has_enough_stock($units))
+                ) {
+                    continue;
+                }
+
+                // add_to_cart runs its own validation and can enqueue notices, so
+                // snapshot the notice queue and restore it afterwards — a
+                // background reconcile must never speak to the shopper.
+                $notices = function_exists('wc_get_notices') ? wc_get_notices() : null;
+
                 $cart->add_to_cart((int) $rule->buy_id, $units, 0, [], [self::FLAG => $ruleId]);
+
+                if ($notices !== null && function_exists('wc_set_notices')) {
+                    wc_set_notices($notices);
+                }
             }
         } finally {
             self::$busy = false;
         }
+    }
+
+    /**
+     * Trigger totals per product for a cart, keyed by the default-language
+     * product id and counting only what the buyer actually bought — a gift line
+     * never counts toward a trigger. Shared by the reconcile, the gift pricing
+     * and the nudge so all three read the same "what did they buy" figure.
+     *
+     * @return array<int, int>
+     */
+    private static function triggerQuantities(\WC_Cart $cart): array
+    {
+        $triggerQty = [];
+
+        foreach ($cart->get_cart() as $item) {
+            if (!empty($item[self::FLAG])) {
+                continue;
+            }
+
+            // Fold translations onto the default-language id so a rule on the
+            // original product is triggered by any translation of it.
+            $productId = Multilingual::productId((int) ($item['product_id'] ?? 0));
+            $triggerQty[$productId] = ($triggerQty[$productId] ?? 0) + (int) ($item['quantity'] ?? 0);
+        }
+
+        return $triggerQty;
     }
 
     /**
@@ -202,18 +324,7 @@ class BogoRewards
 
         // Trigger totals per product, counting only what the buyer actually
         // bought — a gift line never earns further gifts.
-        $triggerQty = [];
-
-        foreach ($cart->get_cart() as $item) {
-            if (!empty($item[self::FLAG])) {
-                continue;
-            }
-
-            // Fold translations onto the default-language id so a rule on the
-            // original product is triggered by any translation of it.
-            $productId = Multilingual::productId((int) ($item['product_id'] ?? 0));
-            $triggerQty[$productId] = ($triggerQty[$productId] ?? 0) + (int) ($item['quantity'] ?? 0);
-        }
+        $triggerQty = self::triggerQuantities($cart);
 
         $desired = [];
 
@@ -242,6 +353,12 @@ class BogoRewards
 
         self::$giftPrices = [];
 
+        // The reward's percentage/amount is taken off the buyer's *effective*
+        // unit price — the quantity tier the trigger purchase actually reached,
+        // not the qty-1 catalogue price — so a "buy 10, get 2 at 50% off" deal
+        // discounts the 10+ tier price the buyer is really paying.
+        $triggerQty = self::triggerQuantities($cart);
+
         foreach ($cart->get_cart() as $item) {
             if (empty($item[self::FLAG]) || empty($item['data']) || !$item['data'] instanceof \WC_Product) {
                 continue;
@@ -255,7 +372,13 @@ class BogoRewards
             } else {
                 $productId   = (int) ($item['product_id'] ?? $product->get_id());
                 $variationId = (int) ($item['variation_id'] ?? 0);
-                $base        = (float) Resolver::resolve($productId, $variationId ?: null, null, 1)->price();
+
+                // Price the reward at the quantity the buyer bought of the
+                // trigger product (folded to the default language, as the map
+                // is keyed), falling back to a single unit.
+                $triggerKey  = Multilingual::productId((int) $rule->buy_id);
+                $qtyForPrice = max(1, (int) ($triggerQty[$triggerKey] ?? 1));
+                $base        = (float) Resolver::resolve($productId, $variationId ?: null, null, $qtyForPrice)->price();
                 $reward      = $rule->rewardPriceFor($base);
             }
 
@@ -391,16 +514,7 @@ class BogoRewards
             return;
         }
 
-        $triggerQty = [];
-
-        foreach (WC()->cart->get_cart() as $item) {
-            if (!empty($item[self::FLAG])) {
-                continue;
-            }
-
-            $productId = Multilingual::productId((int) ($item['product_id'] ?? 0));
-            $triggerQty[$productId] = ($triggerQty[$productId] ?? 0) + (int) ($item['quantity'] ?? 0);
-        }
+        $triggerQty = self::triggerQuantities(WC()->cart);
 
         foreach ($rules as $rule) {
             $have = $triggerQty[(int) $rule->buy_id] ?? 0;
@@ -465,8 +579,6 @@ class BogoRewards
             return self::$rulesMemo[$groupId];
         }
 
-        $matched = [];
-
         // Core owns exactly the product-trigger, same-product-reward rule.
         // Category triggers and cross-product/cheapest rewards are Pro's, and
         // its module reconciles those on the same hooks.
@@ -474,18 +586,51 @@ class BogoRewards
             ->where('active', 1)
             ->where('buy_type', BogoRule::BUY_PRODUCT)
             ->where('reward_scope', BogoRule::REWARD_SCOPE_SAME)
-            ->orderBy('priority', 'ASC')
-            ->orderBy('id', 'ASC')
             ->get();
+
+        // Keep only the rules that apply to this buyer (their group, or the
+        // everyone rule).
+        $applicable = [];
 
         foreach ($rules as $rule) {
             $ruleGroup = $rule->group_id === null ? null : (int) $rule->group_id;
 
             if ($ruleGroup === null || $ruleGroup === $groupId) {
-                $matched[] = $rule;
+                $applicable[] = $rule;
             }
         }
 
-        return self::$rulesMemo[$groupId] = $matched;
+        // Exactly one rule wins per trigger product. Stacking every overlapping
+        // match would mint a gift line each and over-gift at the store's
+        // expense, so we rank and keep a single winner: a group-specific rule
+        // beats an everyone rule, then the higher `priority` wins, then the
+        // oldest rule. This makes `priority` the merchant's lever for deciding
+        // which of two competing promos on the same product applies.
+        usort($applicable, static function (BogoRule $a, BogoRule $b) {
+            $aSpecific = $a->group_id === null ? 0 : 1;
+            $bSpecific = $b->group_id === null ? 0 : 1;
+
+            if ($aSpecific !== $bSpecific) {
+                return $bSpecific <=> $aSpecific;
+            }
+
+            if ((int) $a->priority !== (int) $b->priority) {
+                return (int) $b->priority <=> (int) $a->priority;
+            }
+
+            return (int) $a->id <=> (int) $b->id;
+        });
+
+        $winners = [];
+
+        foreach ($applicable as $rule) {
+            $buyId = (int) $rule->buy_id;
+
+            if (!isset($winners[$buyId])) {
+                $winners[$buyId] = $rule;
+            }
+        }
+
+        return self::$rulesMemo[$groupId] = array_values($winners);
     }
 }

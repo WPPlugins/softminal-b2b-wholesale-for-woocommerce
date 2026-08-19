@@ -135,9 +135,19 @@ class RegistrationForm
 
         Applicant::markPending((int) $userId, $business);
 
-        // The applicant has no password yet; the welcome email carries a reset
-        // link so approval and password setup are one step for them.
-        do_action('smb2b_registration_submitted', (int) $userId, $business);
+        if (Settings::get('registration_auto_approve') === 'yes') {
+            // Merchant chose to skip manual review: approve immediately onto the
+            // configured default group (retail if none). approve() fires
+            // `smb2b_registration_approved`, so the applicant gets the approval
+            // email with a set-password link instead of a "we'll review it" one.
+            $defaultGroup = (int) Settings::get('registration_default_group');
+
+            Applicant::approve((int) $userId, $defaultGroup > 0 ? $defaultGroup : null);
+        } else {
+            // The applicant has no password yet; the welcome email carries a reset
+            // link so approval and password setup are one step for them.
+            do_action('smb2b_registration_submitted', (int) $userId, $business);
+        }
 
         // Redirect back to the page the form is on so its success notice shows.
         // The form self-posts, so wp_get_referer() returns false (WordPress

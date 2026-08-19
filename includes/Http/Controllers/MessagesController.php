@@ -53,6 +53,16 @@ class MessagesController extends Controller
         $ids           = array_map(static fn (Conversation $c) => (int) $c->id, $conversations);
         $unread        = Conversation::shopUnreadCounts($ids);
 
+        // Conversation rows come from a custom table, so (unlike WP_User_Query
+        // screens) nothing has primed the user cache. Prime the page's buyers in
+        // one query so Presenter::summary()'s per-row get_userdata() is a cache hit.
+        $buyerIds = array_values(array_unique(array_filter(
+            array_map(static fn (Conversation $c) => (int) $c->buyer_id, $conversations)
+        )));
+        if (!empty($buyerIds)) {
+            cache_users($buyerIds);
+        }
+
         $rows = array_map(
             static fn (Conversation $c) => Presenter::summary($c, Message::AUTHOR_SHOP, $unread[(int) $c->id] ?? 0),
             $conversations

@@ -21,6 +21,17 @@ abstract class Model
     protected $updatedAtColumn = 'updated_at';
     protected $relations = [];
     protected $with = [];
+
+    /**
+     * When true, the hasMany/hasOne/belongsTo helpers record a relation
+     * descriptor and return an empty placeholder instead of running a query.
+     * This lets the eager loader learn a relation's keys from the model's own
+     * relation method (declared once, on the subclass) without a per-model query.
+     */
+    private $eagerIntrospect = false;
+
+    /** @var array<string, mixed>|null */
+    private $eagerDescriptor = null;
     protected $query = [
         'select'  => '*',
         'where'   => [],
@@ -58,7 +69,13 @@ abstract class Model
 
     protected function hasMany($related, $foreignKey, $localKey = null)
     {
-        $localKey   = $localKey ?: $this->primaryKey;
+        $localKey = $localKey ?: $this->primaryKey;
+
+        if ($this->eagerIntrospect) {
+            $this->eagerDescriptor = ['type' => 'hasMany', 'related' => $related, 'fk' => $foreignKey, 'lk' => $localKey];
+            return new Collection([]);
+        }
+
         $localValue = $this->attributes[$localKey] ?? null;
 
         if ($localValue === null) {
@@ -70,7 +87,13 @@ abstract class Model
 
     protected function hasOne($related, $foreignKey, $localKey = null)
     {
-        $localKey   = $localKey ?: $this->primaryKey;
+        $localKey = $localKey ?: $this->primaryKey;
+
+        if ($this->eagerIntrospect) {
+            $this->eagerDescriptor = ['type' => 'hasOne', 'related' => $related, 'fk' => $foreignKey, 'lk' => $localKey];
+            return null;
+        }
+
         $localValue = $this->attributes[$localKey] ?? null;
 
         if ($localValue === null) {
@@ -82,6 +105,11 @@ abstract class Model
 
     protected function belongsTo($related, $foreignKey, $ownerKey = 'id')
     {
+        if ($this->eagerIntrospect) {
+            $this->eagerDescriptor = ['type' => 'belongsTo', 'related' => $related, 'fk' => $foreignKey, 'lk' => $ownerKey];
+            return null;
+        }
+
         $foreignValue = $this->attributes[$foreignKey] ?? null;
 
         if ($foreignValue === null) {
@@ -136,6 +164,108 @@ abstract class Model
         }
 
         return $this;
+    }
+
+    /**
+     * Learn a relation's shape (type + keys) from its own method, without
+     * running its query — used by the eager loader to batch.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function relationDescriptor(string $relation): ?array
+    {
+        if (!$this->isRelationMethod($relation)) {
+            return null;
+        }
+
+        $this->eagerIntrospect = true;
+        $this->eagerDescriptor = null;
+
+        try {
+            $this->$relation();
+        } finally {
+            $this->eagerIntrospect = false;
+        }
+
+        return $this->eagerDescriptor;
+    }
+
+    /**
+     * Eager-load $relations onto a whole collection with ONE query per relation
+     * (a `whereIn` over the parents' keys), instead of the fake eager loading
+     * that ran the relation's query once per model (1 + N). Falls back to the
+     * per-model lazy load for any relation whose shape can't be introspected
+     * (e.g. a hand-rolled relation method not built on hasMany/hasOne/belongsTo).
+     *
+     * @param Model[]  $models
+     * @param string[] $relations
+     */
+    private function eagerLoad(array $models, array $relations): void
+    {
+        if (empty($models)) {
+            return;
+        }
+
+        foreach ($relations as $relation) {
+            $descriptor = $models[0]->relationDescriptor($relation);
+
+            if ($descriptor === null) {
+                foreach ($models as $model) {
+                    $model->load($relation);
+                }
+                continue;
+            }
+
+            $this->eagerLoadRelation($models, $relation, $descriptor);
+        }
+    }
+
+    /**
+     * @param Model[]              $models
+     * @param array<string, mixed> $descriptor
+     */
+    private function eagerLoadRelation(array $models, string $relation, array $descriptor): void
+    {
+        /** @var class-string<Model> $related */
+        $related = $descriptor['related'];
+        $type    = $descriptor['type'];
+
+        // belongsTo: parent holds the foreign key, match against the related
+        // owner key. hasMany/hasOne: parent holds the local key, match against
+        // the related foreign key.
+        $parentKey = $type === 'belongsTo' ? $descriptor['fk'] : $descriptor['lk'];
+        $matchKey  = $type === 'belongsTo' ? $descriptor['lk'] : $descriptor['fk'];
+
+        $keys = [];
+        foreach ($models as $model) {
+            $value = $model->attributes[$parentKey] ?? null;
+            if ($value !== null) {
+                $keys[(string) $value] = $value;
+            }
+        }
+
+        $relatedModels = empty($keys)
+            ? []
+            : iterator_to_array($related::query()->whereIn($matchKey, array_values($keys))->get());
+
+        // Bucket the related rows by their match key.
+        $bucketed = [];
+        foreach ($relatedModels as $relatedModel) {
+            $bucketKey = (string) ($relatedModel->attributes[$matchKey] ?? '');
+            $bucketed[$bucketKey][] = $relatedModel;
+        }
+
+        foreach ($models as $model) {
+            $value  = $model->attributes[$parentKey] ?? null;
+            $bucket = ($value !== null && isset($bucketed[(string) $value])) ? $bucketed[(string) $value] : [];
+
+            if ($type === 'hasMany') {
+                $model->relations[$relation] = new Collection($bucket);
+            } else {
+                // hasOne / belongsTo — a single related model (or null).
+                $model->relations[$relation] = $bucket[0] ?? null;
+            }
+        }
     }
 
     private function getCacheVersion(): int
@@ -250,8 +380,13 @@ abstract class Model
 
         if (in_array($operator, ['LIKE', 'NOT LIKE'], true)) {
             $value = (string) $value;
+            // A bare search term is auto-wrapped as a "contains" match; escape
+            // its LIKE metacharacters (% and _) so they match literally rather
+            // than acting as wildcards. A caller that passes its own % pattern
+            // is intentionally using wildcards, so leave that untouched.
             if (strpos($value, '%') === false) {
-                $value = '%' . $value . '%';
+                global $wpdb;
+                $value = '%' . $wpdb->esc_like($value) . '%';
             }
         }
 
@@ -462,15 +597,11 @@ abstract class Model
                 return static::hydrate($item);
             }, $cached ?: []);
 
-            $collection = new Collection($models);
-
             if (!empty($this->with)) {
-                foreach ($collection as $model) {
-                    $model->loadRelations($this->with);
-                }
+                $this->eagerLoad($models, $this->with);
             }
 
-            return $collection;
+            return new Collection($models);
         }
 
         // Table name is prepared as an identifier (%i); values are bound.
@@ -483,15 +614,11 @@ abstract class Model
             return static::hydrate($item);
         }, $results ?: []);
 
-        $collection = new Collection($models);
-
         if (!empty($this->with)) {
-            foreach ($collection as $model) {
-                $model->loadRelations($this->with);
-            }
+            $this->eagerLoad($models, $this->with);
         }
 
-        return $collection;
+        return new Collection($models);
     }
 
     protected static function hydrate($attributes)

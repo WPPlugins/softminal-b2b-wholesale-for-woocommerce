@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Plugin Name:       Softminal B2B Suite for WooCommerce
+ * Plugin Name:       Softminal B2B Suite for WooCommerce – Wholesale Prices, B2B Store & Bulk Orders
  * Plugin URI:        https://github.com/softminal/softminal-b2b-wholesale-for-woocommerce
  * Description:       Real B2B & wholesale for WooCommerce: customer-group pricing, hidden prices, trade registration and approval, quantity rules, and a bulk order form.
- * Version:           1.3.0
+ * Version:           1.3.1
  * Author:            Softminal
  * Author URI:        https://softminal.com
  * License:           GPL-2.0+

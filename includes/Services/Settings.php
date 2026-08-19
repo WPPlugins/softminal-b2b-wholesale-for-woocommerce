@@ -55,6 +55,11 @@ class Settings
         'remove_data_on_uninstall'   => 'no',
         'remove_financial_data'      => 'no',
 
+        // Net terms & credit (G) — behaviour is Pro, but core owns the schema
+        // (as it does the credit tables). Default ON: pause new on-account
+        // orders while a company has an overdue invoice.
+        'net_terms_block_overdue'    => 'yes',
+
         // Setup wizard (week 7)
         'setup_complete'             => 'no',
 

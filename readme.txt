@@ -1,70 +1,71 @@
-=== Softminal B2B Suite for WooCommerce ===
+=== Softminal B2B Suite for WooCommerce – Wholesale Prices, B2B Store & Bulk Orders ===
 Contributors: softminal
-Tags: wholesale, b2b, wholesale pricing, trade, bulk order
+Tags: wholesale, b2b, wholesale pricing, woocommerce wholesale, bulk order
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
-Real B2B & wholesale for WooCommerce: customer-group pricing, hidden prices, trade registration and approval, quantity rules, and a bulk order form.
+Turn WooCommerce into a real B2B & wholesale store: group pricing, hidden prices, trade sign-up, quantity rules, quotes & a bulk order form.
 
 == Description ==
 
 [Features](https://b2bsuitewp.com) | [Documentation](https://b2bsuitewp.com/docs) | [Blog](https://b2bsuitewp.com/blog) | [Get Support](https://support.softminal.com)
 
-Softminal B2B Suite turns a standard WooCommerce store into a proper trade store. It is built around a single pricing pipeline, so every discount, hidden price and quantity rule is resolved one way — no scattered filters, no surprise prices at checkout.
+**The all-in-one WooCommerce wholesale plugin and B2B plugin.** Set wholesale pricing for each customer group, hide prices until buyers sign up, approve trade accounts, enforce a minimum order quantity (MOQ) and pack sizes, take quote requests, and give buyers a fast bulk order form — all from one plugin, with no scattered add-ons.
+
+Softminal B2B Suite is built around a **single pricing pipeline**, so every discount, hidden price and quantity rule is resolved one way. That means your B2B pricing is correct everywhere — the shop, the product page, the cart and the block checkout — with no surprise prices at checkout.
 
 **Requires WooCommerce 8.0 or newer.** Softminal B2B Suite extends your existing WooCommerce store; it does not work on its own.
 
-WooCommerce is a trademark of Automattic Inc. Softminal B2B Suite for WooCommerce is an independent plugin developed by Softminal and is not affiliated with, endorsed by, or sponsored by Automattic or WooCommerce. The name is used only to indicate compatibility.
+### 🎯 Why store owners choose Softminal B2B Suite
 
-**Key features**
+* **⚙️ One pricing engine, always correct** — every price flows through a single resolver, so wholesale and B2B prices match on the shop, product page, cart and block checkout. No conflicting filters, no checkout surprises.
+* **🧩 Everything in one plugin** — one WooCommerce wholesale plugin and B2B plugin that covers pricing, hidden prices, trade registration, company accounts, net terms, quotes, quantity rules and a bulk order form, instead of stitching five plugins together.
+* **🔄 Switch without breaking your catalogue** — move your groups, customers and price rules over from B2BKing, Wholesale Suite or WholesaleX. Every import previews first, so you see exactly what will change before a single row is written.
+* **💬 Free buyer messaging** — talk to trade customers from a unified Inbox in your admin, included at no cost.
+* **🕑 24/7 priority support** — a real support team, available around the clock, with priority help so you're never stuck.
+* **⚡ Modern & compatible** — HPOS-ready, works with the WooCommerce Cart & Checkout Blocks, and plays nicely with multilingual (WPML, Polylang) and multi-currency stores.
+* **🛠️ Developer-friendly** — a clean REST API, signed webhooks and a documented hook surface for ERP, CRM and automation.
 
-* **Customer group pricing** — put buyers into groups and set percentage, amount-off or fixed prices per group, product, category, tag or quantity band.
+### 🚀 Key features
 
-* **Hidden prices / login to see prices** — hide prices and the add-to-cart button from guests, or require an approved trade account.
-
-* **Trade registration & approval** — a registration form with your own business fields (company, VAT/tax ID, phone, address), spam-guarded, with an approval queue and email notifications.
-
-* **Company accounts** — give a business one shared account: several colleagues, roles for who can buy and who approves, and per-account spend limits.
-
-* **Net terms & credit** — offer pay-on-account at checkout, set a credit limit per company, and send statements and overdue reminders automatically.
-
-* **Request a quote** — let buyers build a quote basket and negotiate; an accepted quote converts straight to an order.
-
-* **Buyer messaging** — customers message you from their account, and you reply from one unified Inbox in the admin where general questions and quote negotiations live together, each thread flagged when it needs you. Basic buyer↔merchant messaging is free.
-
-* **Minimum, maximum and pack quantities** — enforce order quantities per product, per category or order-wide, shown clearly at the shop, cart and checkout.
-
-* **Bulk order form** — a fast order pad your buyers can use to add many products at once, plus quick order by SKU or CSV.
-
-* **Buy X, get Y** — reward bulk orders with free or discounted units, from a product or a category, as the same item, a different gift or the cheapest in the cart.
-
-* **Reorder** — one-click "order again" from a past order.
-
-* **Purchase order numbers** and an **ex/inc VAT price toggle** at checkout.
-
-* **PDF invoices** — generate clean PDF invoices, choose from ready-made and premium designs (with your own watermark and fonts), download from the order screen or My Account, and attach them to order emails automatically.
-
-* **Tax exemption & EU VAT (VIES)** — mark customers or groups tax-exempt and validate EU VAT numbers against VIES.
-
-* **Role-gated payment & shipping** — show or hide payment gateways and shipping methods per group (for example, wholesale = pay on account only).
-
-* **Private catalogue** — hide categories from selected groups across the shop, search and direct links for a members-only or hybrid store.
-
-* **Import from another plugin** — bring your customer groups, users and price rules across from B2BKing or Wholesale Suite, with a safe preview before anything changes.
-
-* **Developer-friendly** — a REST API and signed outbound webhooks for ERP, CRM and automation.
+* **💲 Customer group pricing** — put buyers into groups and set percentage, amount-off or fixed prices per group, product, category, tag or quantity band.
+* **🔒 Hidden prices / login to see prices** — hide prices and the add-to-cart button from guests, or require an approved trade account before wholesale pricing appears.
+* **📝 Trade registration & approval** — a registration form with your own business fields (company, VAT/tax ID, phone, address), spam-guarded, with an approval queue and email notifications.
+* **🏢 Company accounts** — give a business one shared account: several colleagues, roles for who can buy and who approves, and per-account spend limits.
+* **💳 Net terms & credit** — offer pay-on-account at checkout, set a credit limit per company, and send statements and overdue reminders automatically.
+* **🧾 Request a quote (RFQ)** — let buyers build a quote basket and negotiate; an accepted quote converts straight to an order.
+* **📬 Buyer messaging** — customers message you from their account and you reply from one unified Inbox where general questions and quote negotiations live together, each thread flagged when it needs you. Basic buyer↔merchant messaging is free.
+* **📦 Minimum order quantity (MOQ), maximum & pack quantities** — enforce a minimum order quantity per product, per category or order-wide, plus maximum and pack (step) sizes, shown clearly at the shop, cart and checkout.
+* **⚡ Bulk order form** — a fast order pad your buyers can use to add many products at once, plus quick order by SKU or CSV.
+* **🎁 Buy X, get Y** — reward bulk orders with free or discounted units, from a product or a category, as the same item, a different gift or the cheapest in the cart.
+* **🔁 Reorder** — one-click "order again" from a past order.
+* **🧮 Purchase order numbers** and an **ex/inc VAT price toggle** at checkout.
+* **📄 PDF invoices** — generate clean PDF invoices, choose from ready-made and premium designs (with your own watermark and fonts), download from the order screen or My Account, and attach them to order emails automatically.
+* **🇪🇺 Tax exemption & EU VAT (VIES)** — mark customers or groups tax-exempt and validate EU VAT numbers against VIES.
+* **🚚 Role-gated payment & shipping** — show or hide payment gateways and shipping methods per group (for example, wholesale = pay on account only).
+* **👁️ Private catalogue** — hide categories from selected groups across the shop, search and direct links for a members-only or hybrid store.
+* **🧭 Safe-Preview migration** — import your customer groups, users and price rules from B2BKing, Wholesale Suite or WholesaleX. Every import runs as a preview first, nothing changes until you choose Import, the source plugin can stay switched off, and it's safe to run again.
+* **🔌 Developer-ready** — a REST API and signed outbound webhooks for ERP, CRM and automation.
 
 Every price change flows through one resolver, so B2B pricing is correct on the shop, the product page, the cart and the block checkout alike. The plugin is HPOS-compatible and works with WooCommerce Cart & Checkout Blocks.
 
-**Works with multilingual and multi-currency stores**
+### 🌍 Works with multilingual & multi-currency stores
 
 Price, quantity and buy-X-get-Y rules apply across translations (WPML and Polylang). Softminal B2B Suite always works in your store's base currency and leaves conversion to your currency switcher, so prices stay correct when one is active.
 
-Advanced modules — company accounts, net terms and credit, request-a-quote, category-level quantity rules, VIES VAT validation, private catalogue, role-gated methods, premium invoice designs and the webhooks API — are part of the Pro add-on.
+### ⭐ Free vs Pro
+
+The free plugin already gives you customer-group wholesale pricing, hidden prices, trade registration and approval, quantity rules, a bulk order form, buy-X-get-Y, reorder, PO numbers, the ex/inc VAT toggle and basic buyer messaging.
+
+Advanced modules — **company accounts, net terms & credit, request-a-quote, category-level quantity rules, VIES VAT validation, private catalogue, role-gated methods, premium invoice designs and the webhooks API** — are part of the [Pro add-on](https://b2bsuitewp.com).
+
+**🕑 24/7 priority support.** Questions never wait for business hours — our team is available around the clock, and Pro customers get priority responses. [Get support](https://support.softminal.com) any time.
+
+WooCommerce is a trademark of Automattic Inc. Softminal B2B Suite for WooCommerce is an independent plugin developed by Softminal and is not affiliated with, endorsed by, or sponsored by Automattic or WooCommerce. The name is used only to indicate compatibility.
 
 == Installation ==
 
@@ -75,6 +76,22 @@ Advanced modules — company accounts, net terms and credit, request-a-quote, ca
 
 == Frequently Asked Questions ==
 
+= Is Softminal B2B Suite free? =
+
+Yes. The free plugin covers customer-group wholesale pricing, hidden prices, trade registration and approval, quantity rules, a bulk order form, buy-X-get-Y, reorder and basic buyer messaging. Advanced B2B features (company accounts, net terms, quotes, VIES VAT, webhooks and more) are in the Pro add-on.
+
+= Can I set different wholesale prices for different customer groups? =
+
+Yes. Create as many customer groups as you need (Wholesale, Distributor, VIP…) and set percentage, amount-off or fixed prices per group, product, category, tag or quantity band.
+
+= Can I hide prices from visitors until they have a trade account? =
+
+Yes. You can hide prices and the add-to-cart button from guests, and require an approved registration before a buyer sees trade pricing.
+
+= Can I set a minimum order quantity (MOQ), maximum or pack (step) quantities? =
+
+Yes. Enforce a minimum order quantity (MOQ), plus maximum and pack (step) quantities per product, per category or order-wide, with clear messages at the shop, cart and checkout.
+
 = Does this work with the WooCommerce block cart and checkout? =
 
 Yes. B2B pricing and quantity rules are enforced in both the classic checkout and the Cart & Checkout Blocks, through the Store API.
@@ -83,9 +100,9 @@ Yes. B2B pricing and quantity rules are enforced in both the classic checkout an
 
 Yes. All order access uses the WooCommerce order API, so the plugin is HPOS-compatible.
 
-= Can I hide prices from visitors until they have a trade account? =
+= Can I migrate from B2BKing, Wholesale Suite or WholesaleX? =
 
-Yes. You can hide prices and the add-to-cart button from guests, and require an approved registration before a buyer sees trade pricing.
+Yes. The Safe-Preview importer moves your customer groups, users and price rules across, and shows you a full preview before anything is written — so you can switch with confidence.
 
 = Does it work on multilingual or multi-currency stores? =
 
@@ -128,6 +145,13 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 
 == Changelog ==
 
+= 1.3.1 =
+* New: Search box on the Applications screen — find a pending registration by name or email.
+* Fixed: the "auto-approve new registrations" setting now works — matching applicants are approved automatically and sent their set-password email.
+* Fixed: editing a company member's role no longer clears their spending limits.
+* Improved: editing a company no longer drops saved billing details such as address, city, postcode and phone.
+* Improved: customer search now matches names and emails containing "%" or "_" literally.
+
 = 1.3.0 =
 * New: Buyer messaging — customers can message you from their account, and you answer from a new Inbox in the admin. Basic buyer↔merchant messaging is free.
 * New: One Inbox for everything — general questions and quote negotiations now live together, each thread flagged when it needs your reply.
@@ -164,6 +188,9 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+Maintenance release: auto-approve registrations now works, an Applications search box, and fixes that preserve company member limits and billing details on edit.
 
 = 1.3.0 =
 Adds buyer messaging and a unified Inbox, one-click convert-to-quote (Pro), a Pages shortcode reference, and theme-matched storefront colour. Includes a small database update, applied automatically.

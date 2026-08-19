@@ -45,6 +45,12 @@ class Resolver
     /** @var array<string, array<int, array<string, mixed>>|null> */
     private static array $ruleSetMemo = [];
 
+    /** @var array<int, bool> Per-request memo of "buyer has a customer-scoped rule". */
+    private static array $customerRuleMemo = [];
+
+    /** Per-request memo of "any active customer-scoped rule exists store-wide". */
+    private static ?bool $anyCustomerRuleMemo = null;
+
     public static function isReadingBasePrice(): bool
     {
         return self::$readingBasePrice;
@@ -67,18 +73,26 @@ class Resolver
         $basePrice    = self::basePrice($product);
         $regularPrice = self::regularPrice($product);
 
-        // Guests and non-B2B customers never touch the rule tables.
-        if ($context->isRetail()) {
+        // Customer-scoped rules are group-independent (FLOWS §7, precedence 2),
+        // so a logged-in buyer with no group can still have one. When they do,
+        // the price is per-person and the cache key must be salted with the user
+        // id — otherwise one buyer's private price would be served to another
+        // buyer sharing the same group/company segment.
+        $userSalt = self::userSalt($context);
+
+        // Guests never touch the rule tables; nor does a logged-in retail buyer
+        // unless they carry a customer-scoped rule (the salt above proves it).
+        if ($context->isRetail() && $userSalt === 0) {
             return new ResolvedPrice($basePrice, $basePrice, ResolvedPrice::SOURCE_WOO, null, $qty, []);
         }
 
-        $memoKey = self::memoKey($productId, $variationId, $context, $qty);
+        $memoKey = self::memoKey($productId, $variationId, $context, $qty, $userSalt);
 
         if (isset(self::$requestMemo[$memoKey])) {
             return self::$requestMemo[$memoKey];
         }
 
-        $cacheKey = self::cacheKey($productId, $variationId, $context, $qty);
+        $cacheKey = self::cacheKey($productId, $variationId, $context, $qty, $userSalt);
         $cached   = wp_cache_get($cacheKey, self::CACHE_GROUP);
 
         if (is_array($cached) && isset($cached['price'])) {
@@ -258,7 +272,7 @@ class Resolver
                 );
             }
 
-            $skipped = self::skipReason($level, $rules, $qty);
+            $skipped = self::skipReason($level, $rules, $qty, $regularPrice, $basePrice);
 
             if ($skipped !== null) {
                 $trail[] = [
@@ -560,12 +574,28 @@ class Resolver
 
         switch ($rule['type']) {
             case PriceRule::TYPE_FIXED:
+                // A fixed price is an explicit figure the merchant typed, so it
+                // is honoured as-is (including a deliberate 0 for a free line).
                 return self::clampPrice($value);
 
             case PriceRule::TYPE_PERCENT:
+                // Percentage and amount-off rules discount the regular price, so
+                // with no positive regular price there is nothing to discount.
+                // Applying them anyway resolves to 0 and sells the product free —
+                // the reported failure for imported goods that carry only an
+                // active price. Skip the rule instead and let the walk fall
+                // through to the next level or Woo's own price.
+                if ($regularPrice <= 0) {
+                    return null;
+                }
+
                 return self::clampPrice($regularPrice - ($regularPrice * ($value / 100)));
 
             case PriceRule::TYPE_AMOUNT_OFF:
+                if ($regularPrice <= 0) {
+                    return null;
+                }
+
                 return self::clampPrice($regularPrice - $value);
         }
 
@@ -690,7 +720,7 @@ class Resolver
      *
      * @param array<string, array<int, array<string, mixed>>> $rules
      */
-    private static function skipReason(string $level, array $rules, int $qty): ?string
+    private static function skipReason(string $level, array $rules, int $qty, float $regularPrice, float $basePrice): ?string
     {
         $scope = self::scopeForLevel($level);
 
@@ -698,13 +728,26 @@ class Resolver
             return null;
         }
 
-        // Rules exist at this level but none matched the quantity.
+        // Rules exist at this level but none matched the quantity. Only offer a
+        // higher tier that genuinely beats the current shop price: a fixed
+        // higher-quantity tier priced at or above what the buyer would pay
+        // anyway is not "a better price" and must not be advertised as one.
         $nextTier = null;
 
         foreach ($rules[$scope] as $rule) {
             $min = (int) ($rule['min_qty'] ?? 1);
 
-            if ($min > $qty && ($nextTier === null || $min < $nextTier)) {
+            if ($min <= $qty) {
+                continue;
+            }
+
+            $price = self::applyRule($rule, $regularPrice);
+
+            if ($price === null || $price >= $basePrice) {
+                continue;
+            }
+
+            if ($nextTier === null || $min < $nextTier) {
                 $nextTier = $min;
             }
         }
@@ -723,7 +766,17 @@ class Resolver
 
     private static function clampPrice(float $price): float
     {
-        return max(0.0, round($price, wc_get_price_decimals()));
+        /**
+         * Hard floor for any resolved B2B price. Defaults to 0 (no product is
+         * ever charged negative), but a store can raise it to guard against an
+         * amount-off rule larger than the price, or a below-cost misconfig,
+         * charging a runaway-cheap or free line.
+         *
+         * @param float $floor
+         */
+        $floor = (float) apply_filters('smb2b_min_price', 0.0);
+
+        return max($floor, round($price, wc_get_price_decimals()));
     }
 
     private static function formatPrice(float $price): string
@@ -764,9 +817,109 @@ class Resolver
         return (float) ($price === '' ? 0 : $price);
     }
 
-    private static function memoKey(int $productId, ?int $variationId, Context $context, int $qty): string
+    private static function memoKey(int $productId, ?int $variationId, Context $context, int $qty, int $userSalt = 0): string
     {
-        return sprintf('%d:%d:%s:%d:%d', $productId, (int) $variationId, $context->cacheSegment(), $qty, (int) Tier::isPro());
+        return sprintf('%d:%d:%s:u%d:%d:%d', $productId, (int) $variationId, $context->cacheSegment(), $userSalt, $qty, (int) Tier::isPro());
+    }
+
+    /**
+     * The per-buyer cache salt: the user id when they carry a customer-scoped
+     * rule (a group-independent, per-person price), otherwise 0 so buyers who
+     * share a group/company segment keep sharing one cached price. Exposed so
+     * the variation-prices hash can salt Woo's own cache identically.
+     */
+    public static function userSalt(Context $context): int
+    {
+        return self::hasCustomerRules($context->userId()) ? $context->userId() : 0;
+    }
+
+    /**
+     * Whether this buyer has any active customer-scoped price rule. Cached per
+     * version so it costs one query per buyer and self-invalidates on any rule
+     * change (which bumps the version). Guests can never have one.
+     */
+    private static function hasCustomerRules(int $userId): bool
+    {
+        if ($userId <= 0) {
+            return false;
+        }
+
+        if (array_key_exists($userId, self::$customerRuleMemo)) {
+            return self::$customerRuleMemo[$userId];
+        }
+
+        // Skip the per-buyer lookup entirely on the common store that uses no
+        // customer-scoped rules at all: one shared store-wide check (cached per
+        // version) spares every logged-in retail shopper their own COUNT query.
+        if (!self::anyCustomerRules()) {
+            return self::$customerRuleMemo[$userId] = false;
+        }
+
+        $cacheKey = sprintf('smb2b_has_cust:%d:%d', self::version(), $userId);
+        $cached   = wp_cache_get($cacheKey, self::CACHE_GROUP);
+
+        if (is_array($cached) && isset($cached['has'])) {
+            return self::$customerRuleMemo[$userId] = (bool) $cached['has'];
+        }
+
+        global $wpdb;
+
+        $table = Install::tableName('price_rules');
+
+        // Table name is a trusted code-defined identifier (wpdb prefix + constant);
+        // it cannot be a prepare() placeholder, and all values are prepared.
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        $count = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM `{$table}` WHERE active = 1 AND scope = %s AND object_id = %d",
+            PriceRule::SCOPE_CUSTOMER,
+            $userId
+        ));
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+        $has = $count > 0;
+
+        wp_cache_set($cacheKey, ['has' => $has], self::CACHE_GROUP, HOUR_IN_SECONDS);
+
+        return self::$customerRuleMemo[$userId] = $has;
+    }
+
+    /**
+     * Whether any active customer-scoped price rule exists anywhere in the
+     * store. Cached per version so it costs one query for the whole site and
+     * self-invalidates on any rule change. Gates the per-buyer hasCustomerRules
+     * lookup so a store with no customer rules never runs it.
+     */
+    private static function anyCustomerRules(): bool
+    {
+        if (self::$anyCustomerRuleMemo !== null) {
+            return self::$anyCustomerRuleMemo;
+        }
+
+        $cacheKey = sprintf('smb2b_any_cust:%d', self::version());
+        $cached   = wp_cache_get($cacheKey, self::CACHE_GROUP);
+
+        if (is_array($cached) && isset($cached['any'])) {
+            return self::$anyCustomerRuleMemo = (bool) $cached['any'];
+        }
+
+        global $wpdb;
+
+        $table = Install::tableName('price_rules');
+
+        // Table name is a trusted code-defined identifier (wpdb prefix + constant);
+        // it cannot be a prepare() placeholder, and all values are prepared.
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        $count = (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM `{$table}` WHERE active = 1 AND scope = %s",
+            PriceRule::SCOPE_CUSTOMER
+        ));
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+
+        $any = $count > 0;
+
+        wp_cache_set($cacheKey, ['any' => $any], self::CACHE_GROUP, HOUR_IN_SECONDS);
+
+        return self::$anyCustomerRuleMemo = $any;
     }
 
     /**
@@ -774,15 +927,16 @@ class Resolver
      * Without it, activating or deactivating Pro would keep serving prices
      * resolved under the previous tier until something else bumped the version.
      */
-    private static function cacheKey(int $productId, ?int $variationId, Context $context, int $qty): string
+    private static function cacheKey(int $productId, ?int $variationId, Context $context, int $qty, int $userSalt = 0): string
     {
         return sprintf(
-            'smb2b_price:%d:%d:%d:%d:%s:%d',
+            'smb2b_price:%d:%d:%d:%d:%s:u%d:%d',
             self::version(),
             (int) Tier::isPro(),
             $productId,
             (int) $variationId,
             $context->cacheSegment(),
+            $userSalt,
             $qty
         );
     }
@@ -801,8 +955,10 @@ class Resolver
     {
         update_option(self::VERSION_OPTION, self::version() + 1, false);
 
-        self::$requestMemo = [];
-        self::$ruleSetMemo = [];
+        self::$requestMemo         = [];
+        self::$ruleSetMemo         = [];
+        self::$customerRuleMemo    = [];
+        self::$anyCustomerRuleMemo = null;
         Context::flush();
 
         // Woo caches variation price sets under its own transient-backed hash.
@@ -817,7 +973,9 @@ class Resolver
      */
     public static function flushRequestMemo(): void
     {
-        self::$requestMemo = [];
-        self::$ruleSetMemo = [];
+        self::$requestMemo         = [];
+        self::$ruleSetMemo         = [];
+        self::$customerRuleMemo    = [];
+        self::$anyCustomerRuleMemo = null;
     }
 }

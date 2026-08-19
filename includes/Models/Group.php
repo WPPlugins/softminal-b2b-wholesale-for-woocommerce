@@ -68,8 +68,22 @@ class Group extends Model
             return false;
         }
 
+        self::$allMemberIds = null; // membership is changing; drop the request memo
+
         if ($groupId === null) {
-            return delete_user_meta($userId, self::USER_META_KEY);
+            delete_user_meta($userId, self::USER_META_KEY);
+
+            // The user is now unassigned (retail) whether or not a row existed,
+            // so report success rather than delete_user_meta's "was there a row".
+            return true;
+        }
+
+        // update_user_meta returns false both on failure and when the value is
+        // unchanged. Treat "already in this group" as success, or a bulk move
+        // that re-includes existing members would report fewer moves than it
+        // made (A: the assign endpoint counts on this return).
+        if ((int) get_user_meta($userId, self::USER_META_KEY, true) === $groupId) {
+            return true;
         }
 
         return (bool) update_user_meta($userId, self::USER_META_KEY, $groupId);
@@ -111,15 +125,26 @@ class Group extends Model
         return array_map('absint', $query->get_results());
     }
 
+    /** Request-scoped memo for allMemberIds(); the dashboard reads it several times per load. */
+    private static ?array $allMemberIds = null;
+
     /**
      * Every customer id assigned to any group (i.e. every B2B customer), for
      * aggregating their WooCommerce orders. Retail customers have no meta row
      * and so are naturally excluded.
      *
+     * Memoized per request: the dashboard hits this from all(), revenueStats()
+     * and salesRange() on a single load, and the underlying full-usermeta scan
+     * is the same every time. Busted by assignUser() when membership changes.
+     *
      * @return array<int, int>
      */
     public static function allMemberIds(): array
     {
+        if (self::$allMemberIds !== null) {
+            return self::$allMemberIds;
+        }
+
         global $wpdb;
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -130,7 +155,7 @@ class Group extends Model
             )
         );
 
-        return array_values(array_filter(array_map('absint', $ids)));
+        return self::$allMemberIds = array_values(array_filter(array_map('absint', $ids)));
     }
 
     /**

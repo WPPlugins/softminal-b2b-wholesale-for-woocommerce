@@ -126,22 +126,50 @@ class QuantityRule extends Model
     }
 
     /**
-     * The closest quantity at or above $qty that satisfies min and step.
+     * The closest quantity at or above $qty that satisfies min, step and max.
+     *
+     * The number this returns is what the violation message tells the shopper to
+     * enter, so it must itself pass violationFor() — the two methods therefore
+     * share one step offset (min, or 0 when there is no minimum), and when the
+     * grid overshoots max we step *back down* to the largest valid quantity at or
+     * below max rather than returning a max that may be off the step grid.
      */
     public function nearestValid(int $qty): int
     {
-        $min  = $this->min_qty === null ? 1 : max(1, (int) $this->min_qty);
-        $step = $this->step_qty === null ? 1 : max(1, (int) $this->step_qty);
+        $min  = $this->min_qty === null ? null : max(1, (int) $this->min_qty);
+        $max  = $this->max_qty === null ? null : (int) $this->max_qty;
+        $step = $this->step_qty === null ? null : max(1, (int) $this->step_qty);
 
-        if ($qty <= $min) {
-            return $min;
+        // A valid quantity must reach the explicit minimum, or 1 when there is
+        // none — no cart line can be zero.
+        $floor = $min ?? 1;
+        $value = max($qty, $floor);
+
+        if ($step !== null && $step > 1) {
+            // Same offset violationFor() counts steps from. Rounding a value of
+            // at least 1 up onto this grid already lands on the first valid
+            // quantity (the minimum, or the first positive multiple of the pack
+            // when there is no minimum), so no extra floor is needed here.
+            $offset    = $min ?? 0;
+            $remainder = ($value - $offset) % $step;
+
+            if ($remainder !== 0) {
+                $value += $step - $remainder;
+            }
         }
 
-        $steps = (int) ceil(($qty - $min) / $step);
-        $value = $min + ($steps * $step);
+        if ($max !== null && $value > $max) {
+            $value = $max;
 
-        if ($this->max_qty !== null && $value > (int) $this->max_qty) {
-            return (int) $this->max_qty;
+            // Round the cap down onto the step grid so the suggestion is valid.
+            if ($step !== null && $step > 1) {
+                $offset = $min ?? 0;
+                $value -= (($value - $offset) % $step);
+            }
+
+            if ($value < $floor) {
+                $value = $floor;
+            }
         }
 
         return $value;

@@ -51,7 +51,12 @@ class BulkAdder
             $rule = QuantityRules::forProduct($productId, $variationId ?: null);
 
             if ($rule) {
-                $violation = $rule->violationFor($quantity, $product->get_name());
+                // Judge the line on the running total — what this rule already
+                // governs in the cart (including earlier lines added in this same
+                // batch) plus what we are about to add — so a bulk add can't push
+                // a product past its maximum one line at a time.
+                $existing  = QuantityRules::cartQuantityForRule($rule, $productId, $variationId ?: 0);
+                $violation = $rule->violationFor($existing + $quantity, $product->get_name());
 
                 if ($violation !== null) {
                     $skipped[] = ['name' => $product->get_name(), 'reason' => $violation];

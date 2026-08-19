@@ -65,11 +65,20 @@ class WholesaleSuiteImporter extends SourceImporter
     {
         global $wpdb;
 
-        $roles    = $this->roles();
-        $groups   = [];
-        $users    = [];
-        $rules    = [];
-        $warnings = [];
+        $roles             = $this->roles();
+        $groups            = [];
+        $users             = [];
+        $rules             = [];
+        $tax_exempt_groups = [];
+        $warnings          = [];
+
+        // A store-wide %-off per role (managed even in the free plugin). Easy to
+        // miss and high-impact — maps to one global percentage rule per role.
+        $blanket = get_option('wwpp_option_wholesale_role_general_discount_mapping', []);
+        $blanket = is_array($blanket) ? $blanket : [];
+
+        // "Do not apply tax to all wholesale roles" — a single global toggle.
+        $taxExemptAll = $this->truthy(get_option('wwp_settings_tax_exempt_wholesale_users', ''));
 
         foreach ($roles as $slug => $label) {
             $groups[] = ['source_id' => $slug, 'name' => $label];
@@ -111,12 +120,47 @@ class WholesaleSuiteImporter extends SourceImporter
                     'min_qty'         => 1,
                 ];
             }
+
+            // Store-wide blanket discount for this role → one global percent rule.
+            $discount = (float) ($blanket[$slug] ?? 0);
+            if ($discount > 0) {
+                $rules[] = [
+                    'source_key'      => 'wsblanket:' . $slug,
+                    'source_group_id' => $slug,
+                    'customer_id'     => null,
+                    'scope'           => PriceRule::SCOPE_GLOBAL,
+                    'object_id'       => 0,
+                    'type'            => PriceRule::TYPE_PERCENT,
+                    'value'           => $discount,
+                    'min_qty'         => 1,
+                ];
+            }
+
+            if ($taxExemptAll) {
+                $tax_exempt_groups[] = $slug;
+            }
         }
 
         if (empty($groups)) {
             $warnings[] = __('No wholesale roles were found to import.', 'softminal-b2b-wholesale-for-woocommerce');
         }
 
-        return compact('groups', 'users', 'rules', 'warnings');
+        // Hide prices from non-wholesale visitors → our hide-prices-for-guests.
+        $visibility = [];
+        if ($this->truthy(get_option('wwp_hide_price_add_to_cart', ''))) {
+            $visibility['hide_prices_guests'] = true;
+        }
+
+        return compact('groups', 'users', 'rules', 'tax_exempt_groups', 'visibility', 'warnings');
+    }
+
+    /**
+     * WooCommerce checkbox settings store 'yes' / '1' / true when on.
+     *
+     * @param mixed $value
+     */
+    private function truthy($value): bool
+    {
+        return in_array($value, ['yes', '1', 1, true], true);
     }
 }

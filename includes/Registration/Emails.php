@@ -79,7 +79,7 @@ class Emails
             $body[] = sprintf(
                 /* translators: %s: customer group name */
                 __('You have been added to our %s pricing.', 'softminal-b2b-wholesale-for-woocommerce'),
-                $group->name
+                esc_html($group->name)
             );
         }
 

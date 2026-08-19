@@ -45,8 +45,15 @@ class RegistrationsController extends Controller
 
         $query = new \WP_User_Query($args);
 
+        // Resolve group names once for the page rather than a Group::find() per
+        // row inside present().
+        $groupNames = $this->groupNames();
+
         return $this->success([
-            'applicants'    => array_map([$this, 'present'], $query->get_results()),
+            'applicants'    => array_map(
+                fn (\WP_User $user) => $this->present($user, $groupNames),
+                $query->get_results()
+            ),
             'total'         => (int) $query->get_total(),
             'page'          => $page,
             'per_page'      => $perPage,
@@ -160,12 +167,29 @@ class RegistrationsController extends Controller
     }
 
     /**
+     * Group id => name, built once per request so present() resolves a name
+     * from memory instead of a query per applicant row.
+     *
+     * @return array<int, string>
+     */
+    private function groupNames(): array
+    {
+        $names = [];
+
+        foreach (Group::all() as $group) {
+            $names[(int) $group->id] = (string) $group->name;
+        }
+
+        return $names;
+    }
+
+    /**
+     * @param array<int, string> $groupNames group id => name
      * @return array<string, mixed>
      */
-    private function present(\WP_User $user): array
+    private function present(\WP_User $user, array $groupNames = []): array
     {
         $groupId = (int) get_user_meta($user->ID, Group::USER_META_KEY, true);
-        $group   = $groupId ? Group::find($groupId) : null;
 
         return [
             'id'         => (int) $user->ID,
@@ -177,7 +201,7 @@ class RegistrationsController extends Controller
             'decided_at' => (string) get_user_meta($user->ID, Applicant::META_DECIDED, true),
             'reason'     => (string) get_user_meta($user->ID, Applicant::META_REASON, true),
             'group_id'   => $groupId ?: null,
-            'group_name' => $group ? $group->name : null,
+            'group_name' => $groupId ? ($groupNames[$groupId] ?? null) : null,
         ];
     }
 }

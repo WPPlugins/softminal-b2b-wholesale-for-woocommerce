@@ -43,6 +43,16 @@ class StatusController extends Controller
     }
 
     /**
+     * The revenue hero (headline B2B sales, trend, order/AOV deltas). Served on
+     * its own endpoint so the order-scan it may run never blocks the dashboard
+     * shell — the SPA paints the rest of the page, then streams this in.
+     */
+    public function revenue(\WP_REST_Request $request, $params = [])
+    {
+        return $this->success(['revenue' => DashboardStats::revenueStats()]);
+    }
+
+    /**
      * Daily B2B sales bars and top-spending customers for a date range — each
      * dashboard chart has its own range picker and calls this independently.
      */

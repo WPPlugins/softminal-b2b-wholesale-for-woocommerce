@@ -16,17 +16,97 @@ class QuantityRulesController extends Controller
 {
     public function index(\WP_REST_Request $request, $params = [])
     {
-        $rules = [];
+        $page    = max(1, (int) $request->get_param('page'));
+        $perPage = min(100, max(1, (int) ($request->get_param('per_page') ?: 20)));
 
-        foreach (QuantityRule::query()->orderBy('id', 'DESC')->get() as $rule) {
-            $rules[] = $this->present($rule);
+        // Server-side pagination: the whole table is no longer pulled into memory
+        // and sliced on the client — only the current page is fetched and hydrated.
+        $result    = QuantityRule::query()->orderBy('id', 'DESC')->paginate($perPage, $page);
+        $pageRules = $result['data'];
+
+        // Batch the labels for the page: group names in one whereIn, and the
+        // product/term caches primed in one query each, so present()'s per-row
+        // lookups are all cache hits instead of a query per rule.
+        $groups = $this->groupNamesFor($pageRules);
+        $this->primeObjectCaches($pageRules);
+
+        $rules = [];
+        foreach ($pageRules as $rule) {
+            $rules[] = $this->present($rule, $groups);
         }
 
         return $this->success([
-            'rules'  => $rules,
-            'scopes' => $this->scopeOptions(),
-            'tier'   => Tier::toArray(),
+            'rules'    => $rules,
+            'total'    => (int) $result['meta']['total'],
+            'page'     => (int) $result['meta']['current_page'],
+            'per_page' => (int) $result['meta']['per_page'],
+            'scopes'   => $this->scopeOptions(),
+            'tier'     => Tier::toArray(),
         ]);
+    }
+
+    /**
+     * Group id => name for the groups referenced by a page of rules, in one query.
+     *
+     * @param iterable<object> $rules
+     * @return array<int, string>
+     */
+    private function groupNamesFor($rules): array
+    {
+        $ids = [];
+        foreach ($rules as $rule) {
+            if ($rule->group_id) {
+                $ids[(int) $rule->group_id] = true;
+            }
+        }
+
+        if (empty($ids)) {
+            return [];
+        }
+
+        $names = [];
+        foreach (Group::query()->whereIn('id', array_keys($ids))->get() as $group) {
+            $names[(int) $group->id] = (string) $group->name;
+        }
+
+        return $names;
+    }
+
+    /**
+     * Prime the product post-cache and term cache for a page of rules in one
+     * query each, so the per-row wc_get_product()/get_term() in objectLabel()
+     * become cache hits.
+     *
+     * @param iterable<object> $rules
+     */
+    private function primeObjectCaches($rules): void
+    {
+        $productIds = [];
+        $termIds    = [];
+
+        foreach ($rules as $rule) {
+            if (!$rule->object_id) {
+                continue;
+            }
+            if ($rule->scope === QuantityRule::SCOPE_PRODUCT) {
+                $productIds[] = (int) $rule->object_id;
+            } elseif ($rule->scope === QuantityRule::SCOPE_CATEGORY) {
+                $termIds[] = (int) $rule->object_id;
+            }
+        }
+
+        if (!empty($productIds) && function_exists('_prime_post_caches')) {
+            _prime_post_caches(array_values(array_unique($productIds)), false, true);
+        }
+
+        if (!empty($termIds)) {
+            // A single query that populates the term cache for these ids.
+            get_terms([
+                'taxonomy'   => 'product_cat',
+                'include'    => array_values(array_unique($termIds)),
+                'hide_empty' => false,
+            ]);
+        }
     }
 
     /**
@@ -219,21 +299,34 @@ class QuantityRulesController extends Controller
     }
 
     /**
+     * @param array<int, string>|null $groups id => name map for a page (batched);
+     *                                         null for single-rule callers.
      * @return array<string, mixed>
      */
-    private function present($rule): array
+    private function present($rule, ?array $groups = null): array
     {
         $scope    = (string) $rule->scope;
         $objectId = (int) $rule->object_id;
-        $group    = $rule->group_id ? Group::find((int) $rule->group_id) : null;
+        $gid      = $rule->group_id === null ? null : (int) $rule->group_id;
+
+        $groupName = __('All customers', 'softminal-b2b-wholesale-for-woocommerce');
+        if ($gid !== null) {
+            if ($groups !== null) {
+                // A group_id that isn't in the map = deleted group → "All customers".
+                $groupName = $groups[$gid] ?? $groupName;
+            } else {
+                $group     = Group::find($gid);
+                $groupName = $group ? (string) $group->name : $groupName;
+            }
+        }
 
         return [
             'id'           => (int) $rule->id,
             'scope'        => $scope,
             'object_id'    => $objectId,
             'object_label' => $this->objectLabel($scope, $objectId),
-            'group_id'     => $rule->group_id === null ? null : (int) $rule->group_id,
-            'group_name'   => $group ? $group->name : __('All customers', 'softminal-b2b-wholesale-for-woocommerce'),
+            'group_id'     => $gid,
+            'group_name'   => $groupName,
             'min_qty'      => $rule->min_qty === null ? null : (int) $rule->min_qty,
             'max_qty'      => $rule->max_qty === null ? null : (int) $rule->max_qty,
             'step_qty'     => $rule->step_qty === null ? null : (int) $rule->step_qty,

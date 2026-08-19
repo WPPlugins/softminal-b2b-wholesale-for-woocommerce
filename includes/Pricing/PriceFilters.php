@@ -92,6 +92,24 @@ class PriceFilters
             }
         }, 10, 3);
 
+        // A product's own price is an input to every percent/amount-off B2B
+        // price, so editing it must invalidate the resolved-price cache — the
+        // "I changed it and nothing happened" staleness bug (A1). Hooking the
+        // price meta keys (rather than woocommerce_update_product) fires only
+        // when a price actually changes, not on stock-only saves, and covers the
+        // scheduled-sale case where _price flips without a manual edit.
+        $priceMetaKeys = ['_price', '_regular_price', '_sale_price'];
+
+        $onPriceMeta = static function ($metaId, $objectId, $metaKey) use ($bump, $priceMetaKeys) {
+            if (in_array($metaKey, $priceMetaKeys, true)) {
+                call_user_func($bump);
+            }
+        };
+
+        add_action('added_post_meta', $onPriceMeta, 10, 3);
+        add_action('updated_post_meta', $onPriceMeta, 10, 3);
+        add_action('deleted_post_meta', $onPriceMeta, 10, 3);
+
         add_action('smb2b_pricing_data_changed', $bump);
     }
 
@@ -124,7 +142,7 @@ class PriceFilters
 
         $resolved = self::resolveFor($product);
 
-        if ($resolved === null || !$resolved->isDiscounted()) {
+        if ($resolved === null || !$resolved->applies()) {
             return $price;
         }
 
@@ -134,6 +152,13 @@ class PriceFilters
     /**
      * Mirroring the resolved price into the sale price is what makes Woo render
      * the regular price struck through, so B2B buyers see what they saved.
+     *
+     * Gated on applies() (a rule matched), not isDiscounted() (below the active
+     * price): a B2B price between a storewide sale price and the regular price
+     * must be both charged and shown, or the displayed sale price would disagree
+     * with what get_price() charges. When the B2B price sits at or above the
+     * regular price Woo's own is_on_sale() guard keeps it from rendering as a
+     * fake discount.
      *
      * @param string|float $salePrice
      * @return string|float
@@ -146,7 +171,7 @@ class PriceFilters
 
         $resolved = self::resolveFor($product);
 
-        if ($resolved === null || !$resolved->isDiscounted()) {
+        if ($resolved === null || !$resolved->applies()) {
             return $salePrice;
         }
 
@@ -165,7 +190,7 @@ class PriceFilters
 
         $resolved = self::resolveFor($variation);
 
-        if ($resolved === null || !$resolved->isDiscounted()) {
+        if ($resolved === null || !$resolved->applies()) {
             return $price;
         }
 
@@ -193,7 +218,10 @@ class PriceFilters
 
         $context = Context::forUser();
 
-        $hash['smb2b'] = $context->cacheSegment() . ':v' . Resolver::version();
+        // Match the resolver's per-buyer salt: a customer-scoped rule can change
+        // a variation's price, so its owner must not share Woo's cached price set
+        // with other buyers in the same group/company segment.
+        $hash['smb2b'] = $context->cacheSegment() . ':u' . Resolver::userSalt($context) . ':v' . Resolver::version();
 
         return $hash;
     }
@@ -229,7 +257,7 @@ class PriceFilters
 
             $resolved = Resolver::resolve($productId, $variationId ?: null, null, $qty);
 
-            if ($resolved->isDiscounted()) {
+            if ($resolved->applies()) {
                 $product->set_price((string) $resolved->price());
             }
         }

@@ -88,6 +88,7 @@ class Conversation extends Model
         }
 
         $this->save();
+        self::flushShopUnreadCache();
 
         return $message;
     }
@@ -121,6 +122,10 @@ class Conversation extends Model
 
         $this->$column = (int) $this->last_message_id;
         $this->save();
+
+        if ($side === Message::AUTHOR_SHOP) {
+            self::flushShopUnreadCache();
+        }
     }
 
     /**
@@ -129,7 +134,33 @@ class Conversation extends Model
      * stored cursors in one raw query each (the ORM has no JOIN). Kept here so
      * the "unread" definition lives in exactly one place.
      */
+    /**
+     * The menu-bubble count runs on EVERY wp-admin page load, so it is cached
+     * behind a short transient and busted the moment a message is sent or the
+     * shop reads a thread (see addMessage()/markRead()). Without this it was a
+     * full COUNT(*) scan of the conversations table on every admin page.
+     */
+    private const SHOP_UNREAD_CACHE = 'smb2b_shop_unread_count';
+
     public static function unreadThreadCountForShop(): int
+    {
+        $cached = get_transient(self::SHOP_UNREAD_CACHE);
+        if ($cached !== false) {
+            return (int) $cached;
+        }
+
+        $count = self::countUnreadForShop();
+        set_transient(self::SHOP_UNREAD_CACHE, $count, MINUTE_IN_SECONDS);
+
+        return $count;
+    }
+
+    public static function flushShopUnreadCache(): void
+    {
+        delete_transient(self::SHOP_UNREAD_CACHE);
+    }
+
+    private static function countUnreadForShop(): int
     {
         // Unread for the shop = latest line is the buyer's and sits beyond the
         // shop cursor. The cursor test is a column-to-column comparison, so it

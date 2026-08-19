@@ -105,6 +105,26 @@ class ResolvedPrice
         return $this->trail;
     }
 
+    /**
+     * True when a B2B rule produced this price (any source other than Woo's own).
+     *
+     * This is the gate for whether the resolved price should be *charged*. It is
+     * deliberately distinct from isDiscounted(): a B2B rule wins the precedence
+     * walk and must apply even when it lands above the current shop/sale price
+     * (FLOWS §7 — "the shop price is lower, but the B2B rule takes priority").
+     * A fixed contract price and a percent-off-regular price are both meant to
+     * hold regardless of a temporary storewide sale.
+     */
+    public function applies(): bool
+    {
+        return $this->source !== self::SOURCE_WOO;
+    }
+
+    /**
+     * True only when the resolved price is an actual saving off the current shop
+     * price. Governs *presentation* (strike-through, savings badge), never
+     * whether the price is charged — use applies() for that.
+     */
     public function isDiscounted(): bool
     {
         return $this->source !== self::SOURCE_WOO && $this->price < $this->basePrice;

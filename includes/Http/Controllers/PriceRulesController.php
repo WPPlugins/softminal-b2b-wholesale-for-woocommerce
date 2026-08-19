@@ -13,21 +13,6 @@ use SoftminalB2B\Support\Tier;
 
 class PriceRulesController extends Controller
 {
-    /**
-     * Every price-rule scope is available in Free. The pricing Resolver runs
-     * entirely in the free plugin and already resolves all of these — global,
-     * product, category, tag and per-customer — so none of them may be locked.
-     * (Pro sells company accounts, net terms, quoting and the rest of the B2B
-     * suite, not scope depth.)
-     */
-    private const FREE_SCOPES = [
-        PriceRule::SCOPE_GLOBAL,
-        PriceRule::SCOPE_PRODUCT,
-        PriceRule::SCOPE_CATEGORY,
-        PriceRule::SCOPE_TAG,
-        PriceRule::SCOPE_CUSTOMER,
-    ];
-
     public function index(\WP_REST_Request $request, $params = [])
     {
         $page    = max(1, (int) $request->get_param('page'));
@@ -55,10 +40,16 @@ class PriceRulesController extends Controller
 
         $result = $query->orderBy('priority', 'DESC')->paginate($perPage, $page);
 
+        // Batch the page's labels: group names in one whereIn, and the product /
+        // term / user caches primed in one query each, so present()'s per-row
+        // objectLabel() lookups are cache hits instead of a query per rule.
+        $groups = $this->groupNamesFor($result['data']);
+        $this->primeObjectCaches($result['data']);
+
         $presented = [];
 
         foreach ($result['data'] as $rule) {
-            $presented[] = $this->present($rule);
+            $presented[] = $this->present($rule, $groups);
         }
 
         return $this->success([
@@ -239,18 +230,100 @@ class PriceRulesController extends Controller
     }
 
     /**
+     * Group id => name for the groups referenced by a page of rules, in one query.
+     *
+     * @param iterable<object> $rules
+     * @return array<int, string>
+     */
+    private function groupNamesFor($rules): array
+    {
+        $ids = [];
+        foreach ($rules as $rule) {
+            if ($rule->group_id) {
+                $ids[(int) $rule->group_id] = true;
+            }
+        }
+
+        if (empty($ids)) {
+            return [];
+        }
+
+        $names = [];
+        foreach (Group::query()->whereIn('id', array_keys($ids))->get() as $group) {
+            $names[(int) $group->id] = (string) $group->name;
+        }
+
+        return $names;
+    }
+
+    /**
+     * Prime the product / term / user caches for a page of rules in one query
+     * each, so objectLabel()'s per-row wc_get_product()/get_term()/get_userdata()
+     * become cache hits.
+     *
+     * @param iterable<object> $rules
+     */
+    private function primeObjectCaches($rules): void
+    {
+        $productIds = [];
+        $termIds    = [];
+        $userIds    = [];
+
+        foreach ($rules as $rule) {
+            $objectId = (int) $rule->object_id;
+            if ($objectId <= 0) {
+                continue;
+            }
+            switch ((string) $rule->scope) {
+                case PriceRule::SCOPE_PRODUCT:
+                    $productIds[] = $objectId;
+                    break;
+                case PriceRule::SCOPE_CATEGORY:
+                case PriceRule::SCOPE_TAG:
+                    $termIds[] = $objectId;
+                    break;
+                case PriceRule::SCOPE_CUSTOMER:
+                    $userIds[] = $objectId;
+                    break;
+            }
+        }
+
+        if (!empty($productIds) && function_exists('_prime_post_caches')) {
+            _prime_post_caches(array_values(array_unique($productIds)), false, true);
+        }
+        if (!empty($termIds)) {
+            // No taxonomy → primes the term cache for these ids across taxonomies.
+            get_terms(['include' => array_values(array_unique($termIds)), 'hide_empty' => false]);
+        }
+        if (!empty($userIds)) {
+            cache_users(array_values(array_unique($userIds)));
+        }
+    }
+
+    /**
+     * @param array<int, string>|null $groups id => name map for a page (batched);
+     *                                         null for single-rule callers.
      * @return array<string, mixed>
      */
-    private function present($rule): array
+    private function present($rule, ?array $groups = null): array
     {
         $scope    = (string) $rule->scope;
         $objectId = (int) $rule->object_id;
-        $group    = $rule->group_id ? Group::find((int) $rule->group_id) : null;
+        $gid      = $rule->group_id === null ? null : (int) $rule->group_id;
+
+        if ($gid === null) {
+            $groupName = null;
+        } elseif ($groups !== null) {
+            $groupName = $groups[$gid] ?? null;
+        } else {
+            $group     = Group::find($gid);
+            $groupName = $group ? (string) $group->name : null;
+        }
 
         return [
             'id'          => (int) $rule->id,
-            'group_id'    => $rule->group_id === null ? null : (int) $rule->group_id,
-            'group_name'  => $group ? $group->name : null,
+            'group_id'    => $gid,
+            'group_name'  => $groupName,
             'scope'       => $scope,
             'object_id'   => $objectId,
             'object_label' => $this->objectLabel($scope, $objectId),

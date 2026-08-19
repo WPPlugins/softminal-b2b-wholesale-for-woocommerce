@@ -58,6 +58,16 @@ class BuyerMessagesController extends Controller
             });
         }
 
+        // Prime the page's buyers in one query (custom-table rows don't prime the
+        // user cache), so Presenter::summary()'s per-row get_userdata() is a hit.
+        // Company-shared threads can each carry a different buyer.
+        $buyerIds = array_values(array_unique(array_filter(
+            array_map(static fn (Conversation $c) => (int) $c->buyer_id, $conversations)
+        )));
+        if (!empty($buyerIds)) {
+            cache_users($buyerIds);
+        }
+
         $rows = array_map(
             static fn (Conversation $c) => Presenter::summary($c, Message::AUTHOR_BUYER),
             $conversations

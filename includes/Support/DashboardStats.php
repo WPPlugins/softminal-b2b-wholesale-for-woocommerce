@@ -18,8 +18,11 @@ use SoftminalB2B\Models\Group;
  */
 class DashboardStats
 {
-    private const REVENUE_CACHE_KEY = 'smb2b_dashboard_revenue_v2';
+    private const REVENUE_CACHE_KEY = 'smb2b_dashboard_revenue_v3';
     private const REVENUE_CACHE_TTL = 15 * MINUTE_IN_SECONDS;
+
+    private const SALES_CACHE_PREFIX = 'smb2b_sales_';
+    private const SALES_CACHE_TTL    = 5 * MINUTE_IN_SECONDS;
 
     /** Days in each comparison window. */
     private const WINDOW = 30;
@@ -39,10 +42,21 @@ class DashboardStats
 
         return [
             'b2b_customers'    => count($memberIds),
-            'revenue'          => self::revenue($memberIds),
             'members_by_group' => self::membersByGroup(),
             'attention'        => self::attention(),
         ];
+    }
+
+    /**
+     * The revenue hero block. Split out of all() and served on its own endpoint
+     * so the (potentially heavy, order-scanning) computation never blocks the
+     * dashboard shell — the rest of the page paints first, the hero streams in.
+     *
+     * @return array<string, mixed>
+     */
+    public static function revenueStats(): array
+    {
+        return self::revenue(Group::allMemberIds());
     }
 
     /**
@@ -89,6 +103,7 @@ class DashboardStats
         $currentTotal = 0.0;
         $currentCount = 0;
         $priorTotal   = 0.0;
+        $priorCount   = 0;
 
         foreach ($orders as $order) {
             $created = $order->get_date_created();
@@ -107,10 +122,12 @@ class DashboardStats
                 }
             } elseif ($day >= $priorStart) {
                 $priorTotal += $total;
+                $priorCount++;
             }
         }
 
-        $aov = $currentCount > 0 ? $currentTotal / $currentCount : 0.0;
+        $aov      = $currentCount > 0 ? $currentTotal / $currentCount : 0.0;
+        $priorAov = $priorCount > 0 ? $priorTotal / $priorCount : 0.0;
 
         $trend = [];
         foreach ($daily as $day => $value) {
@@ -124,8 +141,10 @@ class DashboardStats
             'total'            => round($currentTotal, 2),
             'formatted'        => self::money($currentTotal),
             'orders'           => $currentCount,
+            'orders_change_pct' => $priorCount > 0 ? (int) round((($currentCount - $priorCount) / $priorCount) * 100) : null,
             'aov'              => round($aov, 2),
             'aov_formatted'    => self::money($aov),
+            'aov_change_pct'   => $priorAov > 0 ? (int) round((($aov - $priorAov) / $priorAov) * 100) : null,
             'change_pct'       => $priorTotal > 0 ? (int) round((($currentTotal - $priorTotal) / $priorTotal) * 100) : null,
             'currency_symbol'  => self::currencySymbol(),
             'trend'            => $trend,
@@ -165,6 +184,20 @@ class DashboardStats
 
         if (empty($memberIds) || !function_exists('wc_get_orders')) {
             return ['currency_symbol' => $symbol, 'bars' => [], 'top_buyers' => [], 'has_data' => false];
+        }
+
+        // Cache the whole result per (day-range × member set). The two dashboard
+        // charts request the same default range on load, and users re-pick ranges
+        // repeatedly — without this, each call re-scans and re-hydrates every B2B
+        // order object in the window. Keyed on the member set so it self-busts
+        // when membership changes; a short TTL keeps new orders fresh enough.
+        sort($memberIds);
+        $cacheKey = self::SALES_CACHE_PREFIX . md5(
+            wp_date('Y-m-d', $startTs) . '|' . wp_date('Y-m-d', $endTs) . '|' . implode(',', $memberIds)
+        );
+        $cached = get_transient($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
         }
 
         $orders = wc_get_orders([
@@ -223,7 +256,7 @@ class DashboardStats
             ];
         }
 
-        return [
+        $result = [
             'currency_symbol' => $symbol,
             'bars'            => $bars,
             'top_buyers'      => self::topBuyers($buyerSpend),
@@ -231,6 +264,10 @@ class DashboardStats
             'range_start'     => $startDay,
             'range_end'       => $endDay,
         ];
+
+        set_transient($cacheKey, $result, self::SALES_CACHE_TTL);
+
+        return $result;
     }
 
     /**
@@ -273,15 +310,17 @@ class DashboardStats
     private static function emptyRevenue(): array
     {
         return [
-            'total'           => 0.0,
-            'formatted'       => self::money(0),
-            'orders'          => 0,
-            'aov'             => 0.0,
-            'aov_formatted'   => self::money(0),
-            'change_pct'      => null,
-            'currency_symbol' => self::currencySymbol(),
-            'trend'           => [],
-            'has_orders'      => false,
+            'total'            => 0.0,
+            'formatted'        => self::money(0),
+            'orders'           => 0,
+            'orders_change_pct' => null,
+            'aov'              => 0.0,
+            'aov_formatted'    => self::money(0),
+            'aov_change_pct'   => null,
+            'change_pct'       => null,
+            'currency_symbol'  => self::currencySymbol(),
+            'trend'            => [],
+            'has_orders'       => false,
         ];
     }
 
@@ -414,7 +453,7 @@ class DashboardStats
             $wpdb->prepare(
                 "SELECT account_id,
                         SUM(amount) AS balance,
-                        MAX(CASE WHEN type = 'charge' AND due_date IS NOT NULL AND due_date < %s THEN 1 ELSE 0 END) AS past_due
+                        MAX(CASE WHEN type = 'debit' AND due_date IS NOT NULL AND due_date < %s THEN 1 ELSE 0 END) AS past_due
                  FROM %i
                  GROUP BY account_id",
                 $today,

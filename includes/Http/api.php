@@ -103,6 +103,7 @@ Route::middleware('can:manage_woocommerce')->group(function () {
 
     Route::prefix('status')->group(function () {
         Route::get('/', [StatusController::class, 'index']);
+        Route::get('revenue', [StatusController::class, 'revenue']);
         Route::get('sales', [StatusController::class, 'sales']);
         Route::post('complete-setup', [StatusController::class, 'completeSetup']);
         Route::post('create-registration-page', [StatusController::class, 'createRegistrationPage']);

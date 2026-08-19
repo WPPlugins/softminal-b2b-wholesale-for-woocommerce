@@ -22,6 +22,7 @@ class ImportController extends Controller
         return [
             new B2BKingImporter(),
             new WholesaleSuiteImporter(),
+            new WholesaleXImporter(),
         ];
     }
 
