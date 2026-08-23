@@ -1066,6 +1066,7 @@ class TranslationStrings
             'Bulk order form' => __('Bulk order form', 'softminal-b2b-wholesale-for-woocommerce'),
             'Bulk ordering matrix' => __('Bulk ordering matrix', 'softminal-b2b-wholesale-for-woocommerce'),
             'Show the spreadsheet-style Size × Color quantity grid on variable product pages for B2B buyers — arrow-key navigation and paste straight from Excel.' => __('Show the spreadsheet-style Size × Color quantity grid on variable product pages for B2B buyers — arrow-key navigation and paste straight from Excel.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Applies to variable products with one or two variation attributes (e.g. Size, or Size × Color). Products with three or more attributes, or more than 400 variations, use the standard add-to-cart form instead.' => __('Applies to variable products with one or two variation attributes (e.g. Size, or Size × Color). Products with three or more attributes, or more than 400 variations, use the standard add-to-cart form instead.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Included in B2B Suite Pro.' => __('Included in B2B Suite Pro.', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %s: dynamic value(s) inserted at runtime */
             'How the storefront bulk order table (%s) looks and behaves.' => __('How the storefront bulk order table (%s) looks and behaves.', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1342,7 +1343,15 @@ class TranslationStrings
         return [
             'title'      => __('Bulk order', 'softminal-b2b-wholesale-for-woocommerce'),
             'hint'       => __('Type quantities, use arrow keys to move, or paste a block straight from a spreadsheet.', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %d: minimum number of units */
+            'ruleMin'    => __('Minimum %d', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %d: maximum number of units */
+            'ruleMax'    => __('Maximum %d', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %d: the multiple/step size */
+            'ruleStep'   => __('In multiples of %d', 'softminal-b2b-wholesale-for-woocommerce'),
+            'ruleLabel'  => __('Order rules:', 'softminal-b2b-wholesale-for-woocommerce'),
             'quantity'   => __('Quantity', 'softminal-b2b-wholesale-for-woocommerce'),
+            'total'      => __('Total', 'softminal-b2b-wholesale-for-woocommerce'),
             'outOfStock' => __('Out of stock', 'softminal-b2b-wholesale-for-woocommerce'),
             'addToCart'  => __('Add all to cart', 'softminal-b2b-wholesale-for-woocommerce'),
             'adding'     => __('Adding…', 'softminal-b2b-wholesale-for-woocommerce'),

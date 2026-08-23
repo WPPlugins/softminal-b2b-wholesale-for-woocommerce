@@ -37,6 +37,10 @@ class QuantityRule extends Model
         'step_qty',
         'min_order_value',
         'active',
+        // Nullable rule ownership (DB 1.8.0) — see PriceRule; used by the Dokan
+        // bridge's vendor self-service (Phase 5). Admin rules leave them null.
+        'owner_id',
+        'owner_type',
     ];
 
     protected $casts = [
@@ -53,15 +57,24 @@ class QuantityRule extends Model
     public const SCOPE_GLOBAL = 'global';
 
     /**
-     * Every scope the schema understands. Category and global are Pro — the
-     * controller gates them; core still recognises the values so Pro can create
-     * and core can enforce them without a schema change.
+     * Every product of one marketplace vendor — the Dokan bridge (`object_id` =
+     * the vendor's WP user id). Recognised by core so a per-vendor MOQ/step
+     * persists and enforces without a schema change; only creatable with the
+     * bridge active, never in Free.
+     */
+    public const SCOPE_VENDOR = 'vendor';
+
+    /**
+     * Every scope the schema understands. Category, global and vendor are Pro —
+     * the controller gates them; core still recognises the values so Pro (and
+     * the Dokan bridge) can create and core can enforce them without a schema
+     * change.
      *
      * @return string[]
      */
     public static function scopes(): array
     {
-        return [self::SCOPE_PRODUCT, self::SCOPE_CATEGORY, self::SCOPE_GLOBAL];
+        return [self::SCOPE_PRODUCT, self::SCOPE_CATEGORY, self::SCOPE_VENDOR, self::SCOPE_GLOBAL];
     }
 
     /** Scopes the free version can create; the rest need Pro. */

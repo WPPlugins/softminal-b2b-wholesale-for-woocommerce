@@ -164,7 +164,10 @@ class Invoices
             return $attachments;
         }
 
-        $configured = Settings::get('invoice_attach_emails', 'customer_completed_order');
+        // Default to the processing ("order received") email as well as completed:
+        // B2B buyers on net terms / bank transfer need the invoice at order time,
+        // not weeks later. Merchants can narrow this in settings.
+        $configured = Settings::get('invoice_attach_emails', 'customer_processing_order,customer_completed_order');
         $enabled    = array_filter(array_map('trim', explode(',', (string) $configured)));
 
         if (!in_array($emailId, $enabled, true)) {

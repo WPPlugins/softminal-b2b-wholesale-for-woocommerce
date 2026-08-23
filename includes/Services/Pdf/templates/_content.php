@@ -37,7 +37,7 @@ if (!defined('ABSPATH')) {
         <tr>
             <th><?php echo esc_html__('Product', 'softminal-b2b-wholesale-for-woocommerce'); ?></th>
             <th><?php echo esc_html__('SKU', 'softminal-b2b-wholesale-for-woocommerce'); ?></th>
-            <th class="right"><?php echo esc_html__('Qty', 'softminal-b2b-wholesale-for-woocommerce'); ?></th>
+            <th class="right" style="text-align:center"><?php echo esc_html__('Qty', 'softminal-b2b-wholesale-for-woocommerce'); ?></th>
             <th class="right"><?php echo esc_html__('Total', 'softminal-b2b-wholesale-for-woocommerce'); ?></th>
         </tr>
     </thead>
@@ -46,7 +46,7 @@ if (!defined('ABSPATH')) {
             <tr>
                 <td><?php echo esc_html($line['name']); ?></td>
                 <td><?php echo esc_html($line['sku'] ?: '—'); ?></td>
-                <td class="right"><?php echo esc_html((string) $line['quantity']); ?></td>
+                <td class="right" style="text-align:center"><?php echo esc_html((string) $line['quantity']); ?></td>
                 <td class="right"><?php echo wp_kses_post($line['total']); ?></td>
             </tr>
         <?php endforeach; ?>

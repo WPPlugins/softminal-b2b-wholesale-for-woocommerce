@@ -40,6 +40,10 @@ class PriceRule extends Model
         'max_qty',
         'priority',
         'active',
+        // Nullable rule ownership (DB 1.8.0) — the Dokan bridge stamps a vendor's
+        // own rules in Phase 5 self-service; admin-owned rules leave them null.
+        'owner_id',
+        'owner_type',
     ];
 
     protected $casts = [
@@ -51,6 +55,15 @@ class PriceRule extends Model
     public const SCOPE_TAG      = 'tag';
     public const SCOPE_PRODUCT  = 'product';
     public const SCOPE_CUSTOMER = 'customer';
+
+    /**
+     * A whole marketplace vendor's catalogue (`object_id` = the vendor's WP user
+     * id). Recognised by core so a vendor rule persists and enforces without a
+     * schema change, but only ever created when the Dokan bridge is active — the
+     * admin rule screens surface the "Vendor" scope off the API's vendor flag.
+     * No new column: the generic `object_id` holds the vendor id.
+     */
+    public const SCOPE_VENDOR   = 'vendor';
 
     public const TYPE_FIXED      = 'fixed';
     public const TYPE_PERCENT    = 'percent';
@@ -68,6 +81,7 @@ class PriceRule extends Model
             self::SCOPE_PRODUCT,
             self::SCOPE_TAG,
             self::SCOPE_CATEGORY,
+            self::SCOPE_VENDOR,
             self::SCOPE_GLOBAL,
         ];
     }

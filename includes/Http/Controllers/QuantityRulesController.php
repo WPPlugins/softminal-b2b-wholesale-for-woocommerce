@@ -8,12 +8,15 @@ if (!defined('ABSPATH')) {
 
 use SoftminalB2B\Cart\QuantityRules;
 use SoftminalB2B\Compat\Multilingual;
+use SoftminalB2B\Http\Controllers\Concerns\VendorOwnedRules;
 use SoftminalB2B\Models\Group;
 use SoftminalB2B\Models\QuantityRule;
 use SoftminalB2B\Support\Tier;
 
 class QuantityRulesController extends Controller
 {
+    use VendorOwnedRules;
+
     public function index(\WP_REST_Request $request, $params = [])
     {
         $page    = max(1, (int) $request->get_param('page'));
@@ -21,7 +24,8 @@ class QuantityRulesController extends Controller
 
         // Server-side pagination: the whole table is no longer pulled into memory
         // and sliced on the client — only the current page is fetched and hydrated.
-        $result    = QuantityRule::query()->orderBy('id', 'DESC')->paginate($perPage, $page);
+        // A self-service vendor sees only their own rules; the admin sees all.
+        $result    = $this->scopeToVendor(QuantityRule::query())->orderBy('id', 'DESC')->paginate($perPage, $page);
         $pageRules = $result['data'];
 
         // Batch the labels for the page: group names in one whereIn, and the
@@ -133,7 +137,15 @@ class QuantityRulesController extends Controller
             ];
         }
 
-        return $options;
+        /**
+         * The scope choices offered by the quantity-rule dialog. The Dokan bridge
+         * appends a `vendor` scope (with an embedded `choices` vendor list) so the
+         * option shows only when the bridge is active. See the price-rule twin.
+         *
+         * @param array<int, array<string, mixed>> $options
+         * @param string                           $ruleType 'price' or 'quantity'
+         */
+        return apply_filters('smb2b_rule_scope_options', $options, 'quantity');
     }
 
     public function store(\WP_REST_Request $request, $params = [])
@@ -144,7 +156,7 @@ class QuantityRulesController extends Controller
             return $this->error($validated, 422);
         }
 
-        $rule = QuantityRule::create($validated);
+        $rule = QuantityRule::create($this->withVendorOwner($validated));
         $this->flush();
 
         return $this->success(
@@ -158,7 +170,8 @@ class QuantityRulesController extends Controller
         $id   = (int) ($params['id'] ?? 0);
         $rule = QuantityRule::find($id);
 
-        if (!$rule) {
+        // A vendor may only touch their own rules; hide others as "not found".
+        if (!$rule || !$this->mayManageRule($rule)) {
             return $this->notFound(__('That quantity rule no longer exists.', 'softminal-b2b-wholesale-for-woocommerce'));
         }
 
@@ -168,7 +181,7 @@ class QuantityRulesController extends Controller
             return $this->error($validated, 422);
         }
 
-        QuantityRule::update($id, $validated);
+        QuantityRule::update($id, $this->withVendorOwner($validated));
         $this->flush();
 
         return $this->success(
@@ -182,7 +195,7 @@ class QuantityRulesController extends Controller
         $id   = (int) ($params['id'] ?? 0);
         $rule = QuantityRule::find($id);
 
-        if (!$rule) {
+        if (!$rule || !$this->mayManageRule($rule)) {
             return $this->notFound(__('That quantity rule no longer exists.', 'softminal-b2b-wholesale-for-woocommerce'));
         }
 
@@ -222,6 +235,13 @@ class QuantityRulesController extends Controller
 
             if ($objectId <= 0 || !$term || is_wp_error($term)) {
                 return __('Choose which category this rule applies to.', 'softminal-b2b-wholesale-for-woocommerce');
+            }
+        } elseif ($scope === QuantityRule::SCOPE_VENDOR) {
+            // The Dokan bridge's vendor scope: object_id is the vendor user id.
+            // Core only requires it to be present — the bridge owns vendor
+            // semantics through the scope-options and object-label seams.
+            if ($objectId <= 0) {
+                return __('Choose which vendor this rule applies to.', 'softminal-b2b-wholesale-for-woocommerce');
             }
         } else {
             $objectId = 0;
@@ -269,6 +289,14 @@ class QuantityRulesController extends Controller
         // product simply becomes unbuyable with no explanation.
         if ($step !== null && $step > 1 && $min !== null && $max !== null && ($min + $step) > $max) {
             return __('That pack size leaves no valid quantity between the minimum and maximum.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        // A self-service vendor may only constrain their own catalogue. No-op for
+        // the admin.
+        $vendorError = $this->vendorScopeError($scope, (int) $objectId);
+
+        if ($vendorError !== null) {
+            return $vendorError;
         }
 
         return [
@@ -353,6 +381,12 @@ class QuantityRulesController extends Controller
             return $product ? $product->get_name() : __('(deleted product)', 'softminal-b2b-wholesale-for-woocommerce');
         }
 
-        return __('Whole order', 'softminal-b2b-wholesale-for-woocommerce');
+        if ($scope === QuantityRule::SCOPE_GLOBAL) {
+            return __('Whole order', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        // Scopes core does not own (the Dokan bridge's vendor scope) label
+        // themselves via the shared object-label seam.
+        return (string) apply_filters('smb2b_rule_object_label', '', $scope, $objectId);
     }
 }

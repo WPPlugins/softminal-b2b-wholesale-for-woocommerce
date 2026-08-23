@@ -433,7 +433,7 @@
     ]
   },
   "resources/admin/main.js": {
-    "file": "main.BTbieFp-.js",
+    "file": "main.BNMnXGnD.js",
     "name": "main",
     "src": "resources/admin/main.js",
     "isEntry": true,
@@ -488,7 +488,7 @@
       "resources/admin/layouts/SettingsLayout.vue"
     ],
     "css": [
-      "main.CXh665Zk.css",
+      "main.DsfHODXF.css",
       "index.JHJ7qdEy.css"
     ]
   },
@@ -803,7 +803,7 @@
     ]
   },
   "resources/admin/views/PriceRules.vue": {
-    "file": "PriceRules.COxRXA0U.js",
+    "file": "PriceRules.CHFrgJme.js",
     "name": "PriceRules",
     "src": "resources/admin/views/PriceRules.vue",
     "isDynamicEntry": true,
@@ -823,11 +823,11 @@
       "_askDelete.CrI4NVRJ.js"
     ],
     "css": [
-      "PriceRules.BWHT6YQb.css"
+      "PriceRules.BTtj5gHV.css"
     ]
   },
   "resources/admin/views/QuantityRules.vue": {
-    "file": "QuantityRules.BrNZ6vhl.js",
+    "file": "QuantityRules.A4b96N0x.js",
     "name": "QuantityRules",
     "src": "resources/admin/views/QuantityRules.vue",
     "isDynamicEntry": true,
@@ -845,7 +845,7 @@
       "_askDelete.CrI4NVRJ.js"
     ],
     "css": [
-      "QuantityRules.BzBa2XcO.css"
+      "QuantityRules.O5MsHEbW.css"
     ]
   },
   "resources/admin/views/Quotes.vue": {
@@ -932,7 +932,7 @@
     ]
   },
   "resources/admin/views/settings/BulkOrder.vue": {
-    "file": "BulkOrder.4hcsbXt-.js",
+    "file": "BulkOrder.DC87WjSQ.js",
     "name": "BulkOrder",
     "src": "resources/admin/views/settings/BulkOrder.vue",
     "isDynamicEntry": true,
@@ -944,7 +944,7 @@
       "_Api.Bn9e8nm9.js"
     ],
     "css": [
-      "BulkOrder.BSauEj7H.css"
+      "BulkOrder.bea0jbO8.css"
     ]
   },
   "resources/admin/views/settings/DataUninstall.vue": {
@@ -1030,7 +1030,7 @@
     "isEntry": true
   },
   "resources/storefront/bulk-order.js": {
-    "file": "bulk-order.pwtrRR8a.js",
+    "file": "bulk-order.ayKtrDA0.js",
     "name": "bulk-order",
     "src": "resources/storefront/bulk-order.js",
     "isEntry": true,
@@ -1041,7 +1041,7 @@
     ]
   },
   "resources/storefront/bulk-order/table.css": {
-    "file": "table.DALCefI9.css",
+    "file": "table.rlE11yCg.css",
     "name": "table",
     "names": [
       "table.css"
@@ -1050,7 +1050,7 @@
     "isEntry": true
   },
   "resources/storefront/matrix.js": {
-    "file": "matrix.CIx22T3C.js",
+    "file": "matrix.BUNbJYiS.js",
     "name": "matrix",
     "src": "resources/storefront/matrix.js",
     "isEntry": true,
@@ -1059,7 +1059,7 @@
       "_runtime-dom.esm-bundler.BbL3gL8L.js"
     ],
     "css": [
-      "matrix.CaPSqW28.css"
+      "matrix.OjaiBEVm.css"
     ]
   },
   "resources/storefront/messages.js": {

@@ -2,9 +2,9 @@
 Contributors: softminal
 Tags: wholesale, b2b, wholesale pricing, woocommerce wholesale, bulk order
 Requires at least: 6.5
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -49,9 +49,14 @@ Softminal B2B Suite is built around a **single pricing pipeline**, so every disc
 * **🚚 Role-gated payment & shipping** — show or hide payment gateways and shipping methods per group (for example, wholesale = pay on account only).
 * **👁️ Private catalogue** — hide categories from selected groups across the shop, search and direct links for a members-only or hybrid store.
 * **🧭 Safe-Preview migration** — import your customer groups, users and price rules from B2BKing, Wholesale Suite or WholesaleX. Every import runs as a preview first, nothing changes until you choose Import, the source plugin can stay switched off, and it's safe to run again.
+* **🏪 Multivendor (Dokan)** — run B2B on a Dokan marketplace: vendor-scoped wholesale pricing, per-vendor invoices, marketplace trade registration and cross-vendor bulk ordering, with a "B2B Pricing" tab in each vendor's dashboard. Via the free **Softminal B2B for Dokan** add-on (requires Pro).
 * **🔌 Developer-ready** — a REST API and signed outbound webhooks for ERP, CRM and automation.
 
 Every price change flows through one resolver, so B2B pricing is correct on the shop, the product page, the cart and the block checkout alike. The plugin is HPOS-compatible and works with WooCommerce Cart & Checkout Blocks.
+
+### 🏪 Multivendor marketplaces (Dokan)
+
+Running a Dokan marketplace? The free **Softminal B2B for Dokan** bridge makes the whole suite vendor-aware: the marketplace owner sets wholesale pricing scoped to a vendor's catalogue, every multi-vendor order produces one invoice per vendor, the bulk order form shows which vendor sells each product, and each vendor gets a "B2B Pricing" tab in their Dokan dashboard to manage their own wholesale prices. The bridge is a free download unlocked by your Pro licence (it needs B2B Suite Pro and Dokan active).
 
 ### 🌍 Works with multilingual & multi-currency stores
 
@@ -145,6 +150,15 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 
 == Changelog ==
 
+= 1.3.2 =
+* New: Multivendor support for Dokan marketplaces via the free Softminal B2B for Dokan add-on (requires Pro) — vendor-scoped wholesale pricing, per-vendor invoices, marketplace trade registration, cross-vendor bulk ordering, and a "B2B Pricing" tab in each vendor's dashboard.
+* New: a "Vendor" scope in the Price Rules and Quantity Rules screens when the Dokan add-on is active, so you can price a whole vendor's catalogue at once.
+* New: Site Health check for email deliverability — flags when no SMTP service is configured so your invoices, approvals and quotes actually reach buyers.
+* Improved: PDF invoices now render non-Latin currency symbols (for example the Bengali Taka) correctly instead of a "?".
+* Improved: the invoice PDF is now attached to the "order received" (processing) email by default, not only the completed-order email — useful for buyers paying on account.
+* Improved: the "which price wins" guide on the Price Rules screen is now a compact info tooltip, plus dark-mode polish across the rule screens.
+* Developer: new hooks for vendor-aware pricing and rule scopes; a small database update (rule-ownership columns), applied automatically.
+
 = 1.3.1 =
 * New: Search box on the Applications screen — find a pending registration by name or email.
 * Fixed: the "auto-approve new registrations" setting now works — matching applicants are approved automatically and sent their set-password email.
@@ -188,6 +202,9 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.3.2 =
+Adds Dokan multivendor support (via the free Softminal B2B for Dokan add-on), fixes PDF invoice rendering of non-Latin currencies, attaches the invoice to the order-received email, and adds an email-deliverability (SMTP) check. Includes a small database update, applied automatically.
 
 = 1.3.1 =
 Maintenance release: auto-approve registrations now works, an Applications search box, and fixes that preserve company member limits and billing details on edit.

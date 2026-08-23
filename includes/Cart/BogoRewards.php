@@ -135,7 +135,7 @@ class BogoRewards
             return;
         }
 
-        $item->add_meta_data('_smb2b_bogo_rule', (int) $values[self::FLAG], true);
+        $item->add_meta_data('_smb2b_bogo_rule', (string) (int) $values[self::FLAG], true);
         $item->add_meta_data('_smb2b_bogo_reward', 'yes', true);
     }
 

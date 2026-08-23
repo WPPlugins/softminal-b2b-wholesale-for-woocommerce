@@ -270,16 +270,22 @@ class StorefrontController extends Controller
                     'in_stock'      => $variation->is_in_stock(),
                 ];
             }
-
-            return $base;
+        } else {
+            $resolved              = Resolver::resolve($productId, null, null, 1);
+            $base['price']         = $resolved->price();
+            $base['regular_price'] = $resolved->basePrice();
+            $base['is_discounted'] = $resolved->isDiscounted();
         }
 
-        $resolved              = Resolver::resolve($productId, null, null, 1);
-        $base['price']         = $resolved->price();
-        $base['regular_price'] = $resolved->basePrice();
-        $base['is_discounted'] = $resolved->isDiscounted();
-
-        return $base;
+        /**
+         * A single bulk-order product row before it reaches the storefront form.
+         * The Dokan bridge adds a `store` label here so the form stays legible
+         * across vendors; on a single-merchant store nothing is added.
+         *
+         * @param array<string, mixed> $base
+         * @param \WC_Product          $product
+         */
+        return apply_filters('smb2b_bulk_order_product', $base, $product);
     }
 
     /**

@@ -142,11 +142,14 @@ class Install
             max_qty INT UNSIGNED NULL,
             priority INT NOT NULL DEFAULT 0,
             active TINYINT(1) NOT NULL DEFAULT 1,
+            owner_id BIGINT UNSIGNED NULL,
+            owner_type VARCHAR(20) NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             PRIMARY KEY  (id),
             KEY resolution (group_id, scope, object_id, min_qty),
-            KEY customer_lookup (scope, object_id)
+            KEY customer_lookup (scope, object_id),
+            KEY owner (owner_type, owner_id)
         ) {$charset};";
 
         // Added in DB 1.1.0. Order quantity constraints (FEATURES A5) are a
@@ -163,11 +166,14 @@ class Install
             step_qty INT UNSIGNED NULL,
             min_order_value DECIMAL(15,4) NULL,
             active TINYINT(1) NOT NULL DEFAULT 1,
+            owner_id BIGINT UNSIGNED NULL,
+            owner_type VARCHAR(20) NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             PRIMARY KEY  (id),
             KEY lookup (group_id, scope, object_id),
-            KEY object_id (object_id)
+            KEY object_id (object_id),
+            KEY owner (owner_type, owner_id)
         ) {$charset};";
 
         // Added in DB 1.2.0. Buy-X-get-Y promotions (competitive gap feature).

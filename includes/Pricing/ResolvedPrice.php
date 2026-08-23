@@ -22,6 +22,15 @@ class ResolvedPrice
     public const SOURCE_COMPANY       = 'company';
     public const SOURCE_GROUP_PRODUCT = 'group_product';
     public const SOURCE_GROUP_TAXONOMY = 'group_taxonomy';
+
+    /**
+     * A rule scoped to one marketplace vendor's whole catalogue. Has no rule
+     * source in core — the `softminal-b2b-for-dokan` bridge supplies it through
+     * the `smb2b_pricing_level_vendor` filter. Ranks below any product/taxonomy
+     * rule but above the store-wide global band (the locked precedence ladder:
+     * customer > company > product > category > tag > vendor > global).
+     */
+    public const SOURCE_VENDOR        = 'vendor';
     public const SOURCE_GROUP_GLOBAL  = 'group_global';
     public const SOURCE_WOO           = 'woo';
 

@@ -307,7 +307,7 @@ class Invoice
             $lines[] = [
                 'name'     => $item->get_name(),
                 'quantity' => $item->get_quantity(),
-                'total'    => $order->get_formatted_line_subtotal($item),
+                'total'    => $this->pdfMoney($order->get_formatted_line_subtotal($item)),
                 'sku'      => $this->itemSku($item),
             ];
         }
@@ -357,11 +357,36 @@ class Invoice
         foreach ($this->order->get_order_item_totals() as $total) {
             $rows[] = [
                 'label' => (string) ($total['label'] ?? ''),
-                'value' => (string) ($total['value'] ?? ''),
+                'value' => $this->pdfMoney((string) ($total['value'] ?? '')),
             ];
         }
 
         return $rows;
+    }
+
+    /**
+     * Make a WooCommerce-formatted money string safe for the PDF.
+     *
+     * dompdf's built-in fonts (Helvetica) can only draw Latin-1 glyphs, so a
+     * non-Latin currency symbol — the Bengali Taka ৳, the Euro €, the Rupee ₹ —
+     * comes out as "?". For those currencies we drop the symbol and prefix the
+     * ISO code instead ("BDT 60.00"), which always renders. Latin-1 symbols
+     * ($, £, ¥, ¢) render fine and are left exactly as WooCommerce formatted them.
+     */
+    private function pdfMoney(string $formatted): string
+    {
+        $symbol = html_entity_decode(get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8');
+
+        // Symbol is within Latin-1 → dompdf can draw it; keep WooCommerce's HTML.
+        if (!preg_match('/[^\x{0000}-\x{00FF}]/u', $symbol)) {
+            return $formatted;
+        }
+
+        // Otherwise strip the unrenderable symbol and show the ISO code.
+        $amount = html_entity_decode(wp_strip_all_tags($formatted), ENT_QUOTES, 'UTF-8');
+        $amount = trim(str_replace($symbol, '', $amount));
+
+        return esc_html(get_woocommerce_currency() . ' ' . $amount);
     }
 
     /**

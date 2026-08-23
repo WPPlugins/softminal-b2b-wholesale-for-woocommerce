@@ -7,18 +7,22 @@ if (!defined('ABSPATH')) {
 }
 
 use SoftminalB2B\Compat\Multilingual;
+use SoftminalB2B\Http\Controllers\Concerns\VendorOwnedRules;
 use SoftminalB2B\Models\Group;
 use SoftminalB2B\Models\PriceRule;
 use SoftminalB2B\Support\Tier;
 
 class PriceRulesController extends Controller
 {
+    use VendorOwnedRules;
+
     public function index(\WP_REST_Request $request, $params = [])
     {
         $page    = max(1, (int) $request->get_param('page'));
         $perPage = min(100, max(1, (int) ($request->get_param('per_page') ?: 20)));
 
-        $query = PriceRule::query();
+        // A self-service vendor sees only their own rules; the admin sees all.
+        $query = $this->scopeToVendor(PriceRule::query());
 
         $groupId = $request->get_param('group_id');
 
@@ -71,7 +75,7 @@ class PriceRulesController extends Controller
             return $this->error($validation, 422);
         }
 
-        $rule = PriceRule::create($validation);
+        $rule = PriceRule::create($this->withVendorOwner($validation));
 
         return $this->success(
             ['rule' => $this->present($rule)],
@@ -84,7 +88,8 @@ class PriceRulesController extends Controller
         $id   = (int) ($params['id'] ?? 0);
         $rule = PriceRule::find($id);
 
-        if (!$rule) {
+        // A vendor may only touch their own rules; hide others as "not found".
+        if (!$rule || !$this->mayManageRule($rule)) {
             return $this->notFound(__('That price rule no longer exists.', 'softminal-b2b-wholesale-for-woocommerce'));
         }
 
@@ -94,7 +99,7 @@ class PriceRulesController extends Controller
             return $this->error($validation, 422);
         }
 
-        PriceRule::update($id, $validation);
+        PriceRule::update($id, $this->withVendorOwner($validation));
 
         return $this->success(
             ['rule' => $this->present(PriceRule::find($id))],
@@ -107,7 +112,7 @@ class PriceRulesController extends Controller
         $id   = (int) ($params['id'] ?? 0);
         $rule = PriceRule::find($id);
 
-        if (!$rule) {
+        if (!$rule || !$this->mayManageRule($rule)) {
             return $this->notFound(__('That price rule no longer exists.', 'softminal-b2b-wholesale-for-woocommerce'));
         }
 
@@ -177,6 +182,14 @@ class PriceRulesController extends Controller
             return __('The maximum quantity must be higher than the minimum.', 'softminal-b2b-wholesale-for-woocommerce');
         }
 
+        // A self-service vendor may only price their own catalogue. No-op for the
+        // admin.
+        $vendorError = $this->vendorScopeError($scope, $scope === PriceRule::SCOPE_GLOBAL ? 0 : $objectId);
+
+        if ($vendorError !== null) {
+            return $vendorError;
+        }
+
         return [
             'group_id'  => $groupId,
             'scope'     => $scope,
@@ -209,12 +222,22 @@ class PriceRulesController extends Controller
             $options[] = [
                 'value' => $value,
                 'label' => $label,
-                // Every scope is available in Free.
+                // Every core scope is available in Free.
                 'pro'   => false,
             ];
         }
 
-        return $options;
+        /**
+         * The scope choices offered by the price-rule dialog. An add-on may append
+         * its own scope so the option appears only when that add-on is active — the
+         * Dokan bridge adds a `vendor` scope carrying an embedded `choices` list of
+         * vendors for the picker. Each option is `['value','label','pro']`, plus an
+         * optional `choices` array of `['id','label']` for a fixed-list picker.
+         *
+         * @param array<int, array<string, mixed>> $options
+         * @param string                           $ruleType 'price' or 'quantity'
+         */
+        return apply_filters('smb2b_rule_scope_options', $options, 'price');
     }
 
     /**
@@ -357,6 +380,14 @@ class PriceRulesController extends Controller
                 return $user ? $user->display_name : __('(deleted customer)', 'softminal-b2b-wholesale-for-woocommerce');
         }
 
-        return '';
+        /**
+         * Label the target of a scope core does not own (the Dokan bridge's
+         * `vendor` scope, whose `object_id` is a vendor user id → the store name).
+         *
+         * @param string $label    Empty default.
+         * @param string $scope    The rule scope.
+         * @param int    $objectId The scope's target id.
+         */
+        return (string) apply_filters('smb2b_rule_object_label', '', $scope, $objectId);
     }
 }

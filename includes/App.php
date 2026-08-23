@@ -16,6 +16,7 @@ use SoftminalB2B\Pricing\PriceFilters;
 use SoftminalB2B\Registration\Emails;
 use SoftminalB2B\Services\Pdf\Invoices;
 use SoftminalB2B\Services\Scheduler;
+use SoftminalB2B\Support\MailHealth;
 use SoftminalB2B\Registration\RegistrationForm;
 use SoftminalB2B\Storefront\BlockEditor;
 use SoftminalB2B\Storefront\BulkOrderForm;
@@ -82,5 +83,9 @@ class App
             Invoices::init();
             Scheduler::init();
         }
+
+        // Email deliverability guidance (Site Health) — the suite emails
+        // invoices/approvals/quotes but never owns delivery.
+        MailHealth::init();
     }
 }

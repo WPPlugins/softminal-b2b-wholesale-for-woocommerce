@@ -309,6 +309,11 @@ class Resolver
         return [
             ResolvedPrice::SOURCE_QUOTE,
             ResolvedPrice::SOURCE_COMPANY,
+            // Vendor-scoped pricing ships in the Pro-gated Dokan bridge. Its rule
+            // data can never exist in Free, and the level resolves entirely
+            // through `smb2b_pricing_level_vendor` (no core `switch` case), so
+            // Free skips walking it.
+            ResolvedPrice::SOURCE_VENDOR,
         ];
     }
 
@@ -325,6 +330,11 @@ class Resolver
             ResolvedPrice::SOURCE_COMPANY,
             ResolvedPrice::SOURCE_GROUP_PRODUCT,
             ResolvedPrice::SOURCE_GROUP_TAXONOMY,
+            // A vendor-catalogue rule is broad (all of one vendor's products), so
+            // it sits just above the store-wide global band but below any
+            // product/taxonomy rule. Core has no `switch` case for it; the Dokan
+            // bridge resolves it via `smb2b_pricing_level_vendor`.
+            ResolvedPrice::SOURCE_VENDOR,
             ResolvedPrice::SOURCE_GROUP_GLOBAL,
         ];
     }
@@ -460,6 +470,26 @@ class Resolver
         }
 
         return $byScope;
+    }
+
+    /**
+     * Rank a set of raw rule rows and return the winning price, exactly as the
+     * core precedence walk does — quantity band must match, ties broken by
+     * `priority` then the larger discount.
+     *
+     * Exposed so an external precedence level added through
+     * `smb2b_pricing_level_{level}` (the Dokan bridge's `vendor` level) ranks with
+     * identical money math and tie-breaking instead of duplicating it. Rows must
+     * carry the same columns as the `price_rules` table (`id`, `type`, `value`,
+     * `min_qty`, `max_qty`, `priority`). Returns the winning
+     * `['price','rule_id','detail']`, or null when nothing matches.
+     *
+     * @param array<int, array<string, mixed>> $rules
+     * @return array{price:float, rule_id:int, detail:string}|null
+     */
+    public static function bestOfRules(array $rules, int $qty, float $regularPrice): ?array
+    {
+        return self::bestRule($rules, $qty, $regularPrice);
     }
 
     /**
@@ -830,7 +860,25 @@ class Resolver
      */
     public static function userSalt(Context $context): int
     {
-        return self::hasCustomerRules($context->userId()) ? $context->userId() : 0;
+        $salt = self::hasCustomerRules($context->userId()) ? $context->userId() : 0;
+
+        /**
+         * Force a per-buyer price-cache salt. Return the user id to give this
+         * buyer their own cache entries (both the resolver cache and Woo's
+         * variation-prices hash), so a price that legitimately differs between
+         * two buyers in the same group/company segment is never shared.
+         *
+         * The Dokan bridge uses this when per-vendor buyer approval is enabled: a
+         * buyer approved for some vendors but not others must not share a cached
+         * price with a differently-approved buyer. Default keeps the shared cache
+         * (salt 0) so there is zero cost unless an add-on opts in.
+         *
+         * @param int     $salt    0 to share, or a positive user id to isolate.
+         * @param Context $context The buyer context.
+         */
+        $salt = (int) apply_filters('smb2b_price_user_salt', $salt, $context);
+
+        return max(0, $salt);
     }
 
     /**
