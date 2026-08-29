@@ -7,6 +7,8 @@ if (!defined('ABSPATH')) {
 }
 
 use SoftminalB2B\Services\Settings;
+use SoftminalB2B\Models\RegistrationForm as RegistrationFormModel;
+use SoftminalB2B\Registration\Fields\FieldTypeRegistry;
 
 /**
  * The B2B signup form (FEATURES C1), available as a shortcode and a block.
@@ -19,6 +21,9 @@ class RegistrationForm
 {
     public const SHORTCODE = 'smb2b_registration';
     private const NONCE    = 'smb2b_register';
+
+    /** Query var that renders a saved form on a front-end page (admin preview). */
+    public const PREVIEW_QUERY = 'smb2b-form-preview';
 
     /** Hidden field a human never fills in, and the time the form was built. */
     private const HONEYPOT   = 'smb2b_website_url';
@@ -40,14 +45,125 @@ class RegistrationForm
 
         self::$registered = true;
 
-        // Registration is delivered via the [smb2b_registration] shortcode only.
-        // No editor block: most stores build signup with a dedicated form plugin,
-        // so a block with nothing to configure would just be noise.
+        // Feed the saved builder form through the legacy `smb2b_registration_fields`
+        // seam so Applicant::fields(), the storefront view and Registrations.vue
+        // all see the builder's fields with no other code change.
+        FormSchema::boot();
+
+        // GDPR export/erase for registration fields + uploaded files.
+        Privacy::init();
+
+        // Site Health check: verify uploaded files aren't publicly reachable
+        // (the .htaccess only covers Apache; warn nginx/IIS admins).
+        UploadHealth::init();
+
+        // Available as both the [smb2b_registration] shortcode and a real
+        // Gutenberg block (smb2b/registration-form) — the block renders the
+        // built form via a PHP render_callback (WholesaleX's block render_callback
+        // returns '' — a dead placeholder; ours renders the real form).
         add_shortcode(self::SHORTCODE, [self::class, 'render']);
+        add_action('init', [self::class, 'registerBlock']);
+
+        // Admin "Preview" opens ?smb2b-form-preview=ID in a new tab — a real
+        // front-end page showing the form exactly as applicants see it. Runs
+        // before handleSubmission so it short-circuits the normal request.
+        add_action('template_redirect', [self::class, 'maybeRenderPreview'], 5);
 
         // Handled on `template_redirect` so a successful signup can redirect
         // before any output is sent.
         add_action('template_redirect', [self::class, 'handleSubmission']);
+    }
+
+    /**
+     * Render a saved form on a real front-end page for the admin preview. Gated
+     * by manage_woocommerce (only staff can preview); the form is shown but its
+     * submit is disabled, so previewing never creates an account.
+     */
+    public static function maybeRenderPreview(): void
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, capability-gated preview.
+        if (!isset($_GET[self::PREVIEW_QUERY])) {
+            return;
+        }
+
+        if (!current_user_can('manage_woocommerce')) {
+            wp_die(
+                esc_html__('You do not have permission to preview this form.', 'softminal-b2b-wholesale-for-woocommerce'),
+                '',
+                ['response' => 403]
+            );
+        }
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $id = absint($_GET[self::PREVIEW_QUERY]);
+
+        self::enqueueStyles();
+        self::enqueueConditionalScript();
+
+        get_header();
+
+        echo '<div class="smb2b-register-preview" style="max-width:720px;margin:40px auto;padding:0 20px;">';
+        // Rendered markup is escaped by each field handler.
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo self::render(['id' => $id, 'preview' => true]);
+        echo '</div>';
+
+        get_footer();
+        exit;
+    }
+
+    /**
+     * Register the dynamic block. Its front-end output is the real form (via the
+     * render_callback); the editor half (inserter + form-picker) lives in
+     * resources/storefront/blocks-editor.js.
+     */
+    public static function registerBlock(): void
+    {
+        if (!function_exists('register_block_type')) {
+            return;
+        }
+
+        register_block_type('smb2b/registration-form', [
+            'title'           => __('B2B registration form', 'softminal-b2b-wholesale-for-woocommerce'),
+            'category'        => 'woocommerce',
+            'icon'            => 'id-alt',
+            'description'     => __('The signup form you built, for new trade customers.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'render_callback' => [self::class, 'renderBlock'],
+            'attributes'      => [
+                'form_id' => ['type' => 'number', 'default' => 0],
+            ],
+            'supports'        => ['html' => false],
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $attributes
+     */
+    public static function renderBlock($attributes = []): string
+    {
+        $id = isset($attributes['form_id']) ? (int) $attributes['form_id'] : 0;
+
+        return self::render(['id' => $id]);
+    }
+
+    /**
+     * Forms for the block's picker: id, title, whether it's the default.
+     *
+     * @return array<int, array{id:int, title:string, is_default:bool}>
+     */
+    public static function formOptions(): array
+    {
+        $options = [];
+
+        foreach (RegistrationFormModel::all() as $form) {
+            $options[] = [
+                'id'         => (int) $form->id,
+                'title'      => (string) $form->title,
+                'is_default' => (bool) $form->is_default,
+            ];
+        }
+
+        return $options;
     }
 
     public static function handleSubmission(): void
@@ -81,39 +197,37 @@ class RegistrationForm
             return;
         }
 
-        $email = isset($_POST['smb2b_email']) ? sanitize_email(wp_unslash($_POST['smb2b_email'])) : '';
+        // Account fields are schema fields now, keyed user_email / first_name /
+        // last_name (so they post as smb2b_user_email etc.).
+        $email = isset($_POST['smb2b_user_email']) ? sanitize_email(wp_unslash($_POST['smb2b_user_email'])) : '';
         $first = isset($_POST['smb2b_first_name']) ? sanitize_text_field(wp_unslash($_POST['smb2b_first_name'])) : '';
         $last  = isset($_POST['smb2b_last_name']) ? sanitize_text_field(wp_unslash($_POST['smb2b_last_name'])) : '';
 
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+        $formId = isset($_POST['smb2b_form_id']) ? absint($_POST['smb2b_form_id']) : 0;
+        $schema = FormSchema::ensureAccountFields(self::activeForm($formId) ? (array) self::activeForm($formId)->form_schema : []);
+
+        // Email is mandatory — it creates the account.
         if (!is_email($email)) {
             self::$errors[] = __('Please enter a valid email address.', 'softminal-b2b-wholesale-for-woocommerce');
         } elseif (email_exists($email)) {
             self::$errors[] = __('An account already exists with that email address.', 'softminal-b2b-wholesale-for-woocommerce');
         }
 
-        if ($first === '') {
+        // First name is required only if the merchant kept it required (it can be
+        // made optional or removed entirely in the builder).
+        $firstField = FormSchema::findField($schema, 'first_name');
+        if ($firstField !== null && !empty($firstField['required']) && $first === '') {
             self::$errors[] = __('Please enter your first name.', 'softminal-b2b-wholesale-for-woocommerce');
         }
 
-        $business = [];
-
-        foreach (Applicant::fields() as $key => $field) {
-            // Nonce is verified in handle() before this runs; each value is
-            // sanitized on the next lines by its field type.
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-            $raw = isset($_POST['smb2b_' . $key]) ? wp_unslash($_POST['smb2b_' . $key]) : '';
-
-            $value = $field['type'] === 'textarea'
-                ? sanitize_textarea_field($raw)
-                : sanitize_text_field($raw);
-
-            if ($field['required'] && $value === '') {
-                /* translators: %s: field label */
-                self::$errors[] = sprintf(__('Please enter your %s.', 'softminal-b2b-wholesale-for-woocommerce'), strtolower($field['label']));
-            }
-
-            $business[$key] = $value;
+        // Optional CAPTCHA (verified only when the form opts in and keys are set).
+        $captchaProvider = Captcha::providerFor($schema);
+        if ($captchaProvider !== 'none' && !Captcha::verify($captchaProvider)) {
+            self::$errors[] = __('Please complete the CAPTCHA and try again.', 'softminal-b2b-wholesale-for-woocommerce');
         }
+
+        $business = self::collectBusinessFields($formId);
 
         if (!empty(self::$errors)) {
             return;
@@ -201,6 +315,163 @@ class RegistrationForm
         return (bool) apply_filters('smb2b_registration_spam_check', true);
     }
 
+    /**
+     * Process the submitted form's business fields through their type handlers:
+     * sanitize, enforce required + conditional visibility server-side (a hidden
+     * field is neither required nor stored), run file uploads into protected
+     * storage. handleSubmission stays thin — per-type behaviour lives in the
+     * handlers and this orchestrator, not in a giant switch.
+     *
+     * @return array<string, mixed> the smb2b_business map to persist
+     */
+    private static function collectBusinessFields(int $formId): array
+    {
+        $form   = self::activeForm($formId);
+        $schema = FormSchema::ensureAccountFields($form ? (array) $form->form_schema : []);
+        $fields = FormSchema::fieldsOf($schema);
+
+        // Pass 1: sanitize every non-file input, so conditional rules (which may
+        // reference any field) evaluate against clean values.
+        $values = [];
+        foreach ($fields as $field) {
+            $type    = (string) ($field['type'] ?? '');
+            $handler = FieldTypeRegistry::get($type);
+            $key     = (string) ($field['key'] ?? '');
+
+            if (!$handler || !$handler->isInput() || $key === '' || $type === 'file') {
+                continue;
+            }
+
+            $default = $type === 'checkbox' ? [] : '';
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified in handle(); handler sanitizes.
+            $raw = isset($_POST['smb2b_' . $key]) ? wp_unslash($_POST['smb2b_' . $key]) : $default;
+            $values[$key] = $handler->sanitize($raw, $field);
+        }
+
+        // Pass 2: validate + store only the fields actually visible on submit.
+        $business = [];
+        foreach ($fields as $field) {
+            $type    = (string) ($field['type'] ?? '');
+            $handler = FieldTypeRegistry::get($type);
+            $key     = (string) ($field['key'] ?? '');
+
+            if (!$handler || !$handler->isInput() || $key === '') {
+                continue;
+            }
+
+            // Account fields (reserved keys) create the WP user — they are
+            // handled in handleSubmission, not stored as business meta.
+            if (in_array($key, FormSchema::RESERVED_KEYS, true)) {
+                continue;
+            }
+
+            // Server-side conditional visibility (beats WholesaleX's client-only
+            // check): a hidden field can't be required and isn't persisted.
+            if (!ConditionalEvaluator::passes($field, $values)) {
+                continue;
+            }
+
+            if ($type === 'file') {
+                $stored = self::storeFileField($field, $key);
+                if ($stored !== null) {
+                    $business[$key] = $stored;
+                }
+                continue;
+            }
+
+            $value = $values[$key] ?? '';
+            $error = $handler->validate($value, $field);
+
+            if ($error !== null) {
+                self::$errors[] = $error;
+            } else {
+                $business[$key] = $value;
+            }
+        }
+
+        return $business;
+    }
+
+    /**
+     * Move a file field's upload(s) into protected storage. Returns a list of
+     * `{path,name,mime}` (even for a single file), or null when nothing valid
+     * was uploaded; validation errors are pushed to the form's error list.
+     *
+     * @param array<string, mixed> $field
+     * @return array<int, array{path:string,name:string,mime:string}>|null
+     */
+    private static function storeFileField(array $field, string $key): ?array
+    {
+        $rules    = isset($field['file']) && is_array($field['file']) ? $field['file'] : [];
+        $required = !empty($field['required']);
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce verified in handle(); the upload is validated (type/size/move) in FileStorage::store().
+        $raw = isset($_FILES['smb2b_' . $key]) ? $_FILES['smb2b_' . $key] : null;
+        $entries = self::normalizeFilesArray($raw);
+
+        if ($entries === []) {
+            if ($required) {
+                $label = (string) ($field['label'] ?? '');
+                /* translators: %s: field label */
+                self::$errors[] = sprintf(__('Please upload %s.', 'softminal-b2b-wholesale-for-woocommerce'), $label !== '' ? strtolower($label) : __('a file', 'softminal-b2b-wholesale-for-woocommerce'));
+            }
+            return null;
+        }
+
+        if (empty($rules['multiple'])) {
+            $entries = array_slice($entries, 0, 1);
+        }
+
+        $stored = [];
+        foreach ($entries as $entry) {
+            $result = FileStorage::store($entry, $rules);
+            if (is_wp_error($result)) {
+                self::$errors[] = $result->get_error_message();
+                continue;
+            }
+            $stored[] = $result;
+        }
+
+        return $stored === [] ? null : $stored;
+    }
+
+    /**
+     * Flatten a $_FILES entry (single or `name[]` multiple) to a list of
+     * per-file arrays, dropping empty slots.
+     *
+     * @param mixed $files
+     * @return array<int, array<string, mixed>>
+     */
+    private static function normalizeFilesArray($files): array
+    {
+        if (!is_array($files) || !isset($files['name'])) {
+            return [];
+        }
+
+        if (is_array($files['name'])) {
+            $out = [];
+            foreach ($files['name'] as $i => $name) {
+                if ($name === '' || ($files['error'][$i] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+                    continue;
+                }
+                $out[] = [
+                    'name'     => $name,
+                    'type'     => $files['type'][$i] ?? '',
+                    'tmp_name' => $files['tmp_name'][$i] ?? '',
+                    'error'    => $files['error'][$i] ?? UPLOAD_ERR_NO_FILE,
+                    'size'     => $files['size'][$i] ?? 0,
+                ];
+            }
+            return $out;
+        }
+
+        if ($files['name'] === '' || ($files['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            return [];
+        }
+
+        return [$files];
+    }
+
     private static function uniqueLogin(string $email): string
     {
         $base  = sanitize_user(current(explode('@', $email)), true) ?: 'b2b';
@@ -220,7 +491,14 @@ class RegistrationForm
      */
     public static function render($atts = []): string
     {
-        if (is_user_logged_in()) {
+        // WordPress passes '' (not an array) to a shortcode with no attributes.
+        $atts = is_array($atts) ? $atts : [];
+
+        // Preview mode (admin, new-tab): render the form itself, skipping the
+        // logged-in / pending / closed notices so staff always see the fields.
+        $previewing = !empty($atts['preview']);
+
+        if (!$previewing && is_user_logged_in()) {
             $userId = get_current_user_id();
 
             if (Applicant::isPending($userId)) {
@@ -234,23 +512,62 @@ class RegistrationForm
         }
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only display flag after redirect.
-        if (!self::$submitted && isset($_GET['smb2b_registered'])) {
+        if (!$previewing && !self::$submitted && isset($_GET['smb2b_registered'])) {
             return self::notice(
                 __('Thanks — your application is in. We will email you once it has been reviewed.', 'softminal-b2b-wholesale-for-woocommerce'),
                 'success'
             );
         }
 
-        if (Settings::get('registration_enabled') !== 'yes') {
+        if (!$previewing && Settings::get('registration_enabled') !== 'yes') {
             return self::notice(__('Trade account applications are closed at the moment.', 'softminal-b2b-wholesale-for-woocommerce'), 'info');
         }
 
         self::enqueueStyles();
+        self::enqueueConditionalScript();
+
+        $formId   = isset($atts['id']) ? (int) $atts['id'] : 0;
+        $form     = self::activeForm($formId);
+        $schema   = FormSchema::ensureAccountFields($form ? (array) $form->form_schema : []);
+        $formDbId = $form ? (int) $form->id : 0;
+
+        // Optional CAPTCHA (opt-in per form, active only when its keys are set).
+        $captchaProvider = Captcha::providerFor($schema);
+        if ($captchaProvider !== 'none') {
+            Captcha::enqueueScript($captchaProvider);
+        }
 
         ob_start();
         include __DIR__ . '/views/form.php';
 
         return (string) ob_get_clean();
+    }
+
+    /**
+     * The form to render/validate: an explicit id (block/shortcode attribute) or
+     * the store's default. Returns null only if nothing is seeded yet.
+     */
+    public static function activeForm(int $formId = 0): ?RegistrationFormModel
+    {
+        if ($formId > 0) {
+            $form = RegistrationFormModel::find($formId);
+            if ($form) {
+                return $form;
+            }
+        }
+
+        return RegistrationFormModel::defaultForm();
+    }
+
+    /**
+     * The vanilla-JS conditional toggler, printed inline like the styles. No
+     * bundle, no framework — progressive enhancement over the server render.
+     */
+    private static function enqueueConditionalScript(): void
+    {
+        wp_register_script('smb2b-registration', false, [], SMB2B_VERSION, true);
+        wp_enqueue_script('smb2b-registration');
+        wp_add_inline_script('smb2b-registration', FormRenderer::conditionalJs());
     }
 
     /**
@@ -260,10 +577,19 @@ class RegistrationForm
      */
     public static function enqueueStyles(): void
     {
-        // Self-contained, theme-agnostic styling that matches the bulk order
-        // table (indigo accent, rounded inputs, focus ring). Own token palette
-        // scoped to .smb2b-register so it never inherits the theme's form sty
-        // or button colours.
+        wp_register_style('smb2b-registration', false, [], SMB2B_VERSION);
+        wp_enqueue_style('smb2b-registration');
+        wp_add_inline_style('smb2b-registration', self::inlineCss());
+    }
+
+    /**
+     * The form's minimal, theme-agnostic CSS as a string. Shared by the
+     * storefront enqueue and the admin preview endpoint so what a merchant sees
+     * in the builder is exactly what applicants see. Scoped to .smb2b-register
+     * with its own token palette, so it never inherits the theme's form styling.
+     */
+    public static function inlineCss(): string
+    {
         $css = "
 .smb2b-register {
   --r-pri:var(--wp--preset--color--primary, #6D5EF5); --r-ring:color-mix(in srgb, var(--r-pri) 35%, transparent); --r-fg:#18181B; --r-muted:#71717A;
@@ -315,9 +641,28 @@ class RegistrationForm
             $css .= "\n.smb2b-register{--r-pri:{$accent};}";
         }
 
-        wp_register_style('smb2b-registration', false, [], SMB2B_VERSION);
-        wp_enqueue_style('smb2b-registration');
-        wp_add_inline_style('smb2b-registration', $css);
+        // Builder-only affordances (labels for choice groups, layout blocks) —
+        // harmless on the storefront, needed for the richer field set.
+        $css .= "
+.smb2b-register__field--required label::after{content:' *';color:var(--r-err);}
+.smb2b-register__choice{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0;font-weight:400;}
+.smb2b-register__choice input{width:auto;display:inline-block;margin:0;}
+.smb2b-register__consent{display:flex;align-items:flex-start;gap:8px;font-size:14px;}
+.smb2b-register__consent input{width:auto;margin-top:3px;}
+.smb2b-register select{width:100%;font:inherit;font-size:14px;color:var(--r-fg);background:var(--r-card);border:1px solid var(--r-border);border-radius:9px;padding:11px 12px;-webkit-appearance:none;appearance:none;}
+.smb2b-register select:focus{outline:none;border-color:var(--r-pri);box-shadow:0 0 0 3px var(--r-ring);}
+.smb2b-register__field--labels-left{display:grid;grid-template-columns:130px 1fr;column-gap:14px;row-gap:4px;align-items:start;}
+.smb2b-register__field--labels-left>label{grid-column:1;margin:0;padding-top:11px;}
+.smb2b-register__field--labels-left>*:not(label){grid-column:2;}
+.smb2b-register__field--labels-hidden>label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+.smb2b-register__actions--center{text-align:center;}
+.smb2b-register__actions--right{text-align:right;}
+.smb2b-register__actions--full button[type=\"submit\"]{width:100%;}
+.smb2b-register__heading{font-size:17px;font-weight:700;margin:8px 0 2px;}
+.smb2b-register__paragraph{font-size:13.5px;color:var(--r-muted);margin:2px 0 8px;}
+.smb2b-register__divider{border:none;border-top:1px solid var(--r-border);margin:6px 0 16px;}";
+
+        return $css;
     }
 
     /**
@@ -331,6 +676,46 @@ class RegistrationForm
     public static function nonceField(): string
     {
         return wp_nonce_field(self::NONCE, '_wpnonce', true, false);
+    }
+
+    /**
+     * Loosely-sanitized business values from a failed submit, so the redisplayed
+     * form keeps what the applicant typed. Keyed by field key (no `smb2b_`
+     * prefix); core account fields and control fields are excluded. The real,
+     * per-type sanitize/validate happens in collectBusinessFields — this is for
+     * repopulating the view only, and every handler re-escapes on render.
+     *
+     * @return array<string, mixed>
+     */
+    public static function postedValues(): array
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- values are only re-displayed; the submit handler verifies the nonce.
+        if (empty($_POST['smb2b_register_submit'])) {
+            return [];
+        }
+
+        // Only control fields are skipped; account + business fields all
+        // repopulate (they are schema fields rendered from these values).
+        $skip = ['register_submit', 'form_time', 'website_url', 'form_id'];
+        $out = [];
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified in handleSubmission(); values only re-displayed.
+        foreach ($_POST as $name => $value) {
+            if (!is_string($name) || strpos($name, 'smb2b_') !== 0) {
+                continue;
+            }
+
+            $key = rtrim(substr($name, 6), '[]');
+            if ($key === '' || in_array($key, $skip, true)) {
+                continue;
+            }
+
+            $out[$key] = is_array($value)
+                ? array_map('sanitize_text_field', wp_unslash($value))
+                : sanitize_text_field(wp_unslash($value));
+        }
+
+        return $out;
     }
 
     public static function honeypotName(): string

@@ -4,7 +4,7 @@ Tags: wholesale, b2b, wholesale pricing, woocommerce wholesale, bulk order
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -18,10 +18,13 @@ Turn WooCommerce into a real B2B & wholesale store: group pricing, hidden prices
 
 Softminal B2B Suite is built around a **single pricing pipeline**, so every discount, hidden price and quantity rule is resolved one way. That means your B2B pricing is correct everywhere — the shop, the product page, the cart and the block checkout — with no surprise prices at checkout.
 
+**Run one store for both B2B and B2C.** Retail shoppers keep their normal prices while approved trade customers see wholesale rates, net terms and quotes. B2B rules only ever apply to buyers in a group, so a retail shopper can never be shown a wholesale price by accident — or switch it into a login-only wholesale store whenever you want.
+
 **Requires WooCommerce 8.0 or newer.** Softminal B2B Suite extends your existing WooCommerce store; it does not work on its own.
 
 ### 🎯 Why store owners choose Softminal B2B Suite
 
+* **🛍️ One store for B2B and B2C** — sell to retail customers at your normal prices and to approved trade customers at wholesale rates, from the same catalogue. Because B2B rules only apply to buyers in a group, retail shoppers never see a wholesale price by mistake — and you can flip on "hide prices for guests" to run a login-only, B2B-only store instead.
 * **⚙️ One pricing engine, always correct** — every price flows through a single resolver, so wholesale and B2B prices match on the shop, product page, cart and block checkout. No conflicting filters, no checkout surprises.
 * **🧩 Everything in one plugin** — one WooCommerce wholesale plugin and B2B plugin that covers pricing, hidden prices, trade registration, company accounts, net terms, quotes, quantity rules and a bulk order form, instead of stitching five plugins together.
 * **🔄 Switch without breaking your catalogue** — move your groups, customers and price rules over from B2BKing, Wholesale Suite or WholesaleX. Every import previews first, so you see exactly what will change before a single row is written.
@@ -131,6 +134,17 @@ Softminal B2B Suite is built to be extended, so developers can wire it into othe
 
 Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook reference, REST API details and setup guides are in the [developer documentation](https://b2bsuitewp.com/docs).
 
+== External services ==
+
+Softminal B2B Suite works entirely on your own site by default and does not connect to any third-party service. The only exceptions are **optional CAPTCHA providers** on the trade registration form, which are **off unless you turn them on** and enter your own API keys (the built-in spam protection is a privacy-first honeypot plus a minimum fill-time that use no external service).
+
+If you choose to enable one for a form:
+
+* **Google reCAPTCHA** — when enabled, the registration page loads reCAPTCHA's script from google.com and, on submit, your server sends the CAPTCHA response token and the visitor's IP address to Google to verify the challenge. Used only to tell humans from bots. See Google's [Terms of Service](https://policies.google.com/terms) and [Privacy Policy](https://policies.google.com/privacy).
+* **Cloudflare Turnstile** — when enabled, the registration page loads Turnstile's script from challenges.cloudflare.com and, on submit, your server sends the response token and the visitor's IP address to Cloudflare to verify the challenge. Used only to tell humans from bots. See Cloudflare's [Terms of Service](https://www.cloudflare.com/website-terms/) and [Privacy Policy](https://www.cloudflare.com/privacypolicy/).
+
+No data is sent to either provider unless you enable it and add its keys.
+
 == Screenshots ==
 
 1. B2B dashboard — 30-day sales, top buyers, customers by group and one-click quick actions.
@@ -147,10 +161,20 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 12. Hidden prices — require an approved trade account before prices and add-to-cart appear.
 13. Buyer messaging — answer customers from one unified Inbox; unread conversations are flagged in the menu and in the thread list, so nothing waiting on you is missed.
 14. Request a quote — review a buyer's request, send line-price offers with an expiry, and negotiate in the attached conversation; new requests are badged "New".
+15. Registration form builder — drag fields onto the form, arrange them in columns, set each field's options and rules, and preview the real form. No code, all free.
 
 == Changelog ==
 
-= 1.3.2 =
+= 1.3.3 (2026-08-30) =
+* New: Drag-and-drop registration form builder — design your B2B signup form, build several forms, set a default, and add one to any page with its shortcode or the new block.
+* New: A real "B2B registration form" block for the editor — pick which form to show — plus a one-click preview that opens the live form in a new tab.
+* New: File uploads on the registration form (resale certificates, tax documents) — stored privately, never as public media, and downloadable only by your team from the approval screen.
+* New: Optional CAPTCHA on the registration form — Google reCAPTCHA v2 or Cloudflare Turnstile — off by default; the built-in honeypot and minimum fill-time need no third-party service.
+* Improved: the approval screen now shows uploaded files as secure download links and multi-choice answers clearly, with field labels drawn from your forms.
+* Improved: refreshed the plugin's brand logo and admin menu icon.
+* Security: a new Site Health check warns if uploaded files could be reachable directly on nginx or IIS servers, and shows the exact rule to add.
+
+= 1.3.2 (2026-08-23) =
 * New: Multivendor support for Dokan marketplaces via the free Softminal B2B for Dokan add-on (requires Pro) — vendor-scoped wholesale pricing, per-vendor invoices, marketplace trade registration, cross-vendor bulk ordering, and a "B2B Pricing" tab in each vendor's dashboard.
 * New: a "Vendor" scope in the Price Rules and Quantity Rules screens when the Dokan add-on is active, so you can price a whole vendor's catalogue at once.
 * New: Site Health check for email deliverability — flags when no SMTP service is configured so your invoices, approvals and quotes actually reach buyers.
@@ -159,14 +183,14 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 * Improved: the "which price wins" guide on the Price Rules screen is now a compact info tooltip, plus dark-mode polish across the rule screens.
 * Developer: new hooks for vendor-aware pricing and rule scopes; a small database update (rule-ownership columns), applied automatically.
 
-= 1.3.1 =
+= 1.3.1 (2026-08-20) =
 * New: Search box on the Applications screen — find a pending registration by name or email.
 * Fixed: the "auto-approve new registrations" setting now works — matching applicants are approved automatically and sent their set-password email.
 * Fixed: editing a company member's role no longer clears their spending limits.
 * Improved: editing a company no longer drops saved billing details such as address, city, postcode and phone.
 * Improved: customer search now matches names and emails containing "%" or "_" literally.
 
-= 1.3.0 =
+= 1.3.0 (2026-08-12) =
 * New: Buyer messaging — customers can message you from their account, and you answer from a new Inbox in the admin. Basic buyer↔merchant messaging is free.
 * New: One Inbox for everything — general questions and quote negotiations now live together, each thread flagged when it needs your reply.
 * New: Turn a conversation into a quote (Pro) — one click converts a buyer's question into a draft quote, carrying the whole chat across.
@@ -177,7 +201,7 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 * Improved: quote requests waiting on you show a "New" badge; draft, declined and expired quotes can be deleted.
 * Fixed: several storefront and admin polish issues — message-centre button visibility, the quote centre for shop managers, the import results table, and dark-mode readability in dropdown menus and notifications.
 
-= 1.2.0 =
+= 1.2.0 (2026-08-09) =
 * New: Shared purchase lists (Pro) — share a saved list with your company so colleagues can load and reorder it; only the owner can edit it.
 * New: View shop as… — preview your storefront as any customer, a customer group, or a logged-out guest straight from the admin bar. The preview follows you from page to page and shows exactly their prices, catalogue and payment options.
 * New: Quantity-discount progress bar (Pro) — "Add N more to pay X each" on product pages, based on what is already in the cart.
@@ -187,14 +211,14 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 * Fixed: privately hidden variations no longer appear in the bulk ordering grid.
 * Fixed: clearer reasons when a grid line cannot be added because of quantity limits.
 
-= 1.1.0 =
+= 1.1.0 (2026-08-09) =
 * New: A simple table to order multiple sizes and colors at once. Copy-paste directly from Excel and add everything to your cart in one click.
 * New: Quantity discount tables now update automatically when customers select different options.
 * New: Order Approvals — easily review, approve, or reject orders held by spending limits right from your dashboard.
 * New: Quote Notifications — email alerts now send automatically when new quote messages arrive, and pending quotes are clearly flagged for your reply.
 * Fixed: Pending-quotes counter always displayed zero.
 
-= 1.0.1 =
+= 1.0.1 (2026-08-07) =
 * Fixed: registration setup text referred to a non-existent editor block — the registration form is added with the `[smb2b_registration]` shortcode.
 * Fixed: minor paragraph spacing in the admin screens.
 
@@ -202,6 +226,9 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.3.3 =
+Adds a drag-and-drop registration form builder (many field types, file uploads, conditional logic, multiple forms and a real block), optional reCAPTCHA/Turnstile, GDPR export & erasure for registration data, and private file handling. Includes a small database update, applied automatically.
 
 = 1.3.2 =
 Adds Dokan multivendor support (via the free Softminal B2B for Dokan add-on), fixes PDF invoice rendering of non-Latin currencies, attaches the invoice to the order-received email, and adds an email-deliverability (SMTP) check. Includes a small database update, applied automatically.

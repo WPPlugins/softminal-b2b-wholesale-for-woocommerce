@@ -15,6 +15,7 @@ use SoftminalB2B\Http\Controllers\PriceRulesController;
 use SoftminalB2B\Http\Controllers\PurchaseListsController;
 use SoftminalB2B\Http\Controllers\PricingController;
 use SoftminalB2B\Http\Controllers\QuantityRulesController;
+use SoftminalB2B\Http\Controllers\RegistrationFormsController;
 use SoftminalB2B\Http\Controllers\RegistrationsController;
 use SoftminalB2B\Http\Controllers\SettingsController;
 use SoftminalB2B\Http\Controllers\StatusController;
@@ -72,6 +73,21 @@ Route::middleware('can:manage_woocommerce')->group(function () {
         Route::post('reject', [RegistrationsController::class, 'reject']);
         Route::post('{id}/approve', [RegistrationsController::class, 'approve']);
         Route::post('{id}/reject', [RegistrationsController::class, 'reject']);
+    });
+
+    // Registration form builder (FEATURES C1) — the whole builder is Free.
+    // The file route streams an applicant's uploaded file to an admin; it is
+    // capability-gated here (manage_woocommerce) and resolves the file from the
+    // applicant's stored meta, never an arbitrary path.
+    Route::prefix('registration-forms')->group(function () {
+        Route::get('/', [RegistrationFormsController::class, 'index']);
+        Route::post('/', [RegistrationFormsController::class, 'store']);
+        Route::post('preview', [RegistrationFormsController::class, 'preview']);
+        Route::get('file/{userId}/{key}', [RegistrationFormsController::class, 'downloadFile']);
+        Route::get('{id}', [RegistrationFormsController::class, 'show']);
+        Route::put('{id}', [RegistrationFormsController::class, 'update']);
+        Route::delete('{id}', [RegistrationFormsController::class, 'destroy']);
+        Route::post('{id}/duplicate', [RegistrationFormsController::class, 'duplicate']);
     });
 
     Route::prefix('customers')->group(function () {

@@ -80,6 +80,14 @@ class Enqueue {
             Vite::localize('smb2b-script', 'smb2bAdmin', [
                 'apiUrl'   => rest_url(SMB2B_API_NAMESPACE),
                 'adminUrl' => admin_url(),
+                // Front-end home URL, so the form builder can open a real-page
+                // preview in a new tab (?softminal-b2b-company-reg-form-preview=ID).
+                'homeUrl'  => home_url('/'),
+                // Base URL for static images in resources/images/ (shipped by
+                // build.sh). Consumed in the SPA via assetUrl() — see
+                // resources/admin/utils/assets.js — so referencing an image
+                // needs no Vite import or rebuild.
+                'imagesUrl' => SMB2B_URL . 'resources/images/',
                 'nonce'    => wp_create_nonce('wp_rest'),
                 'debug'    => Vite::isDev(),
                 'userName' => wp_get_current_user()->display_name,

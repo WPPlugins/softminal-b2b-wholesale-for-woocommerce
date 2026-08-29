@@ -167,10 +167,12 @@ class Menu {
     }
 
     private function menuIcon(): string {
+        // Bulk cartons stacked in a pyramid — the wholesale mark, simplified to a
+        // single-colour glyph so WordPress can tint it with the admin colour scheme.
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">'
-            . '<rect x="3" y="5" width="9" height="4" rx="2"/>'
-            . '<rect x="3" y="10" width="14" height="4" rx="2"/>'
-            . '<rect x="3" y="15" width="18" height="4" rx="2"/>'
+            . '<rect x="2.5" y="13" width="8" height="8" rx="1.8"/>'
+            . '<rect x="13.5" y="13" width="8" height="8" rx="1.8"/>'
+            . '<rect x="8" y="3.5" width="8" height="8" rx="1.8"/>'
             . '</svg>';
 
         // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Required for a WordPress SVG menu icon

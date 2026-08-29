@@ -18,6 +18,7 @@ class Install
     private static $charset_collate;
 
     private const VERSION_OPTION = 'smb2b_db_version';
+    private const SEED_OPTION    = 'smb2b_registration_seeded';
 
     private static function init(): void
     {
@@ -33,6 +34,8 @@ class Install
         if (!self::createTables()) {
             wp_die(esc_html__('Could not install B2B Suite tables. Please check your error logs.', 'softminal-b2b-wholesale-for-woocommerce'));
         }
+
+        self::seedDefaultForm();
 
         update_option(self::VERSION_OPTION, SMB2B_DB_VERSION);
 
@@ -56,6 +59,7 @@ class Install
         self::init();
 
         if (self::createTables()) {
+            self::seedDefaultForm();
             update_option(self::VERSION_OPTION, SMB2B_DB_VERSION);
         }
     }
@@ -89,6 +93,7 @@ class Install
             'purchase_lists',
             'conversations',
             'messages',
+            'registration_forms',
         ];
     }
 
@@ -377,7 +382,72 @@ class Install
             KEY thread (conversation_id, id)
         ) {$charset};";
 
+        // Added in DB 1.9.0. Registration form builder (FEATURES C1). Each row is
+        // one saved form; the whole field layout lives in the form_schema JSON
+        // document (column is `form_schema`, not `schema` — SCHEMA is a reserved
+        // MySQL keyword and dbDelta does not backtick column names). is_default
+        // marks the form the bare shortcode/block renders; role_key/group_id let
+        // a store target role- or group-specific forms without a migration.
+        $sql[] = "CREATE TABLE {$p}registration_forms (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            title VARCHAR(191) NOT NULL DEFAULT '',
+            slug VARCHAR(191) NOT NULL DEFAULT '',
+            form_schema LONGTEXT NULL,
+            role_key VARCHAR(191) NULL,
+            group_id BIGINT UNSIGNED NULL,
+            is_default TINYINT(1) NOT NULL DEFAULT 0,
+            active TINYINT(1) NOT NULL DEFAULT 1,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY active (active),
+            KEY slug (slug)
+        ) {$charset};";
+
         return $sql;
+    }
+
+    /**
+     * Seed one default registration form mirroring the original four business
+     * fields, so an upgraded install reproduces today's form exactly. Guarded by
+     * a row-count check, so it runs at most once regardless of how many times
+     * activate()/maybeUpgrade() fire — no duplicate defaults.
+     */
+    private static function seedDefaultForm(): void
+    {
+        // Atomic once-guard: add_option() writes against the unique option_name
+        // index, so of two concurrent upgrade requests only the first succeeds
+        // (the option didn't exist); the loser gets false and bails, which is
+        // what stops the double-seed a plain COUNT check raced on.
+        if (!add_option(self::SEED_OPTION, current_time('mysql'), '', 'no')) {
+            return;
+        }
+
+        $table = self::tableName('registration_forms');
+
+        // Backstop for installs seeded before this option existed: never add a
+        // second default on top of rows already there.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        $existing = (int) self::$wpdb->get_var("SELECT COUNT(*) FROM {$table}");
+
+        if ($existing > 0) {
+            return;
+        }
+
+        $now = current_time('mysql');
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        self::$wpdb->insert($table, [
+            'title'       => __('Default registration', 'softminal-b2b-wholesale-for-woocommerce'),
+            'slug'        => 'default',
+            'form_schema' => wp_json_encode(\SoftminalB2B\Models\RegistrationForm::defaultSchema()),
+            'role_key'    => null,
+            'group_id'    => null,
+            'is_default'  => 1,
+            'active'      => 1,
+            'created_at'  => $now,
+            'updated_at'  => $now,
+        ]);
     }
 
     /**

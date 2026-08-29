@@ -58,6 +58,9 @@ class BlockEditor
                 'currencySymbol' => function_exists('get_woocommerce_currency_symbol')
                     ? html_entity_decode(get_woocommerce_currency_symbol(), ENT_QUOTES, 'UTF-8')
                     : '',
+                // The registration-form block's inspector picks which saved form
+                // to render.
+                'registrationForms' => \SoftminalB2B\Registration\RegistrationForm::formOptions(),
             ]);
         }
     }

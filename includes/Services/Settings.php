@@ -23,6 +23,14 @@ class Settings
         'registration_auto_approve'  => 'no',
         'registration_default_group' => 0,
 
+        // Optional CAPTCHA for the registration form (opt-in per form). The
+        // privacy-first default is honeypot + min-fill; these keys activate a
+        // provider only when both are set.
+        'captcha_recaptcha_site'     => '',
+        'captcha_recaptcha_secret'   => '',
+        'captcha_turnstile_site'     => '',
+        'captcha_turnstile_secret'   => '',
+
         // Pricing display (week 2-3)
         'price_display_suffix'       => '',
         // Ex/Inc VAT storefront switch (1.2.0) — ON unless the merchant
