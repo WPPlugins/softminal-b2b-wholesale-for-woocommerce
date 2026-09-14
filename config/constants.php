@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Plugin Basic Information
-define('SMB2B_VERSION', '1.3.3');
+define('SMB2B_VERSION', '1.3.4');
 define('SMB2B_DIR', plugin_dir_path(dirname(__FILE__)));
 define('SMB2B_URL', plugin_dir_url(dirname(__FILE__)));
 define('SMB2B_PLUGIN_BASE', plugin_basename(dirname(__FILE__)));
@@ -32,3 +32,12 @@ define('SMB2B_API_VERSION', 'v1');
 define('SMB2B_API_NAMESPACE', 'smb2b/' . SMB2B_API_VERSION);
 
 define('SMB2B_DEV_MODE', file_exists(SMB2B_DIR . '.dev'));
+
+// Softminal Framework required constants (double underscore). The bundled,
+// prefixed framework/ copy reads these (SMB2B__*); we mirror the single-underscore
+// plugin constants above so table names, versioning and the REST namespace stay
+// identical. Never remove the single-underscore constants — plugin code uses them.
+define('SMB2B__VERSION', SMB2B_VERSION);
+define('SMB2B__DIR', SMB2B_DIR);
+define('SMB2B__TABLE_PREFIX', SMB2B_TABLE_PREFIX);
+define('SMB2B__API_NAMESPACE', SMB2B_API_NAMESPACE);

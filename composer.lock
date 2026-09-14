@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3612c4323fe2051d625c38a763cc7992",
+    "content-hash": "969b437216c9cf2b85e0ff1b11a6c3c1",
     "packages": [
         {
             "name": "wp-starter/vite",
@@ -29,7 +29,68 @@
             }
         }
     ],
-    "packages-dev": [],
+    "packages-dev": [
+        {
+            "name": "softminal/framework",
+            "version": "v1.2.7",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:softminal/softminal-framework.git",
+                "reference": "a9214ef767db29ea7e6c40260b384bf626c815eb"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/softminal/softminal-framework/zipball/a9214ef767db29ea7e6c40260b384bf626c815eb",
+                "reference": "a9214ef767db29ea7e6c40260b384bf626c815eb",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4"
+            },
+            "bin": [
+                "bin/create-plugin.php",
+                "bin/prefix-framework.php"
+            ],
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Softminal\\Framework\\": "src/"
+                },
+                "files": [
+                    "src/helpers.php"
+                ]
+            },
+            "scripts": {
+                "test": [
+                    "php tests/run.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Softminal",
+                    "homepage": "https://softminal.com"
+                }
+            ],
+            "description": "A Laravel-inspired framework for WordPress plugins: ORM, REST routing, validation, DI container, collections — bundled per plugin under its own namespace prefix.",
+            "homepage": "https://github.com/softminal/softminal-framework",
+            "keywords": [
+                "framework",
+                "laravel",
+                "orm",
+                "plugin",
+                "rest",
+                "wordpress"
+            ],
+            "support": {
+                "source": "https://github.com/softminal/softminal-framework/tree/v1.2.7",
+                "issues": "https://github.com/softminal/softminal-framework/issues"
+            },
+            "time": "2026-09-14T03:28:10+00:00"
+        }
+    ],
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {},

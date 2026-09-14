@@ -1,6 +1,69 @@
 {
     "packages": [
         {
+            "name": "softminal/framework",
+            "version": "v1.2.7",
+            "version_normalized": "1.2.7.0",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:softminal/softminal-framework.git",
+                "reference": "a9214ef767db29ea7e6c40260b384bf626c815eb"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/softminal/softminal-framework/zipball/a9214ef767db29ea7e6c40260b384bf626c815eb",
+                "reference": "a9214ef767db29ea7e6c40260b384bf626c815eb",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4"
+            },
+            "time": "2026-09-14T03:28:10+00:00",
+            "bin": [
+                "bin/create-plugin.php",
+                "bin/prefix-framework.php"
+            ],
+            "type": "library",
+            "installation-source": "dist",
+            "autoload": {
+                "psr-4": {
+                    "Softminal\\Framework\\": "src/"
+                },
+                "files": [
+                    "src/helpers.php"
+                ]
+            },
+            "scripts": {
+                "test": [
+                    "php tests/run.php"
+                ]
+            },
+            "license": [
+                "GPL-2.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Softminal",
+                    "homepage": "https://softminal.com"
+                }
+            ],
+            "description": "A Laravel-inspired framework for WordPress plugins: ORM, REST routing, validation, DI container, collections — bundled per plugin under its own namespace prefix.",
+            "homepage": "https://github.com/softminal/softminal-framework",
+            "keywords": [
+                "framework",
+                "laravel",
+                "orm",
+                "plugin",
+                "rest",
+                "wordpress"
+            ],
+            "support": {
+                "source": "https://github.com/softminal/softminal-framework/tree/v1.2.7",
+                "issues": "https://github.com/softminal/softminal-framework/issues"
+            },
+            "install-path": "../softminal/framework"
+        },
+        {
             "name": "wp-starter/vite",
             "version": "1.0.0",
             "version_normalized": "1.0.0.0",
@@ -27,5 +90,7 @@
         }
     ],
     "dev": true,
-    "dev-package-names": []
+    "dev-package-names": [
+        "softminal/framework"
+    ]
 }

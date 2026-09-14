@@ -7,5 +7,6 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'SoftminalB2B\\Vite\\' => array($vendorDir . '/wp-starter/vite/src'),
-    'SoftminalB2B\\' => array($baseDir . '/includes'),
+    'SoftminalB2B\\Framework\\' => array($baseDir . '/framework'),
+    'SoftminalB2B\\' => array($baseDir . '/app'),
 );

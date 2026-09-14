@@ -3,12 +3,12 @@
     "file": "Api.Bn9e8nm9.js",
     "name": "Api"
   },
-  "_MessageComposer.4YC3l8GM.css": {
-    "file": "MessageComposer.4YC3l8GM.css",
-    "src": "_MessageComposer.4YC3l8GM.css"
+  "_MessageComposer.D7D1lama.css": {
+    "file": "MessageComposer.D7D1lama.css",
+    "src": "_MessageComposer.D7D1lama.css"
   },
-  "_MessageComposer.B25G3M71.js": {
-    "file": "MessageComposer.B25G3M71.js",
+  "_MessageComposer.yNKzIULO.js": {
+    "file": "MessageComposer.yNKzIULO.js",
     "name": "MessageComposer",
     "imports": [
       "_vue.runtime.esm-bundler.DUxl_kW8.js",
@@ -17,7 +17,7 @@
       "__plugin-vue_export-helper.BDNMzG2s.js"
     ],
     "css": [
-      "MessageComposer.4YC3l8GM.css"
+      "MessageComposer.D7D1lama.css"
     ]
   },
   "_PageSkeleton.90WONn4x.js": {
@@ -439,7 +439,7 @@
     ]
   },
   "resources/admin/main.js": {
-    "file": "main.BffCvsQM.js",
+    "file": "main.BWwjvGIU.js",
     "name": "main",
     "src": "resources/admin/main.js",
     "isEntry": true,
@@ -698,7 +698,7 @@
     ]
   },
   "resources/admin/views/Messages.vue": {
-    "file": "Messages.C6pXYl2J.js",
+    "file": "Messages.W9MlAlJK.js",
     "name": "Messages",
     "src": "resources/admin/views/Messages.vue",
     "isDynamicEntry": true,
@@ -717,10 +717,10 @@
       "_Api.Bn9e8nm9.js",
       "_PageSkeleton.90WONn4x.js",
       "_askDelete.DU54BQ-H.js",
-      "_MessageComposer.B25G3M71.js"
+      "_MessageComposer.yNKzIULO.js"
     ],
     "css": [
-      "Messages.DLv4vvaO.css"
+      "Messages.BBo5ghis.css"
     ]
   },
   "resources/admin/views/Migrate.vue": {
@@ -853,7 +853,7 @@
     ]
   },
   "resources/admin/views/Quotes.vue": {
-    "file": "Quotes.43rCKdJF.js",
+    "file": "Quotes.DTfjh4D6.js",
     "name": "Quotes",
     "src": "resources/admin/views/Quotes.vue",
     "isDynamicEntry": true,
@@ -868,7 +868,7 @@
       "_PageSkeleton.90WONn4x.js",
       "_Pagination.BE4XqFZE.js",
       "_askDelete.DU54BQ-H.js",
-      "_MessageComposer.B25G3M71.js"
+      "_MessageComposer.yNKzIULO.js"
     ],
     "css": [
       "Quotes.DtmKoZNO.css"

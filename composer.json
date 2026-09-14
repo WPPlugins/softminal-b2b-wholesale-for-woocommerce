@@ -1,6 +1,6 @@
 {
     "name": "softminal/b2b-suite-for-woocommerce",
-    "description": "Real B2B for WooCommerce \u2014 wholesale pricing, company accounts, net terms, quotes, and bulk ordering. One plugin, one price.",
+    "description": "Real B2B for WooCommerce — wholesale pricing, company accounts, net terms, quotes, and bulk ordering. One plugin, one price.",
     "type": "wordpress-plugin",
     "license": "GPL-2.0+",
     "authors": [
@@ -11,10 +11,18 @@
     ],
     "autoload": {
         "psr-4": {
-            "SoftminalB2B\\": "includes/"
-        }
+            "SoftminalB2B\\": "app/",
+            "SoftminalB2B\\Framework\\": "framework/"
+        },
+        "files": [
+            "framework/helpers.php"
+        ]
     },
     "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://github.com/softminal/softminal-framework"
+        },
         {
             "type": "path",
             "url": "lib/vite"
@@ -22,5 +30,15 @@
     ],
     "require": {
         "wp-starter/vite": "^1.0"
+    },
+    "require-dev": {
+        "softminal/framework": "^1.2"
+    },
+    "scripts": {
+        "framework:sync": "php vendor/softminal/framework/bin/prefix-framework.php --namespace=SoftminalB2B --const-prefix=SMB2B --hook-prefix=smb2b --dest=framework",
+        "framework:check": [
+            "@framework:sync",
+            "git diff --exit-code --stat -- framework/ || (echo 'framework/ is out of sync with the locked softminal/framework version (or was hand-edited). Run: composer run framework:sync' && exit 1)"
+        ]
     }
 }

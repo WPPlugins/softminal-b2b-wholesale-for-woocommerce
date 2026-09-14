@@ -4,7 +4,7 @@ Tags: wholesale, b2b, wholesale pricing, woocommerce wholesale, bulk order
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.3
+Stable tag: 1.3.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -143,6 +143,8 @@ If you choose to enable one for a form:
 * **Google reCAPTCHA** — when enabled, the registration page loads reCAPTCHA's script from google.com and, on submit, your server sends the CAPTCHA response token and the visitor's IP address to Google to verify the challenge. Used only to tell humans from bots. See Google's [Terms of Service](https://policies.google.com/terms) and [Privacy Policy](https://policies.google.com/privacy).
 * **Cloudflare Turnstile** — when enabled, the registration page loads Turnstile's script from challenges.cloudflare.com and, on submit, your server sends the response token and the visitor's IP address to Cloudflare to verify the challenge. Used only to tell humans from bots. See Cloudflare's [Terms of Service](https://www.cloudflare.com/website-terms/) and [Privacy Policy](https://www.cloudflare.com/privacypolicy/).
 
+These provider scripts are loaded from Google's and Cloudflare's own domains because reCAPTCHA and Turnstile require it — the widget is served and updated by the provider and cannot be self-hosted or bundled with the plugin. They load only on the registration page, and only when a site owner has enabled that provider and entered their own keys; a site that does not use CAPTCHA loads no third-party script at all.
+
 No data is sent to either provider unless you enable it and add its keys.
 
 == Screenshots ==
@@ -165,7 +167,11 @@ No data is sent to either provider unless you enable it and add its keys.
 
 == Changelog ==
 
-= 1.3.3 (2026-08-30) =
+= 1.3.4 (14 Sep, 2026) =
+* Improved: cleaner reply composer in the admin Inbox — the message box and Send button are now one tidy control, with a little more breathing room around quote cards.
+* Housekeeping: clearer disclosure of the optional CAPTCHA services, and tidier database queries so the plugin passes automated code checks cleanly.
+
+= 1.3.3 (30 Aug, 2026) =
 * New: Drag-and-drop registration form builder — design your B2B signup form, build several forms, set a default, and add one to any page with its shortcode or the new block.
 * New: A real "B2B registration form" block for the editor — pick which form to show — plus a one-click preview that opens the live form in a new tab.
 * New: File uploads on the registration form (resale certificates, tax documents) — stored privately, never as public media, and downloadable only by your team from the approval screen.
@@ -174,7 +180,7 @@ No data is sent to either provider unless you enable it and add its keys.
 * Improved: refreshed the plugin's brand logo and admin menu icon.
 * Security: a new Site Health check warns if uploaded files could be reachable directly on nginx or IIS servers, and shows the exact rule to add.
 
-= 1.3.2 (2026-08-23) =
+= 1.3.2 (23 Aug, 2026) =
 * New: Multivendor support for Dokan marketplaces via the free Softminal B2B for Dokan add-on (requires Pro) — vendor-scoped wholesale pricing, per-vendor invoices, marketplace trade registration, cross-vendor bulk ordering, and a "B2B Pricing" tab in each vendor's dashboard.
 * New: a "Vendor" scope in the Price Rules and Quantity Rules screens when the Dokan add-on is active, so you can price a whole vendor's catalogue at once.
 * New: Site Health check for email deliverability — flags when no SMTP service is configured so your invoices, approvals and quotes actually reach buyers.
@@ -183,14 +189,14 @@ No data is sent to either provider unless you enable it and add its keys.
 * Improved: the "which price wins" guide on the Price Rules screen is now a compact info tooltip, plus dark-mode polish across the rule screens.
 * Developer: new hooks for vendor-aware pricing and rule scopes; a small database update (rule-ownership columns), applied automatically.
 
-= 1.3.1 (2026-08-20) =
+= 1.3.1 (20 Aug, 2026) =
 * New: Search box on the Applications screen — find a pending registration by name or email.
 * Fixed: the "auto-approve new registrations" setting now works — matching applicants are approved automatically and sent their set-password email.
 * Fixed: editing a company member's role no longer clears their spending limits.
 * Improved: editing a company no longer drops saved billing details such as address, city, postcode and phone.
 * Improved: customer search now matches names and emails containing "%" or "_" literally.
 
-= 1.3.0 (2026-08-12) =
+= 1.3.0 (12 Aug, 2026) =
 * New: Buyer messaging — customers can message you from their account, and you answer from a new Inbox in the admin. Basic buyer↔merchant messaging is free.
 * New: One Inbox for everything — general questions and quote negotiations now live together, each thread flagged when it needs your reply.
 * New: Turn a conversation into a quote (Pro) — one click converts a buyer's question into a draft quote, carrying the whole chat across.
@@ -201,7 +207,7 @@ No data is sent to either provider unless you enable it and add its keys.
 * Improved: quote requests waiting on you show a "New" badge; draft, declined and expired quotes can be deleted.
 * Fixed: several storefront and admin polish issues — message-centre button visibility, the quote centre for shop managers, the import results table, and dark-mode readability in dropdown menus and notifications.
 
-= 1.2.0 (2026-08-09) =
+= 1.2.0 (9 Aug, 2026) =
 * New: Shared purchase lists (Pro) — share a saved list with your company so colleagues can load and reorder it; only the owner can edit it.
 * New: View shop as… — preview your storefront as any customer, a customer group, or a logged-out guest straight from the admin bar. The preview follows you from page to page and shows exactly their prices, catalogue and payment options.
 * New: Quantity-discount progress bar (Pro) — "Add N more to pay X each" on product pages, based on what is already in the cart.
@@ -211,14 +217,14 @@ No data is sent to either provider unless you enable it and add its keys.
 * Fixed: privately hidden variations no longer appear in the bulk ordering grid.
 * Fixed: clearer reasons when a grid line cannot be added because of quantity limits.
 
-= 1.1.0 (2026-08-09) =
+= 1.1.0 (9 Aug, 2026) =
 * New: A simple table to order multiple sizes and colors at once. Copy-paste directly from Excel and add everything to your cart in one click.
 * New: Quantity discount tables now update automatically when customers select different options.
 * New: Order Approvals — easily review, approve, or reject orders held by spending limits right from your dashboard.
 * New: Quote Notifications — email alerts now send automatically when new quote messages arrive, and pending quotes are clearly flagged for your reply.
 * Fixed: Pending-quotes counter always displayed zero.
 
-= 1.0.1 (2026-08-07) =
+= 1.0.1 (7 Aug, 2026) =
 * Fixed: registration setup text referred to a non-existent editor block — the registration form is added with the `[smb2b_registration]` shortcode.
 * Fixed: minor paragraph spacing in the admin screens.
 
@@ -226,6 +232,9 @@ No data is sent to either provider unless you enable it and add its keys.
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.3.4 =
+Maintenance release — a cleaner Inbox reply box plus an internal framework move with no functional change. Safe drop-in upgrade.
 
 = 1.3.3 =
 Adds a drag-and-drop registration form builder (many field types, file uploads, conditional logic, multiple forms and a real block), optional reCAPTCHA/Turnstile, GDPR export & erasure for registration data, and private file handling. Includes a small database update, applied automatically.
