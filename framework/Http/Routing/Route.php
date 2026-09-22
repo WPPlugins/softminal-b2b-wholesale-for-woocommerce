@@ -205,9 +205,15 @@ class Route
                         // Rule-based validation failures become a structured 422.
                         return $e->toWpError();
                     } catch (\Exception $e) {
+                        // The message goes to the log, not to the caller: upstream API
+                        // bodies, table names and paths are not for anonymous clients.
+                        \SoftminalB2B\Framework\Support\Logger::channel('router')->exception($e, 'error', [
+                            'method'   => $route['method'] ?? '',
+                            'endpoint' => $route['endpoint'] ?? '',
+                        ]);
                         return new \WP_Error(
                             'api_error',
-                            $e->getMessage(),
+                            defined('WP_DEBUG') && WP_DEBUG ? $e->getMessage() : 'Something went wrong. Please try again later.',
                             ['status' => 500]
                         );
                     }
@@ -224,10 +230,13 @@ class Route
         $middlewares = $route['middleware'] ?? [];
         $isPublic = in_array('public', $middlewares, true);
 
-        // Check if any class-based middleware handles auth (skip WP session check for those)
+        // Only middleware that AUTHENTICATES the caller (implements the Authenticates
+        // contract: JWT, service token…) may replace the WP session check. A rate
+        // limiter, a role gate or an unknown class name never does.
         $hasClassMiddleware = false;
         foreach ($middlewares as $mw) {
-            if (is_string($mw) && $mw !== 'public' && strpos($mw, 'can:') !== 0) {
+            if (is_string($mw) && $mw !== 'public' && strpos($mw, 'can:') !== 0
+                && class_exists($mw) && is_subclass_of($mw, \SoftminalB2B\Framework\Contracts\Authenticates::class)) {
                 $hasClassMiddleware = true;
                 break;
             }
@@ -245,9 +254,9 @@ class Route
         }
 
         // WordPress session + capability check. Skipped for public routes, and
-        // for routes whose auth is fully delegated to a class middleware (no
-        // explicit 'can:'). An explicit 'can:' is ALWAYS enforced, so
-        // ['can:upload_files', RoleGate::class] means both must pass.
+        // for routes whose auth is fully delegated to an Authenticates middleware
+        // (no explicit 'can:'). An explicit 'can:' is ALWAYS enforced, so
+        // ['can:upload_files', JwtAuth::class] means both must pass.
         if (!$isPublic && (!$hasClassMiddleware || $hasExplicitCan)) {
             if (!is_user_logged_in()) {
                 return new WP_Error(
@@ -272,24 +281,31 @@ class Route
                 continue;
             }
 
-            try {
-                if (!class_exists($middleware)) {
-                    continue;
-                }
+            // Fail closed: a middleware that cannot run must not silently open the route.
+            if (!class_exists($middleware) || !method_exists($middleware, 'handle')) {
+                \SoftminalB2B\Framework\Support\Logger::channel('router')->error(
+                    'route middleware missing or invalid: {middleware}',
+                    ['middleware' => $middleware, 'endpoint' => $route['endpoint'] ?? '']
+                );
+                return new WP_Error(
+                    'middleware_missing',
+                    'Internal server error',
+                    ['status' => 500]
+                );
+            }
 
+            try {
                 $instance = new $middleware();
-                if (method_exists($instance, 'handle')) {
-                    $result = $instance->handle($request);
-                    if ($result instanceof WP_Error) {
-                        return $result;
-                    }
-                    if ($result !== true) {
-                        return new WP_Error(
-                            'middleware_failed',
-                            'Access denied',
-                            ['status' => 403]
-                        );
-                    }
+                $result = $instance->handle($request);
+                if ($result instanceof WP_Error) {
+                    return $result;
+                }
+                if ($result !== true) {
+                    return new WP_Error(
+                        'middleware_failed',
+                        'Access denied',
+                        ['status' => 403]
+                    );
                 }
             } catch (\Exception $e) {
                 return new WP_Error(

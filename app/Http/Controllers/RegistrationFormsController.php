@@ -273,6 +273,9 @@ class RegistrationFormsController extends Controller
         // WordPress from continuing the REST response.
         nocache_headers();
         header('Content-Type: ' . $mime);
+        // Force a download and stop the browser from sniffing the bytes into an
+        // executable type (belt-and-braces alongside the attachment disposition).
+        header('X-Content-Type-Options: nosniff');
         header('Content-Disposition: attachment; filename="' . basename($downloadName) . '"');
         header('Content-Length: ' . (string) filesize($path));
 

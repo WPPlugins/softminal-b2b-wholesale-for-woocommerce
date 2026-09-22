@@ -15,6 +15,8 @@ return array(
     'SoftminalB2B\\Compat\\Multilingual' => $baseDir . '/app/Compat/Multilingual.php',
     'SoftminalB2B\\DeactivationSurvey' => $baseDir . '/app/DeactivationSurvey.php',
     'SoftminalB2B\\Enqueue' => $baseDir . '/app/Enqueue.php',
+    'SoftminalB2B\\Framework\\Auth\\EmailTwoFactor' => $baseDir . '/framework/Auth/EmailTwoFactor.php',
+    'SoftminalB2B\\Framework\\Contracts\\Authenticates' => $baseDir . '/framework/Contracts/Authenticates.php',
     'SoftminalB2B\\Framework\\Contracts\\Middleware' => $baseDir . '/framework/Contracts/Middleware.php',
     'SoftminalB2B\\Framework\\Database\\Model' => $baseDir . '/framework/Database/Model.php',
     'SoftminalB2B\\Framework\\Events\\EventDispatcher' => $baseDir . '/framework/Events/EventDispatcher.php',

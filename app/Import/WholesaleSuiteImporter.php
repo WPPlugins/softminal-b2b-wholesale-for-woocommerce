@@ -44,7 +44,7 @@ class WholesaleSuiteImporter extends SourceImporter
      */
     private function roles(): array
     {
-        $raw   = maybe_unserialize(get_option(self::ROLES_OPTION, []));
+        $raw   = $this->readOption(self::ROLES_OPTION);
         $out   = [];
 
         if (is_array($raw)) {

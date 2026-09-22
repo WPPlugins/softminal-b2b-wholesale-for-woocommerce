@@ -28,6 +28,12 @@ class Container
     /** @var array<string, string> */
     private array $aliases = [];
 
+    /**
+     * The shared instance of the called class: `Application::getInstance()` is an
+     * Application, so consumers can type properties as such.
+     *
+     * @return static
+     */
     public static function getInstance(): Container
     {
         if (static::$instance === null) {

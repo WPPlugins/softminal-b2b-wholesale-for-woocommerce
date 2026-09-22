@@ -346,9 +346,12 @@ abstract class Model
         }
 
         if (in_array($operator, ['LIKE', 'NOT LIKE'], true)) {
+            global $wpdb;
             $value = (string) $value;
+            // A caller-supplied wildcard is honoured; otherwise the value is escaped so
+            // "%" or "_" inside it match literally, then wrapped for a contains-search.
             if (strpos($value, '%') === false) {
-                $value = '%' . $value . '%';
+                $value = '%' . $wpdb->esc_like($value) . '%';
             }
         }
 

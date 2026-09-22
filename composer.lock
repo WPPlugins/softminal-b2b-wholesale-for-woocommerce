@@ -32,16 +32,16 @@
     "packages-dev": [
         {
             "name": "softminal/framework",
-            "version": "v1.2.7",
+            "version": "v1.3.1",
             "source": {
                 "type": "git",
                 "url": "git@github.com:softminal/softminal-framework.git",
-                "reference": "a9214ef767db29ea7e6c40260b384bf626c815eb"
+                "reference": "787a1cf490818a3038891d8a31806a9f193d034f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/softminal/softminal-framework/zipball/a9214ef767db29ea7e6c40260b384bf626c815eb",
-                "reference": "a9214ef767db29ea7e6c40260b384bf626c815eb",
+                "url": "https://api.github.com/repos/softminal/softminal-framework/zipball/787a1cf490818a3038891d8a31806a9f193d034f",
+                "reference": "787a1cf490818a3038891d8a31806a9f193d034f",
                 "shasum": ""
             },
             "require": {
@@ -85,10 +85,10 @@
                 "wordpress"
             ],
             "support": {
-                "source": "https://github.com/softminal/softminal-framework/tree/v1.2.7",
+                "source": "https://github.com/softminal/softminal-framework/tree/v1.3.1",
                 "issues": "https://github.com/softminal/softminal-framework/issues"
             },
-            "time": "2026-09-14T03:28:10+00:00"
+            "time": "2026-09-19T18:01:05+00:00"
         }
     ],
     "aliases": [],

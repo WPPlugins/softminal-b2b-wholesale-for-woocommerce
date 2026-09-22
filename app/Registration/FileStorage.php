@@ -74,7 +74,13 @@ class FileStorage
         $realFull = realpath($full);
 
         // Never serve anything outside the protected dir, whatever the input.
-        if ($realBase === false || $realFull === false || strpos($realFull, $realBase) !== 0) {
+        // Compare against the base *plus a separator* so a sibling directory
+        // sharing the name as a prefix (e.g. "…-private-x") can't slip through.
+        if (
+            $realBase === false
+            || $realFull === false
+            || ($realFull !== $realBase && strpos($realFull, $realBase . DIRECTORY_SEPARATOR) !== 0)
+        ) {
             return null;
         }
 

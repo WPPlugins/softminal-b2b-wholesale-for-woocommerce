@@ -28,7 +28,14 @@ use SoftminalB2B\Pricing\VendorContext;
  */
 trait VendorOwnedRules
 {
-    private const OWNER_TYPE_VENDOR = 'vendor';
+    /**
+     * The owner_type value that marks a vendor-owned rule. A method rather than a
+     * trait constant: trait constants require PHP 8.2 and this suite supports 8.1.
+     */
+    private static function ownerTypeVendor(): string
+    {
+        return 'vendor';
+    }
 
     /**
      * The acting vendor id, or 0 when the request is the marketplace admin.
@@ -41,7 +48,25 @@ trait VendorOwnedRules
     }
 
     /**
-     * Restrict a list query to the acting vendor's own rules. A no-op for admins.
+     * Whether the caller is the marketplace admin (may manage every rule). A
+     * request that is neither a scoped vendor nor an admin (`can_manage` false,
+     * no vendor id) is unprivileged and must be denied everywhere below.
+     *
+     * Defence in depth: an admin route already requires `manage_woocommerce`, and
+     * the Dokan bridge only exposes the vendor routes to enabled sellers. Honouring
+     * `can_manage` here means a future seam mistake — a non-admin reaching these
+     * controllers without a vendor id — can never fall through to admin power.
+     */
+    protected function isMarketplaceAdmin(): bool
+    {
+        $context = VendorContext::current();
+
+        return empty($context['is_vendor']) && !empty($context['can_manage']);
+    }
+
+    /**
+     * Restrict a list query to the acting vendor's own rules. Admins see every
+     * rule; an unprivileged caller (neither vendor nor admin) sees none.
      *
      * @param mixed $query
      * @return mixed
@@ -50,13 +75,18 @@ trait VendorOwnedRules
     {
         $vendorId = $this->actingVendorId();
 
-        if ($vendorId <= 0) {
+        if ($vendorId > 0) {
+            return $query
+                ->andWhere('owner_type', '=', self::ownerTypeVendor())
+                ->andWhere('owner_id', '=', $vendorId);
+        }
+
+        if ($this->isMarketplaceAdmin()) {
             return $query;
         }
 
-        return $query
-            ->andWhere('owner_type', '=', self::OWNER_TYPE_VENDOR)
-            ->andWhere('owner_id', '=', $vendorId);
+        // Neither a scoped vendor nor an admin: match nothing (ids are positive).
+        return $query->andWhere('id', '=', 0);
     }
 
     /**
@@ -72,7 +102,7 @@ trait VendorOwnedRules
 
         if ($vendorId > 0) {
             $attributes['owner_id']   = $vendorId;
-            $attributes['owner_type'] = self::OWNER_TYPE_VENDOR;
+            $attributes['owner_type'] = self::ownerTypeVendor();
         }
 
         return $attributes;
@@ -89,11 +119,12 @@ trait VendorOwnedRules
         $vendorId = $this->actingVendorId();
 
         if ($vendorId <= 0) {
-            return true;
+            // Admin manages every rule; an unprivileged caller manages none.
+            return $this->isMarketplaceAdmin();
         }
 
         return (int) ($rule->owner_id ?? 0) === $vendorId
-            && (string) ($rule->owner_type ?? '') === self::OWNER_TYPE_VENDOR;
+            && (string) ($rule->owner_type ?? '') === self::ownerTypeVendor();
     }
 
     /**
@@ -105,7 +136,10 @@ trait VendorOwnedRules
         $vendorId = $this->actingVendorId();
 
         if ($vendorId <= 0) {
-            return null;
+            // Admin may create any scope; an unprivileged caller may create none.
+            return $this->isMarketplaceAdmin()
+                ? null
+                : __('You are not allowed to manage pricing rules.', 'softminal-b2b-wholesale-for-woocommerce');
         }
 
         // A vendor may price their whole catalogue…

@@ -27,14 +27,27 @@ class Router {
         add_action('init',          [$this, 'handleCors'], 1);
     }
 
+    /**
+     * Origins that may call the API with credentials from a browser.
+     *
+     * No origins are allowed by default: cross-site access is an explicit, per-plugin
+     * decision made through the `smb2b_cors_allowed_origins` filter. Never add localhost
+     * or wildcard entries unconditionally — a credentialed allow-list entry for
+     * localhost applies on every visitor's own machine.
+     *
+     * @return string[]
+     */
+    public static function allowedOrigins(): array
+    {
+        return array_values(array_filter(array_map('strval', (array) apply_filters('smb2b_cors_allowed_origins', []))));
+    }
+
     public function handleCors() {
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Origin header is validated against an explicit allowlist below; sanitization would break valid URLs
         $origin  = isset($_SERVER['HTTP_ORIGIN']) ? sanitize_url(wp_unslash($_SERVER['HTTP_ORIGIN'])) : '';
-        // No origins are allowed by default: cross-site access is an explicit,
-        // per-plugin decision made through this filter.
-        $allowed = apply_filters('smb2b_cors_allowed_origins', []);
+        $allowed = self::allowedOrigins();
 
-        if ($origin === '' || !in_array($origin, (array) $allowed, true)) {
+        if ($origin === '' || !in_array($origin, $allowed, true)) {
             return;
         }
 

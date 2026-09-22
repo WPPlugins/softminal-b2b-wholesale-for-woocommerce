@@ -19,6 +19,7 @@ class Install
 
     private const VERSION_OPTION = 'smb2b_db_version';
     private const SEED_OPTION    = 'smb2b_registration_seeded';
+    private const MSG_REPAIR_OPTION = 'smb2b_messages_created_at_repaired';
 
     private static function init(): void
     {
@@ -60,8 +61,60 @@ class Install
 
         if (self::createTables()) {
             self::seedDefaultForm();
+            self::repairMessageTimestamps();
             update_option(self::VERSION_OPTION, SMB2B_DB_VERSION);
         }
+    }
+
+    /**
+     * One-time repair for message rows written before created_at was fillable on
+     * the Message model: their created_at persisted as the 0000-00-00 zero
+     * default, so the UI showed a zero date. The true send time is
+     * unrecoverable, so approximate it from the parent conversation's created_at
+     * (keeping the thread in order); anything with no usable conversation time is
+     * stamped now so nothing renders as a zero date. Idempotent — it only ever
+     * touches zeroed rows — and guarded by an option so the scan runs once.
+     */
+    private static function repairMessageTimestamps(): void
+    {
+        if (get_option(self::MSG_REPAIR_OPTION)) {
+            return;
+        }
+
+        global $wpdb;
+
+        $messages      = self::tableName('messages');
+        $conversations = self::tableName('conversations');
+        $zero          = '0000-00-00 00:00:00';
+
+        // Table names bound via the %i identifier placeholder (WP 6.2+; the
+        // plugin requires 6.5), values via %s — nothing is interpolated raw.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $wpdb->query(
+            $wpdb->prepare(
+                'UPDATE %i m
+                    JOIN %i c ON c.id = m.conversation_id
+                    SET m.created_at = c.created_at
+                  WHERE m.created_at = %s
+                    AND c.created_at <> %s',
+                $messages,
+                $conversations,
+                $zero,
+                $zero
+            )
+        );
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $wpdb->query(
+            $wpdb->prepare(
+                'UPDATE %i SET created_at = %s WHERE created_at = %s',
+                $messages,
+                current_time('mysql'),
+                $zero
+            )
+        );
+
+        update_option(self::MSG_REPAIR_OPTION, current_time('mysql'), false);
     }
 
     public static function tableName(string $table): string

@@ -70,7 +70,7 @@ class WholesaleXImporter extends SourceImporter
      */
     private function roles(): array
     {
-        $raw = maybe_unserialize(get_option(self::ROLES_OPTION, []));
+        $raw = $this->readOption(self::ROLES_OPTION);
         $out = [];
 
         if (is_array($raw)) {
@@ -98,7 +98,7 @@ class WholesaleXImporter extends SourceImporter
      */
     private function rawRoles(): array
     {
-        $raw = maybe_unserialize(get_option(self::ROLES_OPTION, []));
+        $raw = $this->readOption(self::ROLES_OPTION);
 
         return is_array($raw) ? $raw : [];
     }
@@ -110,7 +110,7 @@ class WholesaleXImporter extends SourceImporter
      */
     private function rules(): array
     {
-        $raw = maybe_unserialize(get_option(self::RULES_OPTION, []));
+        $raw = $this->readOption(self::RULES_OPTION);
 
         return is_array($raw) ? $raw : [];
     }
@@ -306,7 +306,7 @@ class WholesaleXImporter extends SourceImporter
      */
     private function dynamicRules(): array
     {
-        $raw = maybe_unserialize(get_option('__wholesalex_dynamic_rules', []));
+        $raw = $this->readOption('__wholesalex_dynamic_rules');
 
         return is_array($raw) ? array_values(array_filter($raw, 'is_array')) : [];
     }

@@ -21,6 +21,11 @@ class Captcha
 {
     private const PROVIDERS = ['recaptcha', 'turnstile'];
 
+    // The optional CAPTCHA feature (off by default) requires each provider's own
+    // widget script and server-side verify endpoint — Google reCAPTCHA and
+    // Cloudflare Turnstile cannot be self-hosted. This is the recognised anti-spam
+    // exception to the "no offloading" rule, so the checker is silenced here only.
+    // phpcs:disable PluginCheck.CodeAnalysis.Offloading.OffloadedContent
     private const SCRIPTS = [
         'recaptcha' => 'https://www.google.com/recaptcha/api.js',
         'turnstile' => 'https://challenges.cloudflare.com/turnstile/v0/api.js',
@@ -30,6 +35,7 @@ class Captcha
         'recaptcha' => 'https://www.google.com/recaptcha/api/siteverify',
         'turnstile' => 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
     ];
+    // phpcs:enable PluginCheck.CodeAnalysis.Offloading.OffloadedContent
 
     private const TOKEN_FIELD = [
         'recaptcha' => 'g-recaptcha-response',

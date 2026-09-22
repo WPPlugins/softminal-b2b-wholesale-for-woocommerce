@@ -4,7 +4,7 @@ Tags: wholesale, b2b, wholesale pricing, woocommerce wholesale, bulk order
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.4
+Stable tag: 1.3.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -167,6 +167,13 @@ No data is sent to either provider unless you enable it and add its keys.
 
 == Changelog ==
 
+= 1.3.5 (22 Sep, 2026) =
+* Improved: the "PDF documents" settings screen is now simply "Invoices" — your invoice business details and design live together in one place.
+* Improved: reorder rows in the registration form builder by dragging them.
+* Improved: a short "how it works" hint on the Pack size field in Quantity Rules.
+* Fixed: message times in the Inbox and quote threads no longer show "0000-00-00" — new messages record the correct date and time, and existing threads are repaired automatically on update.
+* Fixed: a fatal error on PHP 8.1 when opening the Price or Quantity Rules screens (an internal trait used a PHP 8.2-only feature) — now fully compatible with PHP 8.1 again.
+
 = 1.3.4 (14 Sep, 2026) =
 * Improved: cleaner reply composer in the admin Inbox — the message box and Send button are now one tidy control, with a little more breathing room around quote cards.
 * Housekeeping: clearer disclosure of the optional CAPTCHA services, and tidier database queries so the plugin passes automated code checks cleanly.
@@ -232,6 +239,9 @@ No data is sent to either provider unless you enable it and add its keys.
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.3.5 =
+Consolidated "Invoices" settings, drag-to-reorder form rows, a Pack size hint, a fix for "0000-00-00" message times, and security hardening (sandboxed preview, safer imports, updated framework). Safe drop-in upgrade.
 
 = 1.3.4 =
 Maintenance release — a cleaner Inbox reply box plus an internal framework move with no functional change. Safe drop-in upgrade.

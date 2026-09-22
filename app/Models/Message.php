@@ -31,11 +31,16 @@ class Message extends Model
     // created_at ourselves on insert (see save()).
     protected $timestamps = false;
 
+    // created_at is fillable so the value save() stamps (and the original
+    // timestamp the phase-B backfill copies) survives the fillable filter in
+    // the framework insert — without it the column falls back to its
+    // 0000-00-00 default. updated_at is deliberately absent: insert-only table.
     protected $fillable = [
         'conversation_id',
         'user_id',
         'author_type',
         'body',
+        'created_at',
     ];
 
     public const AUTHOR_BUYER  = 'buyer';

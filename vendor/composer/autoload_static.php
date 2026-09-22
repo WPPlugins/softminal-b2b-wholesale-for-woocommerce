@@ -44,6 +44,8 @@ class ComposerStaticInit34ffcc353680c9c65fb30fc139f9536d
         'SoftminalB2B\\Compat\\Multilingual' => __DIR__ . '/../..' . '/app/Compat/Multilingual.php',
         'SoftminalB2B\\DeactivationSurvey' => __DIR__ . '/../..' . '/app/DeactivationSurvey.php',
         'SoftminalB2B\\Enqueue' => __DIR__ . '/../..' . '/app/Enqueue.php',
+        'SoftminalB2B\\Framework\\Auth\\EmailTwoFactor' => __DIR__ . '/../..' . '/framework/Auth/EmailTwoFactor.php',
+        'SoftminalB2B\\Framework\\Contracts\\Authenticates' => __DIR__ . '/../..' . '/framework/Contracts/Authenticates.php',
         'SoftminalB2B\\Framework\\Contracts\\Middleware' => __DIR__ . '/../..' . '/framework/Contracts/Middleware.php',
         'SoftminalB2B\\Framework\\Database\\Model' => __DIR__ . '/../..' . '/framework/Database/Model.php',
         'SoftminalB2B\\Framework\\Events\\EventDispatcher' => __DIR__ . '/../..' . '/framework/Events/EventDispatcher.php',

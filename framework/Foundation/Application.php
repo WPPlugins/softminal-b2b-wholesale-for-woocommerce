@@ -23,7 +23,7 @@ class Application extends Container
      * report the framework it bundles via `Application::FRAMEWORK_VERSION` or
      * `->frameworkVersion()`.
      */
-    public const FRAMEWORK_VERSION = '1.2.7';
+    public const FRAMEWORK_VERSION = '1.3.1';
 
     /** Own instance slot, kept separate from a bare Container::getInstance(). */
     protected static ?Container $instance = null;

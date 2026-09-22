@@ -53,6 +53,27 @@ abstract class SourceImporter
     abstract public function label(): string;
 
     /**
+     * Read a competitor plugin's option, hardening the second unserialize pass
+     * against object injection. `get_option()` already unserializes once; a
+     * double-serialized value would otherwise be unserialized again with classes
+     * allowed. Since these options are written by other (admin-installed) plugins
+     * we never need their objects — only arrays/scalars — so classes are refused.
+     *
+     * @param mixed $default
+     * @return mixed
+     */
+    protected function readOption(string $key, $default = [])
+    {
+        $value = get_option($key, $default);
+
+        if (is_string($value) && is_serialized($value)) {
+            return unserialize($value, ['allowed_classes' => false]);
+        }
+
+        return $value;
+    }
+
+    /**
      * Whether the source plugin's data is present to import (checked without the
      * plugin needing to be active — we read its stored data, not its code).
      */
