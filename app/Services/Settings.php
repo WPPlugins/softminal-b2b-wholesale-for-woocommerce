@@ -81,6 +81,18 @@ class Settings
         'invoice_logo_id'            => 0,
         'invoice_footer_note'        => '',
         'invoice_attach_emails'      => 'customer_completed_order',
+
+        // Integrations — FluentCRM bridge. Everything defaults to "off" or
+        // "safe": the bridge never syncs until the merchant turns it on, and
+        // automations can never change B2B accounts until write-back is on.
+        'crm_integration_enabled'    => 'no',
+        'crm_allow_writeback'        => 'no',
+        'crm_tag_prefix'             => 'B2B',
+        'crm_tag_groups'             => 'yes',
+        'crm_tag_status'             => 'yes',
+        'crm_tag_company'            => 'yes',
+        'crm_tag_credit_hold'        => 'yes',
+        'crm_sync_companies'         => 'yes',
     ];
 
     public static function get(string $key, $default = null)

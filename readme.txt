@@ -4,7 +4,7 @@ Tags: wholesale, b2b, wholesale pricing, woocommerce wholesale, bulk order
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.5
+Stable tag: 1.3.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -13,6 +13,10 @@ Turn WooCommerce into a real B2B & wholesale store: group pricing, hidden prices
 == Description ==
 
 [Features](https://b2bsuitewp.com) | [Documentation](https://b2bsuitewp.com/docs) | [Blog](https://b2bsuitewp.com/blog) | [Get Support](https://support.softminal.com)
+
+### 🎬 See Softminal B2B Suite in action
+
+[youtube https://www.youtube.com/watch?v=qSbU4mnfwI0]
 
 **The all-in-one WooCommerce wholesale plugin and B2B plugin.** Set wholesale pricing for each customer group, hide prices until buyers sign up, approve trade accounts, enforce a minimum order quantity (MOQ) and pack sizes, take quote requests, and give buyers a fast bulk order form — all from one plugin, with no scattered add-ons.
 
@@ -53,6 +57,7 @@ Softminal B2B Suite is built around a **single pricing pipeline**, so every disc
 * **👁️ Private catalogue** — hide categories from selected groups across the shop, search and direct links for a members-only or hybrid store.
 * **🧭 Safe-Preview migration** — import your customer groups, users and price rules from B2BKing, Wholesale Suite or WholesaleX. Every import runs as a preview first, nothing changes until you choose Import, the source plugin can stay switched off, and it's safe to run again.
 * **🏪 Multivendor (Dokan)** — run B2B on a Dokan marketplace: vendor-scoped wholesale pricing, per-vendor invoices, marketplace trade registration and cross-vendor bulk ordering, with a "B2B Pricing" tab in each vendor's dashboard. Via the free **Softminal B2B for Dokan** add-on (requires Pro).
+* **📇 FluentCRM integration** — sync trade customers into FluentCRM tagged with their group and application status, start automations when an application arrives or is approved or a customer changes tier, segment campaigns by B2B group, and use B2B merge tags in emails. With Pro, B2B companies become FluentCRM companies, and quotes, overdue invoices, held orders and credit limits trigger automations too. Optional, off until you switch it on.
 * **🔌 Developer-ready** — a REST API and signed outbound webhooks for ERP, CRM and automation.
 
 Every price change flows through one resolver, so B2B pricing is correct on the shop, the product page, the cart and the block checkout alike. The plugin is HPOS-compatible and works with WooCommerce Cart & Checkout Blocks.
@@ -74,6 +79,24 @@ Advanced modules — **company accounts, net terms & credit, request-a-quote, ca
 **🕑 24/7 priority support.** Questions never wait for business hours — our team is available around the clock, and Pro customers get priority responses. [Get support](https://support.softminal.com) any time.
 
 WooCommerce is a trademark of Automattic Inc. Softminal B2B Suite for WooCommerce is an independent plugin developed by Softminal and is not affiliated with, endorsed by, or sponsored by Automattic or WooCommerce. The name is used only to indicate compatibility.
+
+== Video ==
+
+A guided tour of Softminal B2B Suite, shown in a real WooCommerce store — from putting buyers into priced groups through to quotes, net terms and a bulk order pad.
+
+Watch it at the top of this page, or on [YouTube](https://www.youtube.com/watch?v=qSbU4mnfwI0).
+
+What the tour covers:
+
+* **Customer group pricing** — Wholesale, Distributor, VIP, each priced its own way: percentage off, amount off or a fixed trade price, by product, category, tag or quantity band.
+* **Hidden prices & trade sign-up** — prices stay hidden from the public until a buyer applies on a form you build by dragging fields, and you approve them.
+* **Company accounts & net terms** — one shared account for a business, with colleagues, roles, a spend limit, pay-on-account against a credit limit and automatic overdue reminders.
+* **Request a quote** — a buyer asks to negotiate, you counter line by line, they accept, and it becomes an order.
+* **Bulk order form** — an order pad with forty SKUs on one screen, or pasted straight from a CSV.
+* **One pricing engine** — why the price you promised is the price at checkout, on the shop, the cart and the block checkout alike, HPOS-ready and cached.
+* **Migration** — importing from B2BKing or WholesaleX with a full preview before a single row changes.
+
+More walkthroughs live on the [blog](https://b2bsuitewp.com/blog) and in the [documentation](https://b2bsuitewp.com/docs).
 
 == Installation ==
 
@@ -111,6 +134,10 @@ Yes. All order access uses the WooCommerce order API, so the plugin is HPOS-comp
 = Can I migrate from B2BKing, Wholesale Suite or WholesaleX? =
 
 Yes. The Safe-Preview importer moves your customer groups, users and price rules across, and shows you a full preview before anything is written — so you can switch with confidence.
+
+= Does it integrate with FluentCRM? =
+
+Yes, with free FluentCRM. Turn it on under B2B Suite → Settings → Integrations, then run the first sync from FluentCRM → Settings → Integrations → B2B Suite. Trade customers become contacts tagged with their customer group and application status, a "B2B Suite" category of automation triggers appears (application submitted, approved, rejected, customer group changed), campaigns can be segmented by group and status, and `{{smb2b.*}}` merge tags fill in group and company details. A "B2B" tab on each contact shows their account at a glance. With Pro you also get company sync, quote, overdue-invoice, held-order and credit-limit triggers, credit and quote merge tags, credit-based segments, and automation steps that can approve applications, change groups, add customers to companies or set credit terms — those steps stay off until you explicitly allow them.
 
 = Does it work on multilingual or multi-currency stores? =
 
@@ -166,6 +193,16 @@ No data is sent to either provider unless you enable it and add its keys.
 15. Registration form builder — drag fields onto the form, arrange them in columns, set each field's options and rules, and preview the real form. No code, all free.
 
 == Changelog ==
+
+= 1.3.6 (11 Oct, 2026) =
+* New: FluentCRM integration — works with the free FluentCRM and stays off until you switch it on under B2B Suite → Settings → Integrations. Trade customers sync as FluentCRM contacts tagged with their customer group and application status, and stay in sync as applications are approved and groups change.
+* New: "B2B Suite" automation triggers in FluentCRM — application submitted, approved or rejected, and customer group changed.
+* New: segment FluentCRM campaigns by customer group and application status, and use {{smb2b.*}} merge tags (group, company, account and price-list links) in your emails.
+* New: a B2B tab and a sidebar card on every FluentCRM contact showing their group, application, company, credit and quotes.
+* New: optional automation steps that approve B2B applications and change customer groups. They stay off until you allow write-back, and never act on staff accounts or on contacts without a customer account.
+* New: developer hooks for the integration and for tier changes — smb2b_group_assigned, smb2b_crm_register, smb2b_crm_payload, smb2b_crm_{event}, smb2b_crm_smart_codes, smb2b_crm_segment_options, smb2b_crm_writeback and more, all in the developer hooks reference.
+* Improved: uninstalling with "remove data" also clears the integration's data inside FluentCRM — never your contacts or tags.
+* Fixed: searching the Inbox now treats "%" and "_" in your search term as ordinary characters instead of wildcards, so a subject containing them is found.
 
 = 1.3.5 (22 Sep, 2026) =
 * Improved: the "PDF documents" settings screen is now simply "Invoices" — your invoice business details and design live together in one place.
@@ -239,6 +276,9 @@ No data is sent to either provider unless you enable it and add its keys.
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.3.6 =
+New optional FluentCRM integration (off until you enable it), plus an Inbox search fix and the bundled framework updated to 2.0. Safe upgrade — nothing is sent to FluentCRM until you switch the integration on.
 
 = 1.3.5 =
 Consolidated "Invoices" settings, drag-to-reorder form rows, a Pack size hint, a fix for "0000-00-00" message times, and security hardening (sandboxed preview, safer imports, updated framework). Safe drop-in upgrade.

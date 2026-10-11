@@ -17,8 +17,9 @@ use SoftminalB2B\Install;
  *     must never destroy a merchant's configuration, so the destructive path is
  *     strictly opt-in.
  *  2. Remove data (`smb2b_remove_data_on_uninstall = yes`): every non-financial
- *     trace is deleted — tables, options, user meta, order meta, temp files —
- *     to honour the zero-`smb2b_`-residue promise. Financial records are kept,
+ *     trace is deleted — tables, options, user meta, order meta, temp files,
+ *     and what the FluentCRM bridge kept inside FluentCRM — to honour the
+ *     zero-`smb2b_`-residue promise. Financial records are kept,
  *     because merchants may be legally required to retain accounting data.
  *  3. Also remove financial data (`smb2b_remove_financial_data = yes`, a second
  *     explicit opt-in): the credit ledger and accounts go too — a full wipe.
@@ -43,6 +44,7 @@ class Uninstaller
         self::dropTables($removeFinancial);
         self::deleteUserMeta();
         self::deleteOrderMeta();
+        self::deleteCrmData();
         self::deleteFiles();
         self::unschedule();
 
@@ -132,6 +134,43 @@ class Uninstaller
     /**
      * Remove the dompdf font cache and any leftover temp invoices.
      */
+    /**
+     * What the FluentCRM bridge stored inside FluentCRM's own tables: our
+     * `_smb2b_*` options in fc_meta (sync settings, tag and company maps,
+     * backfill cursor) and the per-contact `_smb2b_sync_hash`. Raw SQL on
+     * purpose — FluentCRM may already be deactivated when this runs, and
+     * then its API is not loaded but its tables still hold our rows.
+     *
+     * Tags, contacts, CRM companies and the automation notes are left alone:
+     * once in the CRM they are the merchant's data, not ours.
+     */
+    public static function deleteCrmData(): void
+    {
+        global $wpdb;
+
+        $meta       = $wpdb->prefix . 'fc_meta';
+        $subscriber = $wpdb->prefix . 'fc_subscriber_meta';
+
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $meta)) === $meta) {
+            $wpdb->query($wpdb->prepare(
+                'DELETE FROM %i WHERE object_type = %s AND `key` LIKE %s',
+                $meta,
+                'option',
+                $wpdb->esc_like('_smb2b_') . '%'
+            ));
+        }
+
+        if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $subscriber)) === $subscriber) {
+            $wpdb->query($wpdb->prepare(
+                'DELETE FROM %i WHERE `key` = %s',
+                $subscriber,
+                '_smb2b_sync_hash'
+            ));
+        }
+        // phpcs:enable
+    }
+
     private static function deleteFiles(): void
     {
         $upload = wp_upload_dir();

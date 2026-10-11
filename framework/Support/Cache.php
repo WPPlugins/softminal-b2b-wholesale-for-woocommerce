@@ -148,13 +148,18 @@ class Cache
     }
 
     /**
-     * Flush this cache group where supported, otherwise the whole cache.
+     * Flush this cache group. Returns false when the object cache cannot flush
+     * a single group (WordPress < 6.1, or a drop-in without support): wiping
+     * the whole site's cache from one plugin is never done implicitly.
      */
     public function flush(): bool
     {
-        if (function_exists('wp_cache_flush_group')) {
-            return wp_cache_flush_group($this->group);
+        if (!function_exists('wp_cache_flush_group')) {
+            return false;
         }
-        return wp_cache_flush();
+        if (function_exists('wp_cache_supports') && !wp_cache_supports('flush_group')) {
+            return false;
+        }
+        return wp_cache_flush_group($this->group);
     }
 }

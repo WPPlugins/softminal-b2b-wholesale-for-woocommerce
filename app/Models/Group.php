@@ -70,8 +70,17 @@ class Group extends Model
 
         self::$allMemberIds = null; // membership is changing; drop the request memo
 
+        $previous = (int) get_user_meta($userId, self::USER_META_KEY, true);
+        $previous = $previous > 0 ? $previous : null;
+
         if ($groupId === null) {
             delete_user_meta($userId, self::USER_META_KEY);
+
+            // Only an actual change is an event: unassigning someone who had
+            // no group is a no-op to everything listening.
+            if ($previous !== null) {
+                self::fireAssigned($userId, null, $previous);
+            }
 
             // The user is now unassigned (retail) whether or not a row existed,
             // so report success rather than delete_user_meta's "was there a row".
@@ -82,11 +91,32 @@ class Group extends Model
         // unchanged. Treat "already in this group" as success, or a bulk move
         // that re-includes existing members would report fewer moves than it
         // made (A: the assign endpoint counts on this return).
-        if ((int) get_user_meta($userId, self::USER_META_KEY, true) === $groupId) {
+        if ($previous === $groupId) {
             return true;
         }
 
-        return (bool) update_user_meta($userId, self::USER_META_KEY, $groupId);
+        $updated = (bool) update_user_meta($userId, self::USER_META_KEY, $groupId);
+
+        if ($updated) {
+            self::fireAssigned($userId, $groupId, $previous);
+        }
+
+        return $updated;
+    }
+
+    private static function fireAssigned(int $userId, ?int $groupId, ?int $previousGroupId): void
+    {
+        /**
+         * Fires after a customer's group actually changes — assigned, moved, or
+         * unassigned (null). Never fires for a no-op re-assign. Every path that
+         * changes membership (approval, rejection, the admin move, import)
+         * routes through assignUser(), so this is the one signal to watch.
+         *
+         * @param int      $userId
+         * @param int|null $groupId         The new group, or null when unassigned.
+         * @param int|null $previousGroupId The group they were in, or null.
+         */
+        do_action('smb2b_group_assigned', $userId, $groupId, $previousGroupId);
     }
 
     /**

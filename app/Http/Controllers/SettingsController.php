@@ -59,6 +59,14 @@ class SettingsController extends Controller
         'invoice_business_email'      => 'email',
         'invoice_footer_note'         => 'textarea',
         'invoice_logo_id'             => 'int',
+        'crm_integration_enabled'     => 'bool',
+        'crm_allow_writeback'         => 'bool',
+        'crm_tag_prefix'              => 'text',
+        'crm_tag_groups'              => 'bool',
+        'crm_tag_status'              => 'bool',
+        'crm_tag_company'             => 'bool',
+        'crm_tag_credit_hold'         => 'bool',
+        'crm_sync_companies'          => 'bool',
     ];
 
     /**

@@ -21,6 +21,16 @@ interface FieldTypeInterface
     public function type(): string;
 
     /**
+     * False for presentational types (heading, paragraph, divider) that carry no
+     * value: they are never sanitized or validated, and never flatten into the
+     * business-fields map. Part of the contract because the renderer, the schema
+     * and the submission handler all branch on it — including for a handler
+     * added through the `smb2b_registration_field_types` filter.
+     * {@see AbstractField} answers true, {@see PresentationalField} false.
+     */
+    public function isInput(): bool;
+
+    /**
      * Config keys this type adds on top of the common ones, with sane defaults.
      * The builder seeds a new field of this type from here.
      *

@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
 /**
  * A small PSR-3-flavoured logger that writes structured lines via error_log().
  *
- * Each channel gets a "[smpl:{channel}] LEVEL message {context-json}" prefix so
+ * Each channel gets a "[smb2b_{channel}] LEVEL message {context-json}" prefix so
  * entries are greppable. Debug lines are suppressed unless WP_DEBUG is on.
  *
  * PHP 7.4 compatible.
@@ -113,7 +113,7 @@ class Logger
         }
 
         $line = sprintf(
-            '[smpl:%s] %s %s',
+            '[smb2b_%s] %s %s',
             $this->channel,
             strtoupper($level),
             $this->interpolate($message, $context)

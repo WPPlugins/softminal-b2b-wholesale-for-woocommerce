@@ -5,6 +5,7 @@ namespace SoftminalB2B\Http;
 use SoftminalB2B\Http\Controllers\BogoController;
 use SoftminalB2B\Http\Controllers\CustomersController;
 use SoftminalB2B\Http\Controllers\FeedbackController;
+use SoftminalB2B\Http\Controllers\IntegrationsController;
 use SoftminalB2B\Http\Controllers\DocumentsController;
 use SoftminalB2B\Import\ImportController;
 use SoftminalB2B\Http\Controllers\GroupsController;
@@ -112,6 +113,9 @@ Route::middleware('can:manage_woocommerce')->group(function () {
         Route::get('/', [SettingsController::class, 'index']);
         Route::post('/', [SettingsController::class, 'update']);
     });
+
+    // Detection state for Settings → Integrations (the toggles save via /settings).
+    Route::get('integrations', [IntegrationsController::class, 'index']);
 
     // The Price Explainer (A7) and the §2 `/price` query share one handler, so
     // the explanation can never diverge from the resolver.

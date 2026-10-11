@@ -61,13 +61,52 @@ class Validator
         $normalized = [];
         foreach ($rules as $field => $ruleset) {
             if (is_string($ruleset)) {
-                $ruleset = explode('|', $ruleset);
+                $ruleset = $this->splitRules($ruleset);
             }
             $normalized[$field] = array_values(array_filter((array) $ruleset, function ($r) {
                 return $r !== '' && $r !== null;
             }));
         }
         return $normalized;
+    }
+
+    /**
+     * Split a pipe-delimited rule string, keeping a regex rule whole even when
+     * its pattern contains "|" (e.g. "required|regex:/^(a|b)$/|max:5").
+     *
+     * @return array<int, string>
+     */
+    private function splitRules(string $ruleset): array
+    {
+        if (strpos($ruleset, 'regex:') === false) {
+            return explode('|', $ruleset);
+        }
+
+        $rules = [];
+        $rest = $ruleset;
+        while ($rest !== '') {
+            if (strpos($rest, 'regex:') === 0 && strlen($rest) > 6) {
+                // The pattern runs to its closing delimiter (plus flags), which
+                // must be followed by "|" or the end of the string.
+                $delimiter = preg_quote($rest[6], '/');
+                $pattern = '/^regex:' . $delimiter . '(?:\\\\.|[^\\\\' . $delimiter . '])*' . $delimiter . '[a-zA-Z]*(?=\||$)/s';
+                if (preg_match($pattern, $rest, $match) === 1) {
+                    $rules[] = $match[0];
+                    $rest = (string) substr($rest, strlen($match[0]) + 1);
+                    continue;
+                }
+            }
+
+            $pos = strpos($rest, '|');
+            if ($pos === false) {
+                $rules[] = $rest;
+                break;
+            }
+            $rules[] = substr($rest, 0, $pos);
+            $rest = (string) substr($rest, $pos + 1);
+        }
+
+        return $rules;
     }
 
     public function passes(): bool
@@ -167,9 +206,10 @@ class Validator
                     continue;
                 }
 
-                // Only "required"/"accepted" run against an empty value; other
-                // rules are skipped for empties so a blank optional field passes.
-                if ($isEmpty && !in_array($name, ['required', 'accepted', 'present'], true)) {
+                // Only "required"/"accepted"/"present"/"filled" run against an
+                // empty value; other rules are skipped for empties so a blank
+                // optional field passes.
+                if ($isEmpty && !in_array($name, ['required', 'accepted', 'present', 'filled'], true)) {
                     continue;
                 }
 
@@ -204,7 +244,11 @@ class Validator
             case 'email':
                 return is_string($value) && (bool) is_email($value);
             case 'url':
-                return is_string($value) && filter_var($value, FILTER_VALIDATE_URL) !== false;
+                // Web/file-transfer schemes only: FILTER_VALIDATE_URL alone
+                // also accepts javascript:// and similar.
+                return is_string($value)
+                    && filter_var($value, FILTER_VALIDATE_URL) !== false
+                    && preg_match('#^(https?|ftps?)://#i', $value) === 1;
             case 'ip':
                 return is_string($value) && filter_var($value, FILTER_VALIDATE_IP) !== false;
             case 'date':
@@ -247,8 +291,9 @@ class Validator
             case 'ends_with':
                 return is_string($value) && $this->matchesAffix($value, $params, false);
             default:
-                // Unknown rule: don't block the request.
-                return true;
+                // A mistyped rule ("requried") would otherwise validate
+                // nothing and let the request through unchecked.
+                throw new \InvalidArgumentException('Unknown validation rule: ' . esc_html($rule)); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- escaped with esc_html
         }
     }
 

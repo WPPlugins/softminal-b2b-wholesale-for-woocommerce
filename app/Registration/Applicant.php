@@ -158,7 +158,11 @@ class Applicant
     }
 
     /**
-     * @return array<string, string>
+     * Every stored business field, keyed by field key. Values are mostly
+     * strings, but a file field stores a list of `['name' => ..., 'path' => ...]`
+     * arrays (see Privacy::erase(), which deletes those from storage).
+     *
+     * @return array<string, mixed>
      */
     public static function business(int $userId): array
     {

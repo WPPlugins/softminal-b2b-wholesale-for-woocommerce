@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "969b437216c9cf2b85e0ff1b11a6c3c1",
+    "content-hash": "b5da3e1dc91c61e84bf3540717be2e2a",
     "packages": [
         {
             "name": "wp-starter/vite",
@@ -32,16 +32,16 @@
     "packages-dev": [
         {
             "name": "softminal/framework",
-            "version": "v1.3.1",
+            "version": "v2.0.0",
             "source": {
                 "type": "git",
                 "url": "git@github.com:softminal/softminal-framework.git",
-                "reference": "787a1cf490818a3038891d8a31806a9f193d034f"
+                "reference": "57902519632b1c406f70bbf95e5919d1a7f5b711"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/softminal/softminal-framework/zipball/787a1cf490818a3038891d8a31806a9f193d034f",
-                "reference": "787a1cf490818a3038891d8a31806a9f193d034f",
+                "url": "https://api.github.com/repos/softminal/softminal-framework/zipball/57902519632b1c406f70bbf95e5919d1a7f5b711",
+                "reference": "57902519632b1c406f70bbf95e5919d1a7f5b711",
                 "shasum": ""
             },
             "require": {
@@ -49,6 +49,8 @@
             },
             "bin": [
                 "bin/create-plugin.php",
+                "bin/make.php",
+                "bin/softminalwp",
                 "bin/prefix-framework.php"
             ],
             "type": "library",
@@ -85,10 +87,10 @@
                 "wordpress"
             ],
             "support": {
-                "source": "https://github.com/softminal/softminal-framework/tree/v1.3.1",
+                "source": "https://github.com/softminal/softminal-framework/tree/v2.0.0",
                 "issues": "https://github.com/softminal/softminal-framework/issues"
             },
-            "time": "2026-09-19T18:01:05+00:00"
+            "time": "2026-10-06T08:54:09+00:00"
         }
     ],
     "aliases": [],

@@ -11,11 +11,15 @@ if (!defined('ABSPATH')) {
 /**
  * Throttles the public license endpoints (verify / deactivate-site).
  *
- * Caps requests per license key and, optionally, per client IP within a rolling window using WP
- * transients (object cache when available). The per-key cap is the important one — an attacker
- * targets a specific key. The per-IP cap defaults to OFF because this server usually sits behind a
- * proxy/CDN where REMOTE_ADDR is shared, so a global IP cap would throttle all customers together;
- * enable it via the `smb2b_license_rate_limit_ip` filter only where real client IPs are available.
+ * Caps requests per license key and per client IP within a fixed window using
+ * WP transients (object cache when available). The per-key cap stops hammering
+ * one key; the per-IP cap is what stops guessing, where every attempt uses a
+ * different key.
+ *
+ * Behind a proxy/CDN, REMOTE_ADDR is the proxy and is shared by every visitor:
+ * return the real client address from the `smb2b_rate_limit_client_ip` filter
+ * (reading the header your proxy sets), or raise/disable the per-IP cap with
+ * the `smb2b_license_rate_limit_ip` filter (0 disables it).
  */
 class RateLimitMiddleware implements Middleware
 {
@@ -24,7 +28,7 @@ class RateLimitMiddleware implements Middleware
     public function handle(\WP_REST_Request $request)
     {
         $limitPerKey = (int) apply_filters('smb2b_license_rate_limit_key', 60);
-        $limitPerIp  = (int) apply_filters('smb2b_license_rate_limit_ip', 0);
+        $limitPerIp  = (int) apply_filters('smb2b_license_rate_limit_ip', 300);
 
         $key = strtoupper(sanitize_text_field((string) ($request->get_param('key') ?? '')));
         // Only a value shaped like a license key gets a bucket: random junk must not be
@@ -51,17 +55,29 @@ class RateLimitMiddleware implements Middleware
      */
     private static function exceeded(string $bucket, int $limit): bool
     {
-        $count = (int) get_transient($bucket);
-        if ($count >= $limit) {
+        $now = time();
+        $state = get_transient($bucket);
+
+        // Fixed window: the reset time is set once, when the window opens.
+        // Re-saving with the full TTL on every hit would keep extending it, so
+        // a steady trickle of requests would never get a fresh allowance.
+        if (!is_array($state) || !isset($state['count'], $state['reset']) || (int) $state['reset'] <= $now) {
+            $state = ['count' => 0, 'reset' => $now + self::WINDOW];
+        }
+
+        if ((int) $state['count'] >= $limit) {
             return true;
         }
-        set_transient($bucket, $count + 1, self::WINDOW);
+
+        $state['count'] = (int) $state['count'] + 1;
+        set_transient($bucket, $state, max(1, (int) $state['reset'] - $now));
         return false;
     }
 
     private static function clientIp(): string
     {
         $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+        $ip = (string) apply_filters('smb2b_rate_limit_client_ip', $ip);
         return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '';
     }
 

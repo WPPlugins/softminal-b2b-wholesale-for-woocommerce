@@ -12,9 +12,18 @@ abstract class Model
 {
     protected $table;
     protected $primaryKey = 'id';
+
+    /** 'int' for auto-increment keys, 'string' for uuid/slug style keys. */
+    protected $keyType = 'int';
     protected $attributes = [];
     protected $fillable = [];
-    protected $guarded = [];
+
+    /**
+     * Locked by default: nothing is mass assignable until the model lists
+     * columns in $fillable, or narrows this to specific columns. Set it to []
+     * to open every column (the primary key still needs $fillable).
+     */
+    protected $guarded = ['*'];
     protected $casts = [];
     protected $timestamps = false;
     protected $relations = [];
@@ -26,6 +35,9 @@ abstract class Model
 
     /** Extra accessor-computed attributes appended to toArray(). */
     protected $appends = [];
+
+    /** Attributes left out of toArray()/toJson() (password hashes, tokens...). */
+    protected $hidden = [];
 
     /** Snapshot of attributes as loaded, for dirty tracking. */
     protected $original = [];
@@ -49,6 +61,12 @@ abstract class Model
     private static array $eventListeners = [];
 
     private static array $validOperators = ['=', '!=', '>', '<', '>=', '<=', 'LIKE', 'NOT LIKE', 'IN'];
+
+    /** Cache of "Class::method" => whether it may be resolved as a relation. */
+    private static array $relationMethods = [];
+
+    /** While true, hasMany/hasOne/belongsTo describe the relation instead of querying it. */
+    private static bool $describingRelation = false;
 
     private string $cacheGroup = 'smb2b_';
     private int $cacheTtl = 60;
@@ -132,14 +150,16 @@ abstract class Model
                 'column'   => $this->deletedAtColumn,
                 'operator' => 'IS NULL',
                 'value'    => null,
-                'boolean'  => 'AND'
+                'boolean'  => 'AND',
+                'scope'    => true
             ]);
         } elseif ($mode === 'only') {
             $wheres[] = [
                 'column'   => $this->deletedAtColumn,
                 'operator' => 'IS NOT NULL',
                 'value'    => null,
-                'boolean'  => 'AND'
+                'boolean'  => 'AND',
+                'scope'    => true
             ];
         }
 
@@ -159,6 +179,11 @@ abstract class Model
     protected function hasMany($related, $foreignKey, $localKey = null)
     {
         $localKey   = $localKey ?: $this->primaryKey;
+
+        if (self::$describingRelation) {
+            return ['__relation' => true, 'many' => true, 'related' => $related, 'relatedKey' => $foreignKey, 'localKey' => $localKey];
+        }
+
         $localValue = $this->attributes[$localKey] ?? null;
 
         if ($localValue === null) {
@@ -171,6 +196,11 @@ abstract class Model
     protected function hasOne($related, $foreignKey, $localKey = null)
     {
         $localKey   = $localKey ?: $this->primaryKey;
+
+        if (self::$describingRelation) {
+            return ['__relation' => true, 'many' => false, 'related' => $related, 'relatedKey' => $foreignKey, 'localKey' => $localKey];
+        }
+
         $localValue = $this->attributes[$localKey] ?? null;
 
         if ($localValue === null) {
@@ -182,6 +212,10 @@ abstract class Model
 
     protected function belongsTo($related, $foreignKey, $ownerKey = 'id')
     {
+        if (self::$describingRelation) {
+            return ['__relation' => true, 'many' => false, 'related' => $related, 'relatedKey' => $ownerKey, 'localKey' => $foreignKey];
+        }
+
         $foreignValue = $this->attributes[$foreignKey] ?? null;
 
         if ($foreignValue === null) {
@@ -193,12 +227,84 @@ abstract class Model
 
     public function load($relation)
     {
-        if (!method_exists($this, $relation)) {
+        if (!$this->isRelationMethod((string) $relation)) {
             return null;
         }
 
         $this->relations[$relation] = $this->$relation();
         return $this->relations[$relation];
+    }
+
+    /**
+     * Eager-load $this->with onto a result set with one query per relation
+     * (WHERE key IN (...)) instead of one query per row. Relations that are
+     * not a plain hasMany/hasOne/belongsTo fall back to per-row loading.
+     */
+    private function eagerLoadRelations(Collection $models): void
+    {
+        $items = $models->all();
+        if (empty($items)) {
+            return;
+        }
+
+        foreach ((array) $this->with as $name) {
+            $name = (string) $name;
+            $descriptor = reset($items)->describeRelation($name);
+
+            if ($descriptor === null) {
+                foreach ($items as $model) {
+                    $model->load($name);
+                }
+                continue;
+            }
+
+            $localKey   = $descriptor['localKey'];
+            $relatedKey = $descriptor['relatedKey'];
+
+            $keys = [];
+            foreach ($items as $model) {
+                $value = $model->attributes[$localKey] ?? null;
+                if ($value !== null && $value !== '') {
+                    $keys[(string) $value] = $value;
+                }
+            }
+
+            $grouped = [];
+            if (!empty($keys)) {
+                $related = $descriptor['related'];
+                foreach ($related::query()->whereIn($relatedKey, array_values($keys))->get() as $row) {
+                    $grouped[(string) ($row->attributes[$relatedKey] ?? '')][] = $row;
+                }
+            }
+
+            foreach ($items as $model) {
+                $value = $model->attributes[$localKey] ?? null;
+                $rows = $value === null ? [] : ($grouped[(string) $value] ?? []);
+                $model->relations[$name] = $descriptor['many'] ? new Collection($rows) : ($rows[0] ?? null);
+            }
+        }
+    }
+
+    /**
+     * The hasMany/hasOne/belongsTo definition behind a relation method, or
+     * null when the method does anything else (then it cannot be batched).
+     */
+    private function describeRelation(string $name): ?array
+    {
+        if (!$this->isRelationMethod($name)) {
+            return null;
+        }
+
+        self::$describingRelation = true;
+        try {
+            $result = $this->$name();
+        } catch (\Throwable $e) {
+            $result = null;
+        } finally {
+            self::$describingRelation = false;
+        }
+
+        return is_array($result) && !empty($result['__relation']) ? $result : null;
     }
 
     public function loadRelations(array $relations)
@@ -319,6 +425,10 @@ abstract class Model
                 : $raw;
         }
 
+        foreach ($this->hidden as $key) {
+            unset($attributes[$key]);
+        }
+
         return $attributes;
     }
 
@@ -336,6 +446,15 @@ abstract class Model
     public function andWhere($column, $operator = null, $value = null, $boolean = 'AND')
     {
         if ($value === null) {
+            // where('col', null) / where('col', '=', null) / where('col', '!=', null)
+            // are NULL checks; "= ''" would never match a NULL column.
+            if ($operator === null || $operator === '=') {
+                return $this->whereNull($column, $boolean);
+            }
+            if ($operator === '!=') {
+                return $this->whereNotNull($column, $boolean);
+            }
+
             $value    = $operator;
             $operator = '=';
         }
@@ -350,6 +469,7 @@ abstract class Model
             $value = (string) $value;
             // A caller-supplied wildcard is honoured; otherwise the value is escaped so
             // "%" or "_" inside it match literally, then wrapped for a contains-search.
+            // For user input use whereContains(), which always escapes.
             if (strpos($value, '%') === false) {
                 $value = '%' . $wpdb->esc_like($value) . '%';
             }
@@ -359,6 +479,24 @@ abstract class Model
             'column'   => (string) $column,
             'operator' => $operator,
             'value'    => $value,
+            'boolean'  => $boolean
+        ];
+
+        return $this;
+    }
+
+    /**
+     * Match rows whose column contains $value as literal text. Safe for user
+     * input: %, _ and \ in the value are escaped, never treated as wildcards.
+     */
+    public function whereContains($column, $value, $boolean = 'AND')
+    {
+        global $wpdb;
+
+        $this->query['where'][] = [
+            'column'   => (string) $column,
+            'operator' => 'LIKE',
+            'value'    => '%' . $wpdb->esc_like((string) $value) . '%',
             'boolean'  => $boolean
         ];
 
@@ -449,8 +587,12 @@ abstract class Model
     {
         global $wpdb;
 
-        $this->query['limit']  = (int) $perPage;
-        $this->query['offset'] = ((int) $page - 1) * (int) $perPage;
+        // Clamp: per_page 0 would drop the LIMIT, page 0 would give a negative OFFSET.
+        $perPage = max(1, (int) $perPage);
+        $page    = max(1, (int) $page);
+
+        $this->query['limit']  = $perPage;
+        $this->query['offset'] = ($page - 1) * $perPage;
 
         $safeTable = esc_sql(static::table());
         $params = [];
@@ -526,10 +668,14 @@ abstract class Model
             $limitSql .= ' LIMIT %d';
             $params[] = (int) $this->query['limit'];
 
-            if ($this->query['offset']) {
+            if ((int) $this->query['offset'] > 0) {
                 $limitSql .= ' OFFSET %d';
                 $params[] = (int) $this->query['offset'];
             }
+        } elseif ((int) $this->query['offset'] > 0) {
+            // MySQL has no OFFSET without LIMIT; use its documented "all rows" limit.
+            $limitSql .= ' LIMIT 18446744073709551615 OFFSET %d';
+            $params[] = (int) $this->query['offset'];
         }
 
         $safeTable = esc_sql(static::table());
@@ -547,9 +693,7 @@ abstract class Model
             $collection = new Collection($models);
 
             if (!empty($this->with)) {
-                foreach ($collection as $model) {
-                    $model->loadRelations($this->with);
-                }
+                $this->eagerLoadRelations($collection);
             }
 
             return $collection;
@@ -572,9 +716,7 @@ abstract class Model
         $collection = new Collection($models);
 
         if (!empty($this->with)) {
-            foreach ($collection as $model) {
-                $model->loadRelations($this->with);
-            }
+            $this->eagerLoadRelations($collection);
         }
 
         return $collection;
@@ -613,42 +755,76 @@ abstract class Model
         return $model;
     }
 
+    /**
+     * Find by primary key. Soft-deleted rows are excluded; use
+     * findWithTrashed() to include them.
+     */
     public static function find($id)
+    {
+        return static::findByKey($id, false);
+    }
+
+    public static function findWithTrashed($id)
+    {
+        return static::findByKey($id, true);
+    }
+
+    private static function findByKey($id, bool $withTrashed)
     {
         global $wpdb;
 
         $instance = new static();
         $safeTable = esc_sql(static::table());
+        $safeKey = esc_sql(sanitize_key($instance->primaryKey));
+        $id = $instance->castKey($id);
 
-        $cacheKey = $instance->cacheKey('find:' . md5($safeTable . '|' . (int) $id));
+        $cacheKey = $instance->cacheKey('find:' . md5($safeTable . '|' . $id));
         $cachedRow = wp_cache_get($cacheKey, $instance->cacheGroup);
 
-        if ($cachedRow !== false) {
-            return !empty($cachedRow) ? static::hydrate($cachedRow) : null;
+        if ($cachedRow === false) {
+            $sql = $instance->keyType === 'int'
+                ? "SELECT * FROM `{$safeTable}` WHERE `{$safeKey}` = %d"
+                : "SELECT * FROM `{$safeTable}` WHERE `{$safeKey}` = %s";
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table and key column are from the model definition, not user input
+            $cachedRow = $wpdb->get_row(
+                $wpdb->prepare($sql, $id), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table and key column are from the model definition; id bound via prepare
+                ARRAY_A
+            ) ?: [];
+
+            wp_cache_set($cacheKey, $cachedRow, $instance->cacheGroup, $instance->cacheTtl);
         }
 
-        $safeTable = esc_sql(static::table());
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name is from static::table(), not user input
-        $result = $wpdb->get_row(
-            $wpdb->prepare("SELECT * FROM `{$safeTable}` WHERE id = %d", (int) $id), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is from static::table(); id bound via prepare
-            ARRAY_A
-        );
-
-        wp_cache_set($cacheKey, $result ?: [], $instance->cacheGroup, $instance->cacheTtl);
-
-        if (!$result) {
+        if (empty($cachedRow)) {
             return null;
         }
 
-        return static::hydrate($result);
+        if (!$withTrashed && $instance->softDeletes && !empty($cachedRow[$instance->deletedAtColumn])) {
+            return null;
+        }
+
+        return static::hydrate($cachedRow);
+    }
+
+    private function keyFormat(): string
+    {
+        return $this->keyType === 'int' ? '%d' : '%s';
+    }
+
+    private function castKey($id)
+    {
+        return $this->keyType === 'int' ? (int) $id : (string) $id;
     }
 
     public function save()
     {
         global $wpdb;
         $safeTable = esc_sql(static::table());
+        $keyName = $this->primaryKey;
 
-        $isUpdate = isset($this->attributes['id']) && $this->attributes['id'];
+        // Auto-increment keys: a key value means the row exists. String keys
+        // are assigned before the first insert, so rely on $exists instead.
+        $hasKey = isset($this->attributes[$keyName]) && $this->attributes[$keyName];
+        $isUpdate = $this->keyType === 'int' ? (bool) $hasKey : ($hasKey && $this->exists);
         $this->changes = $this->getDirty();
 
         if ($this->fireModelEvent('saving') === false) {
@@ -664,15 +840,17 @@ abstract class Model
 
         // Persist every attribute that passes the fillable/guarded check, so
         // $guarded-only models (empty $fillable) write their columns too.
+        // Guarded attributes are written only when changed: fill() never lets
+        // them in, so a change came from forceFill() or a mutator.
+        $dirty = $this->getDirty();
         $attributes = [];
         foreach ($this->attributes as $field => $value) {
-            if ($field !== 'id' && $this->isFillable((string) $field)) {
+            if ($field === $keyName) {
+                continue;
+            }
+            if ($this->isFillable((string) $field) || array_key_exists($field, $dirty)) {
                 $attributes[$field] = $value;
             }
-        }
-
-        if (isset($this->attributes['id'])) {
-            $attributes['id'] = $this->attributes['id'];
         }
 
         foreach ($this->casts as $key => $type) {
@@ -684,8 +862,15 @@ abstract class Model
                         }
                         break;
                     case 'datetime':
-                        if ($attributes[$key] instanceof \DateTime) {
+                        if ($attributes[$key] instanceof \DateTimeInterface) {
                             $attributes[$key] = $attributes[$key]->format('Y-m-d H:i:s');
+                        } elseif (is_int($attributes[$key])) {
+                            // hydrate() turns the column into a Unix timestamp;
+                            // turn it back so a load-then-save round trips.
+                            $attributes[$key] = gmdate('Y-m-d H:i:s', $attributes[$key]);
+                        } elseif ($attributes[$key] === false) {
+                            // Unparseable stored value: leave the column alone.
+                            unset($attributes[$key]);
                         }
                         break;
                     case 'boolean':
@@ -701,25 +886,25 @@ abstract class Model
             // instance already carries its timestamps without a re-fetch.
             $attributes['updated_at'] = $now;
             $this->attributes['updated_at'] = $now;
-            if (!isset($attributes['id'])) {
+            if (!$isUpdate) {
                 $attributes['created_at'] = $now;
                 $this->attributes['created_at'] = $now;
             }
         }
 
-        if (isset($attributes['id'])) {
-            $id = (int) $attributes['id'];
-            unset($attributes['id']);
-
-            $format = array_fill(0, count($attributes), '%s');
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-            $updated = $wpdb->update(
-                $safeTable,
-                $attributes,
-                ['id' => $id],
-                $format,
-                ['%d']
-            );
+        if ($isUpdate) {
+            $updated = true;
+            if (!empty($attributes)) {
+                $format = array_fill(0, count($attributes), '%s');
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+                $updated = $wpdb->update(
+                    $safeTable,
+                    $attributes,
+                    [$keyName => $this->castKey($this->attributes[$keyName])],
+                    $format,
+                    [$this->keyFormat()]
+                );
+            }
 
             if ($updated !== false) {
                 static::bumpCacheVersion();
@@ -733,11 +918,18 @@ abstract class Model
             return false;
         }
 
+        // A pre-assigned key (uuid, slug) is part of the insert.
+        if ($hasKey) {
+            $attributes[$keyName] = $this->attributes[$keyName];
+        }
+
         $format = array_fill(0, count($attributes), '%s');
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $inserted = $wpdb->insert($safeTable, $attributes, $format);
         if ($inserted) {
-            $this->attributes['id'] = (int) $wpdb->insert_id;
+            if (!$hasKey) {
+                $this->attributes[$keyName] = (int) $wpdb->insert_id;
+            }
             static::bumpCacheVersion();
             $this->exists = true;
             $this->syncOriginal();
@@ -764,12 +956,37 @@ abstract class Model
             return $this->attributes[$key];
         }
 
-        if (method_exists($this, $key)) {
+        if ($this->isRelationMethod((string) $key)) {
             $this->relations[$key] = $this->$key();
             return $this->relations[$key];
         }
 
         return null;
+    }
+
+    /**
+     * Whether $name may be resolved as a relation by property access, load()
+     * or with(). Reading a property must never run save()/delete()/etc., so
+     * anything the base Model defines is excluded, as are static methods,
+     * methods that need arguments, scopes and accessors/mutators.
+     */
+    private function isRelationMethod(string $name): bool
+    {
+        $cacheKey = static::class . '::' . $name;
+        if (isset(self::$relationMethods[$cacheKey])) {
+            return self::$relationMethods[$cacheKey];
+        }
+
+        $allowed = false;
+        if ($name !== '' && method_exists($this, $name) && !method_exists(self::class, $name)) {
+            $method = new \ReflectionMethod($this, $name);
+            $allowed = !$method->isStatic()
+                && $method->getNumberOfRequiredParameters() === 0
+                && stripos($name, 'scope') !== 0
+                && !preg_match('/^(get|set).+Attribute$/i', $name);
+        }
+
+        return self::$relationMethods[$cacheKey] = $allowed;
     }
 
     public function __set($key, $value)
@@ -779,9 +996,9 @@ abstract class Model
             return;
         }
 
-        if ($this->isFillable($key)) {
-            $this->attributes[$key] = $value;
-        }
+        // $fillable/$guarded protect mass assignment (fill/create/update).
+        // Setting one named attribute in code is always allowed.
+        $this->attributes[$key] = $value;
     }
 
     public function __isset($key)
@@ -825,7 +1042,7 @@ abstract class Model
 
         $existing = $query->first();
         if ($existing) {
-            $id = $existing->attributes['id'] ?? null;
+            $id = $existing->attributes[$existing->primaryKey] ?? null;
             if ($id) {
                 static::update($id, $attributes);
                 return static::find($id);
@@ -847,7 +1064,7 @@ abstract class Model
             return false;
         }
 
-        $id = (int) $this->attributes[$this->primaryKey];
+        $id = $this->castKey($this->attributes[$this->primaryKey]);
         $safeTable = esc_sql(static::table());
 
         // Soft delete: stamp deleted_at instead of removing the row.
@@ -859,7 +1076,7 @@ abstract class Model
                 [$this->deletedAtColumn => $now],
                 [$this->primaryKey => $id],
                 ['%s'],
-                ['%d']
+                [$this->keyFormat()]
             );
 
             if ($updated !== false) {
@@ -877,7 +1094,7 @@ abstract class Model
         $result = $wpdb->delete(
             $safeTable,
             [$this->primaryKey => $id],
-            ['%d']
+            [$this->keyFormat()]
         );
 
         if ($result !== false) {
@@ -904,14 +1121,14 @@ abstract class Model
             return false;
         }
 
-        $id = (int) $this->attributes[$this->primaryKey];
+        $id = $this->castKey($this->attributes[$this->primaryKey]);
         $safeTable = esc_sql(static::table());
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $result = $wpdb->delete(
             $safeTable,
             [$this->primaryKey => $id],
-            ['%d']
+            [$this->keyFormat()]
         );
 
         if ($result !== false) {
@@ -938,7 +1155,7 @@ abstract class Model
             return false;
         }
 
-        $id = (int) $this->attributes[$this->primaryKey];
+        $id = $this->castKey($this->attributes[$this->primaryKey]);
         $safeTable = esc_sql(static::table());
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
@@ -947,7 +1164,7 @@ abstract class Model
             [$this->deletedAtColumn => null],
             [$this->primaryKey => $id],
             ['%s'],
-            ['%d']
+            [$this->keyFormat()]
         );
 
         if ($updated !== false) {
@@ -983,7 +1200,7 @@ abstract class Model
 
         // Primary-key lookup: not subject to the soft-delete scope, so a
         // trashed row still refreshes correctly.
-        $fresh = static::findUncached((int) $id);
+        $fresh = static::findUncached($id);
         if ($fresh) {
             $this->attributes = $fresh->attributes;
             $this->relations  = [];
@@ -1005,7 +1222,7 @@ abstract class Model
             return null;
         }
 
-        return static::findUncached((int) $id);
+        return static::findUncached($id);
     }
 
     /**
@@ -1013,37 +1230,37 @@ abstract class Model
      * to observe the database's current state (defaults, external writes), so
      * serving them from the 60s model cache would defeat the point.
      */
-    private static function findUncached(int $id)
+    private static function findUncached($id)
     {
         global $wpdb;
 
+        $instance = new static();
         $safeTable = esc_sql(static::table());
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table name is from static::table(), not user input; uncached by design
+        $safeKey = esc_sql(sanitize_key($instance->primaryKey));
+        $sql = $instance->keyType === 'int'
+            ? "SELECT * FROM `{$safeTable}` WHERE `{$safeKey}` = %d"
+            : "SELECT * FROM `{$safeTable}` WHERE `{$safeKey}` = %s";
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Table and key column are from the model definition, not user input; uncached by design
         $row = $wpdb->get_row(
-            $wpdb->prepare("SELECT * FROM `{$safeTable}` WHERE id = %d", $id), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is from static::table(); id bound via prepare
+            $wpdb->prepare($sql, $instance->castKey($id)), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table and key column are from the model definition; id bound via prepare
             ARRAY_A
         );
 
         return $row ? static::hydrate($row) : null;
     }
 
+    /**
+     * Delete by primary key through the model, so soft deletes and the
+     * deleting/deleted events apply. Returns false when no such row exists.
+     */
     public static function findByIdAndDelete($id)
     {
-        global $wpdb;
-        $safeTable = esc_sql(static::table());
-
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Direct delete by id; table via esc_sql, id cast to int
-        $result = $wpdb->delete(
-            $safeTable,
-            ['id' => (int) $id],
-            ['%d']
-        );
-
-        if ($result !== false) {
-            static::bumpCacheVersion();
+        $model = static::findWithTrashed($id);
+        if (!$model) {
+            return false;
         }
 
-        return $result !== false;
+        return $model->delete();
     }
 
     public static function update($id, array $attributes)
@@ -1258,14 +1475,52 @@ abstract class Model
 
     public function fill(array $attributes)
     {
-        foreach ($attributes as $key => $value) {
-            if ($this->hasSetMutator($key)) {
-                $this->{'set' . $this->studly($key) . 'Attribute'}($value);
-            } elseif ($this->isFillable($key)) {
-                $this->attributes[$key] = $value;
+        if (!empty($attributes) && empty($this->fillable) && $this->guarded === ['*']) {
+            // Nothing can be filled: almost always a model that still needs
+            // its $fillable list. Make that visible instead of silent.
+            do_action('smb2b_mass_assignment_blocked', static::class, array_keys($attributes));
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- debug-only diagnostics
+                error_log('[smb2b_model] ' . static::class . ' has no $fillable columns; fill() ignored: ' . implode(', ', array_keys($attributes)));
             }
+            return $this;
+        }
+
+        foreach ($attributes as $key => $value) {
+            $key = (string) $key;
+            // The guard comes first: a set-mutator must not open a guarded key.
+            if (!$this->isFillable($key)) {
+                continue;
+            }
+            // The primary key is mass assignable only when $fillable lists it;
+            // otherwise create(['id' => 5]) would overwrite an existing row.
+            if ($key === $this->primaryKey && !in_array($key, $this->fillable, true)) {
+                continue;
+            }
+            $this->setRawAttribute($key, $value);
         }
         return $this;
+    }
+
+    /**
+     * Set attributes bypassing $fillable/$guarded. For trusted, server-side
+     * values only (owner ids, roles, tokens) -- never pass request input.
+     */
+    public function forceFill(array $attributes)
+    {
+        foreach ($attributes as $key => $value) {
+            $this->setRawAttribute((string) $key, $value);
+        }
+        return $this;
+    }
+
+    private function setRawAttribute(string $key, $value): void
+    {
+        if ($this->hasSetMutator($key)) {
+            $this->{'set' . $this->studly($key) . 'Attribute'}($value);
+            return;
+        }
+        $this->attributes[$key] = $value;
     }
 
     public function isFillable(string $key): bool
@@ -1469,6 +1724,7 @@ abstract class Model
     {
         $wheres = $wheres ?? $this->activeWheres();
 
+        $scopeParts = [];
         $sqlParts = [];
         $booleans = [];
         $params   = [];
@@ -1480,6 +1736,12 @@ abstract class Model
             $boolean  = strtoupper((string) ($where['boolean'] ?? 'AND'));
 
             if ($column === '') {
+                continue;
+            }
+
+            // Soft-delete constraint: kept apart so an orWhere() cannot escape it.
+            if (!empty($where['scope'])) {
+                $scopeParts[] = "`{$column}` " . ($operator === 'IS NOT NULL' ? 'IS NOT NULL' : 'IS NULL');
                 continue;
             }
 
@@ -1532,19 +1794,24 @@ abstract class Model
             $params[]   = (string) $value;
         }
 
-        if (empty($sqlParts)) {
-            return ['', []];
-        }
-
-        $whereSql = ' WHERE ';
+        $userSql = '';
         foreach ($sqlParts as $i => $part) {
             if ($i > 0) {
-                $whereSql .= ' ' . $booleans[$i] . ' ';
+                $userSql .= ' ' . $booleans[$i] . ' ';
             }
-            $whereSql .= $part;
+            $userSql .= $part;
         }
 
-        return [$whereSql, $params];
+        if (empty($scopeParts)) {
+            return $userSql === '' ? ['', []] : [' WHERE ' . $userSql, $params];
+        }
+
+        $scopeSql = implode(' AND ', $scopeParts);
+        if ($userSql === '') {
+            return [' WHERE ' . $scopeSql, []];
+        }
+
+        return [' WHERE ' . $scopeSql . ' AND (' . $userSql . ')', $params];
     }
 
     private function normalizeSelect($columns): string

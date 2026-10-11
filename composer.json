@@ -32,7 +32,7 @@
         "wp-starter/vite": "^1.0"
     },
     "require-dev": {
-        "softminal/framework": "^1.2"
+        "softminal/framework": "^2.0"
     },
     "scripts": {
         "framework:sync": "php vendor/softminal/framework/bin/prefix-framework.php --namespace=SoftminalB2B --const-prefix=SMB2B --hook-prefix=smb2b --dest=framework",

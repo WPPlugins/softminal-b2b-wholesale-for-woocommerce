@@ -46,6 +46,31 @@ class Vite
         return file_exists(self::$pluginDir . '.dev');
     }
 
+    /**
+     * The `?ver=` to hang on a module script — null whenever the built filename
+     * already carries a content hash.
+     *
+     * A code-split bundle lets its lazy chunks import the entry chunk by its
+     * bare hashed path (modern bundlers hoist shared code into the entry rather
+     * than a separate vendor chunk). If WordPress serves that same file with a
+     * `?ver=` query, the browser sees two different URLs for one module, loads
+     * it twice, and the entry's side effects run twice — a second `mount()` over
+     * the first app, which blanks the page. The content hash is the cache-buster
+     * in that case, so the query is both redundant and harmful. Builds whose
+     * filenames carry no hash keep the version query.
+     */
+    private static function scriptVersion(string $url): ?string
+    {
+        if (self::isDev()) {
+            return null;
+        }
+
+        $file = basename((string) wp_parse_url($url, PHP_URL_PATH));
+
+        // `name.<hash>.js` — Vite/rollup content hashes are 8+ URL-safe chars.
+        return preg_match('/\.[A-Za-z0-9_-]{8,}\.js$/', $file) ? null : self::$version;
+    }
+
     public static function enqueueAsset(string $handle, string $entry, array $deps = [], bool $inFooter = true): bool
     {
         if (self::isDev()) {
@@ -59,7 +84,7 @@ class Vite
         }
 
         self::ensureFilter();
-        wp_enqueue_script($handle, $url, $deps, self::isDev() ? null : self::$version, $inFooter);
+        wp_enqueue_script($handle, $url, $deps, self::scriptVersion($url), $inFooter);
 
         if (!in_array($handle, self::$moduleHandles, true)) {
             self::$moduleHandles[] = $handle;

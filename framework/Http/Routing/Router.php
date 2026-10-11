@@ -52,6 +52,7 @@ class Router {
         }
 
         header('Access-Control-Allow-Origin: ' . $origin);
+        header('Vary: Origin');
         header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
         header('Access-Control-Allow-Credentials: true');
         header('Access-Control-Allow-Headers: Authorization, Content-Type, X-WP-Nonce, X-WP-Secret');
@@ -71,19 +72,28 @@ class Router {
         try {
             Route::registerRoutes($this->namespace);
 
-            register_rest_route($this->namespace, '/test', [
-                'methods' => 'GET',
-                'callback' => function() {
-                    return [
-                        'status' => 'success',
-                        'message' => 'API is working correctly',
-                    ];
-                },
-                'permission_callback' => function() {
-                    return is_user_logged_in() && current_user_can('manage_options');
-                }
-            ]);
-        } catch (\Exception $e) {
+            // Diagnostic endpoint: off unless the plugin opts in.
+            if (apply_filters('smb2b_register_test_route', false)) {
+                register_rest_route($this->namespace, '/test', [
+                    'methods' => 'GET',
+                    'callback' => function() {
+                        return [
+                            'status' => 'success',
+                            'message' => 'API is working correctly',
+                        ];
+                    },
+                    'permission_callback' => function() {
+                        return is_user_logged_in() && current_user_can('manage_options');
+                    }
+                ]);
+            }
+        } catch (\Throwable $e) {
+            // A broken route definition must be visible, not silently dropped.
+            do_action('smb2b_routes_error', $e);
+            if (defined('WP_DEBUG') && WP_DEBUG) {
+                // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- debug-only diagnostics
+                error_log('[smb2b_routes] ' . $e->getMessage());
+            }
         }
     }
 }

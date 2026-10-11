@@ -17,6 +17,12 @@ if (!defined('ABSPATH')) {
  * prefix()/middleware()/capability() are resolved through __callStatic/__call so
  * the same names work as the static entry point and as instance chain links.
  *
+ * middleware()/capability()/withPolicy() also chain off a route definition and
+ * then apply to that route (or to every route of a resource()):
+ *
+ *   Route::get('/reports', [ReportController::class, 'index'])->capability('manage_options');
+ *   Route::resource(ItemController::class)->withPolicy(ItemPolicy::class);
+ *
  * @method static static prefix(string $prefix)
  * @method static static middleware(string|array $middleware)
  * @method static static capability(string $capability)
@@ -35,6 +41,9 @@ class Route
     private $pendingPrefix = '';
     private $pendingMiddleware = [];
 
+    /** Indexes into self::$routes this instance was returned for (route-level chaining). */
+    private $routeIndexes = [];
+
     public static function __callStatic($method, $arguments)
     {
         return (new static())->__call($method, $arguments);
@@ -52,21 +61,34 @@ class Route
 
             case 'middleware':
                 $middleware = $arguments[0] ?? [];
-                $this->pendingMiddleware = array_merge(
-                    $this->pendingMiddleware,
-                    is_array($middleware) ? $middleware : [$middleware]
-                );
-                return $this;
+                return $this->addMiddleware(is_array($middleware) ? $middleware : [$middleware]);
 
             case 'capability':
                 // Sugar for middleware('can:{capability}').
-                $this->pendingMiddleware[] = 'can:' . (string) ($arguments[0] ?? '');
-                return $this;
+                return $this->addMiddleware(['can:' . (string) ($arguments[0] ?? '')]);
         }
 
         throw new \BadMethodCallException(
             'Call to undefined method ' . esc_html(static::class . '::' . $method) . '()'
         );
+    }
+
+    /**
+     * Chained off a route definition, middleware lands on that route (all of
+     * them for a resource); otherwise it is queued for the next group().
+     */
+    private function addMiddleware(array $middleware)
+    {
+        if (empty($this->routeIndexes)) {
+            $this->pendingMiddleware = array_merge($this->pendingMiddleware, $middleware);
+            return $this;
+        }
+
+        foreach ($this->routeIndexes as $index) {
+            self::$routes[$index]['middleware'] = array_merge(self::$routes[$index]['middleware'], $middleware);
+        }
+
+        return $this;
     }
 
     public function group(callable $callback)
@@ -152,29 +174,39 @@ class Route
         ];
 
         self::$routes[] = $route;
-        self::$lastRoute = &self::$routes[count(self::$routes) - 1];
+        $index = count(self::$routes) - 1;
+        self::$lastRoute = &self::$routes[$index];
 
-        return new static();
+        $instance = new static();
+        $instance->routeIndexes = [$index];
+
+        return $instance;
     }
 
     public static function resource($controller)
     {
-        self::get('', $controller);
-        self::get('{id}', [$controller, 'show']);
-        self::post('', [$controller, 'store']);
-        self::put('{id}', [$controller, 'update']);
-        self::delete('{id}', [$controller, 'destroy']);
+        $definitions = [
+            self::get('', $controller),
+            self::get('{id}', [$controller, 'show']),
+            self::post('', [$controller, 'store']),
+            self::put('{id}', [$controller, 'update']),
+            self::delete('{id}', [$controller, 'destroy']),
+        ];
 
-        return new static();
+        // Chained calls (middleware, withPolicy, name) apply to all five routes.
+        $instance = new static();
+        foreach ($definitions as $definition) {
+            $instance->routeIndexes[] = $definition->routeIndexes[0];
+        }
+
+        return $instance;
     }
 
     public static function registerRoutes($namespace = null) {
         if ($namespace === null) {
-            $namespace = defined('SMB2B__API_NAMESPACE')
-                ? SMB2B__API_NAMESPACE
-                : 'softminal-platform/v1';
+            $namespace = defined('SMB2B__API_NAMESPACE') ? SMB2B__API_NAMESPACE : '';
         }
-        if (empty(self::$routes)) {
+        if (empty($namespace) || empty(self::$routes)) {
             return;
         }
 
@@ -204,16 +236,27 @@ class Route
                     } catch (\SoftminalB2B\Framework\Validation\ValidationException $e) {
                         // Rule-based validation failures become a structured 422.
                         return $e->toWpError();
-                    } catch (\Exception $e) {
+                    } catch (\Throwable $e) {
                         // The message goes to the log, not to the caller: upstream API
                         // bodies, table names and paths are not for anonymous clients.
                         \SoftminalB2B\Framework\Support\Logger::channel('router')->exception($e, 'error', [
                             'method'   => $route['method'] ?? '',
                             'endpoint' => $route['endpoint'] ?? '',
                         ]);
+                        do_action('smb2b_route_exception', $e, $route);
+
+                        // Exposed only when debugging, or when the plugin opts
+                        // in through the filter.
+                        $expose = (bool) apply_filters(
+                            'smb2b_expose_exception_messages',
+                            defined('WP_DEBUG') && WP_DEBUG,
+                            $e,
+                            $route
+                        );
+
                         return new \WP_Error(
                             'api_error',
-                            defined('WP_DEBUG') && WP_DEBUG ? $e->getMessage() : 'Something went wrong. Please try again later.',
+                            $expose ? $e->getMessage() : 'Something went wrong. Please try again later.',
                             ['status' => 500]
                         );
                     }
@@ -232,32 +275,40 @@ class Route
 
         // Only middleware that AUTHENTICATES the caller (implements the Authenticates
         // contract: JWT, service token…) may replace the WP session check. A rate
-        // limiter, a role gate or an unknown class name never does.
+        // limiter, a role gate, a closure or an unknown class name never does.
+        // Every 'can:capability' must pass, so group-level and route-level
+        // capabilities stack.
         $hasClassMiddleware = false;
+        $capabilities = [];
         foreach ($middlewares as $mw) {
-            if (is_string($mw) && $mw !== 'public' && strpos($mw, 'can:') !== 0
-                && class_exists($mw) && is_subclass_of($mw, \SoftminalB2B\Framework\Contracts\Authenticates::class)) {
+            if ($mw === 'public') {
+                continue;
+            }
+            if (is_string($mw) && strpos($mw, 'can:') === 0) {
+                $capabilities[] = substr($mw, 4);
+                continue;
+            }
+
+            $authenticates = is_object($mw)
+                ? $mw instanceof \SoftminalB2B\Framework\Contracts\Authenticates
+                : (is_string($mw) && class_exists($mw) && is_subclass_of($mw, \SoftminalB2B\Framework\Contracts\Authenticates::class));
+            if ($authenticates) {
                 $hasClassMiddleware = true;
-                break;
             }
         }
 
-        // Extract capability from 'can:capability' middleware (default: edit_posts)
-        $capability = 'edit_posts';
-        $hasExplicitCan = false;
-        foreach ($middlewares as $mw) {
-            if (is_string($mw) && strpos($mw, 'can:') === 0) {
-                $capability = substr($mw, 4);
-                $hasExplicitCan = true;
-                break;
-            }
+        $hasExplicitCan = !empty($capabilities);
+        if (!$hasExplicitCan) {
+            // Routes with no explicit capability are admin-only unless the
+            // plugin lowers the default through this filter.
+            $capabilities = [(string) apply_filters('smb2b_default_route_capability', 'manage_options', $route)];
         }
 
         // WordPress session + capability check. Skipped for public routes, and
         // for routes whose auth is fully delegated to an Authenticates middleware
         // (no explicit 'can:'). An explicit 'can:' is ALWAYS enforced, so
         // ['can:upload_files', JwtAuth::class] means both must pass.
-        if (!$isPublic && (!$hasClassMiddleware || $hasExplicitCan)) {
+        if ($hasExplicitCan || (!$isPublic && !$hasClassMiddleware)) {
             if (!is_user_logged_in()) {
                 return new WP_Error(
                     'rest_unauthorized',
@@ -266,37 +317,41 @@ class Route
                 );
             }
 
-            if (!current_user_can($capability)) {
-                return new WP_Error(
-                    'rest_forbidden',
-                    'Insufficient permissions.',
-                    ['status' => 403]
-                );
+            foreach ($capabilities as $capability) {
+                if ($capability === '' || !current_user_can($capability)) {
+                    return new WP_Error(
+                        'rest_forbidden',
+                        'Insufficient permissions.',
+                        ['status' => 403]
+                    );
+                }
             }
         }
 
-        // Run custom middleware classes (skip built-in flags)
+        // Run custom middleware (skip built-in flags). Anything that cannot be
+        // run rejects the request: a mistyped or missing middleware must never
+        // leave the route open.
         foreach ($middlewares as $middleware) {
-            if (!is_string($middleware) || $middleware === 'public' || strpos($middleware, 'can:') === 0) {
+            if ($middleware === 'public' || (is_string($middleware) && strpos($middleware, 'can:') === 0)) {
                 continue;
             }
 
-            // Fail closed: a middleware that cannot run must not silently open the route.
-            if (!class_exists($middleware) || !method_exists($middleware, 'handle')) {
-                \SoftminalB2B\Framework\Support\Logger::channel('router')->error(
-                    'route middleware missing or invalid: {middleware}',
-                    ['middleware' => $middleware, 'endpoint' => $route['endpoint'] ?? '']
-                );
-                return new WP_Error(
-                    'middleware_missing',
-                    'Internal server error',
-                    ['status' => 500]
-                );
-            }
-
             try {
-                $instance = new $middleware();
-                $result = $instance->handle($request);
+                if ($middleware instanceof \Closure) {
+                    $result = $middleware($request);
+                } else {
+                    if (is_string($middleware) && !class_exists($middleware)) {
+                        return self::middlewareUnavailable($middleware, $route);
+                    }
+
+                    $instance = is_object($middleware) ? $middleware : (is_string($middleware) ? new $middleware() : null);
+                    if ($instance === null || !method_exists($instance, 'handle')) {
+                        return self::middlewareUnavailable($middleware, $route);
+                    }
+
+                    $result = $instance->handle($request);
+                }
+
                 if ($result instanceof WP_Error) {
                     return $result;
                 }
@@ -307,7 +362,7 @@ class Route
                         ['status' => 403]
                     );
                 }
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
                 return new WP_Error(
                     'server_error',
                     'Internal server error',
@@ -319,8 +374,33 @@ class Route
         return true;
     }
 
+    /**
+     * Fail closed: a middleware that cannot run must not silently open the route.
+     */
+    private static function middlewareUnavailable($middleware, $route = [])
+    {
+        \SoftminalB2B\Framework\Support\Logger::channel('router')->error(
+            'route middleware missing or invalid: {middleware}',
+            [
+                'middleware' => is_string($middleware) ? $middleware : (is_object($middleware) ? get_class($middleware) : gettype($middleware)),
+                'endpoint'   => $route['endpoint'] ?? '',
+            ]
+        );
+        do_action('smb2b_middleware_error', $middleware);
+
+        return new WP_Error(
+            'middleware_missing',
+            'Internal server error',
+            ['status' => 500]
+        );
+    }
+
     public function withPolicy($policy)
     {
+        if (!empty($this->routeIndexes)) {
+            return $this->addMiddleware([$policy]);
+        }
+
         if (self::$lastRoute) {
             self::$lastRoute['middleware'][] = $policy;
         }
@@ -328,18 +408,35 @@ class Route
     }
 
     /**
-     * Assign a name to the most recently defined route, for URL generation.
+     * Assign a name to the route this was chained from, for URL generation.
+     * On a resource() each route is named "{name}.{action}" (items.index,
+     * items.show, items.store, items.update, items.destroy).
      */
     public function name($name)
     {
-        if (self::$lastRoute) {
-            self::$lastRoute['name'] = $name;
-            self::$named[$name] = [
-                'method'   => self::$lastRoute['method'],
-                'endpoint' => self::$lastRoute['endpoint'],
-            ];
+        if (count($this->routeIndexes) > 1) {
+            foreach ($this->routeIndexes as $index) {
+                self::nameRoute($index, $name . '.' . self::$routes[$index]['action']);
+            }
+            return $this;
         }
+
+        if (!empty($this->routeIndexes)) {
+            self::nameRoute($this->routeIndexes[0], $name);
+        } elseif (!empty(self::$routes)) {
+            self::nameRoute(count(self::$routes) - 1, $name);
+        }
+
         return $this;
+    }
+
+    private static function nameRoute($index, $name)
+    {
+        self::$routes[$index]['name'] = $name;
+        self::$named[$name] = [
+            'method'   => self::$routes[$index]['method'],
+            'endpoint' => self::$routes[$index]['endpoint'],
+        ];
     }
 
     /**
@@ -369,7 +466,10 @@ class Route
             $endpoint = str_replace('{' . $key . '}', rawurlencode((string) $value), $endpoint);
         }
 
-        $namespace = defined('SMB2B__API_NAMESPACE') ? SMB2B__API_NAMESPACE : 'softminal-platform/v1';
+        if (!defined('SMB2B__API_NAMESPACE')) {
+            return '';
+        }
+        $namespace = SMB2B__API_NAMESPACE;
 
         // Any unreplaced {param} placeholders remain — the caller passed too few.
         return rest_url(trim($namespace, '/') . '/' . ltrim($endpoint, '/'));

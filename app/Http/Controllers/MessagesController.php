@@ -44,7 +44,9 @@ class MessagesController extends Controller
         }
 
         if ($search !== '') {
-            $query->andWhere('subject', 'LIKE', $search);
+            // whereContains() always escapes % and _, so a search term
+            // containing them is matched literally instead of as a wildcard.
+            $query->whereContains('subject', $search);
         }
 
         $result = $query->paginate(self::PER_PAGE, $page);

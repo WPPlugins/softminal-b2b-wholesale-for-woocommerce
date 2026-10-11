@@ -472,7 +472,7 @@ class Install
         // index, so of two concurrent upgrade requests only the first succeeds
         // (the option didn't exist); the loser gets false and bails, which is
         // what stops the double-seed a plain COUNT check raced on.
-        if (!add_option(self::SEED_OPTION, current_time('mysql'), '', 'no')) {
+        if (!add_option(self::SEED_OPTION, current_time('mysql'), '', false)) {
             return;
         }
 

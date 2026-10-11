@@ -12,6 +12,14 @@ use SoftminalB2B\Support\Tier;
 class Menu {
     private const SLUG = 'softminal-b2b-wholesale-for-woocommerce';
 
+    /**
+     * A deep link into the admin SPA (hash-routed), e.g. url('customers').
+     */
+    public static function url(string $route = ''): string
+    {
+        return admin_url('admin.php?page=' . self::SLUG . '#/' . ltrim($route, '/'));
+    }
+
     public function init() {
         add_action('admin_menu', [$this, 'add_admin_menu']);
         add_action('admin_footer', [$this, 'print_submenu_highlighter']);

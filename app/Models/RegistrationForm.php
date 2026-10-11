@@ -26,6 +26,8 @@ if (!defined('ABSPATH')) {
  * @property int|null    $group_id     optional group this form targets
  * @property bool        $is_default   the form used by the bare shortcode/block
  * @property bool        $active
+ * @property string      $created_at
+ * @property string      $updated_at
  */
 class RegistrationForm extends Model
 {

@@ -39,6 +39,7 @@ class TranslationStrings
             self::webhooks(),
             self::settingsBulkOrder(),
             self::settingsDataUninstall(),
+            self::settingsIntegrations(),
             self::settingsGeneral(),
             self::nav(),
             self::chrome(),
@@ -1132,6 +1133,56 @@ class TranslationStrings
      *
      * @return array<string, string>
      */
+    /**
+     * Settings → Integrations (views/settings/Integrations.vue).
+     *
+     * @return array<string, string>
+     */
+    private static function settingsIntegrations(): array
+    {
+        return [
+            'Integrations' => __('Integrations', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Connect B2B Suite to the tools your team already works in.' => __('Connect B2B Suite to the tools your team already works in.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Connect your CRM and marketing tools' => __('Connect your CRM and marketing tools', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Not installed' => __('Not installed', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Connected' => __('Connected', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Enabled — reload to connect' => __('Enabled — reload to connect', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Detected' => __('Detected', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Start automations when applications arrive, tiers change, quotes move or invoices fall overdue; segment campaigns by group, company and credit; and let automations approve applications or change groups when you allow it.' => __('Start automations when applications arrive, tiers change, quotes move or invoices fall overdue; segment campaigns by group, company and credit; and let automations approve applications or change groups when you allow it.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Install and activate FluentCRM to use this integration.' => __('Install and activate FluentCRM to use this integration.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'FluentCRM version' => __('FluentCRM version', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Companies module' => __('Companies module', 'softminal-b2b-wholesale-for-woocommerce'),
+            'On — B2B companies sync to CRM companies' => __('On — B2B companies sync to CRM companies', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Off — turn on “Companies” under FluentCRM › Settings › Experimental Features to sync companies.' => __('Off — turn on “Companies” under FluentCRM › Settings › Experimental Features to sync companies.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Open FluentCRM settings' => __('Open FluentCRM settings', 'softminal-b2b-wholesale-for-woocommerce'),
+            'On, but FluentCRM has not set it up yet — open FluentCRM › Settings › Experimental Features and save once. Company sync waits until then; contacts and tags are unaffected.' => __('On, but FluentCRM has not set it up yet — open FluentCRM › Settings › Experimental Features and save once. Company sync waits until then; contacts and tags are unaffected.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Automation conditions' => __('Automation conditions', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Customer sync' => __('Customer sync', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: 1: number of customers synced, 2: date and time of the last sync */
+            'On — %1$d customers synced on %2$s' => __('On — %1$d customers synced on %2$s', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Not run yet — start it from the B2B Suite panel in FluentCRM once the integration is enabled below.' => __('Not run yet — start it from the B2B Suite panel in FluentCRM once the integration is enabled below.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Available — add B2B conditions to any FluentCRM automation' => __('Available — add B2B conditions to any FluentCRM automation', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Need FluentCRM Pro. Triggers, segments and merge tags work with the free version.' => __('Need FluentCRM Pro. Triggers, segments and merge tags work with the free version.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Enable the FluentCRM integration' => __('Enable the FluentCRM integration', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Nothing is sent to FluentCRM until this is on. Then finish setup in FluentCRM › Settings › Integrations › B2B Suite, where you choose the default lists, tags and contact status and run the first sync.' => __('Nothing is sent to FluentCRM until this is on. Then finish setup in FluentCRM › Settings › Integrations › B2B Suite, where you choose the default lists, tags and contact status and run the first sync.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Open the B2B Suite panel in FluentCRM' => __('Open the B2B Suite panel in FluentCRM', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Tags' => __('Tags', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Contacts are tagged with their B2B state so you can segment and automate on it. Tags are created on demand; tags you did not get from B2B Suite are never touched.' => __('Contacts are tagged with their B2B state so you can segment and automate on it. Tags are created on demand; tags you did not get from B2B Suite are never touched.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Tag prefix' => __('Tag prefix', 'softminal-b2b-wholesale-for-woocommerce'),
+            'For example “B2B” gives tags like “B2B: Wholesale” and “B2B: Approved”.' => __('For example “B2B” gives tags like “B2B: Wholesale” and “B2B: Approved”.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Tag contacts with their customer group' => __('Tag contacts with their customer group', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Tag contacts with their application status (pending, approved, rejected)' => __('Tag contacts with their application status (pending, approved, rejected)', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Tag company members' => __('Tag company members', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Tag contacts whose company is on credit hold' => __('Tag contacts whose company is on credit hold', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Companies' => __('Companies', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Sync B2B companies to FluentCRM companies and attach their members' => __('Sync B2B companies to FluentCRM companies and attach their members', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Turn on the Companies module in FluentCRM first.' => __('Turn on the Companies module in FluentCRM first.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Write-back' => __('Write-back', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Allow FluentCRM automations to change B2B accounts' => __('Allow FluentCRM automations to change B2B accounts', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Lets automation steps approve applications, change customer groups, add contacts to companies and set credit terms. Off by default because an automation step then grants wholesale pricing without an admin looking — only turn it on if everyone who edits automations should have that power. Steps only ever act on contacts linked to a customer account, never on staff.' => __('Lets automation steps approve applications, change customer groups, add contacts to companies and set credit terms. Off by default because an automation step then grants wholesale pricing without an admin looking — only turn it on if everyone who edits automations should have that power. Steps only ever act on contacts linked to a customer account, never on staff.', 'softminal-b2b-wholesale-for-woocommerce'),
+        ];
+    }
+
     private static function settingsGeneral(): array
     {
         return [

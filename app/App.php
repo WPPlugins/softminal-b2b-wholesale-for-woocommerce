@@ -8,6 +8,7 @@ if (!defined('ABSPATH')) {
 
 use Exception;
 use SoftminalB2B\Enqueue;
+use SoftminalB2B\Integrations\Registry;
 use SoftminalB2B\Framework\Http\Routing\Router;
 use SoftminalB2B\Menu;
 use SoftminalB2B\Cart\BogoRewards;
@@ -87,6 +88,10 @@ class App
             TaxToggle::init();
             Invoices::init();
             Scheduler::init();
+
+            // Third-party bridges (FluentCRM first). Each boots only when its
+            // plugin is present AND the merchant opted in — see Registry.
+            Registry::init();
         }
 
         // Email deliverability guidance (Site Health) — the suite emails
