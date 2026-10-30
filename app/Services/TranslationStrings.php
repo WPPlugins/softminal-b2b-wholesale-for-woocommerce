@@ -44,8 +44,220 @@ class TranslationStrings
             self::nav(),
             self::chrome(),
             self::help(),
-            self::reviewPrompt()
+            self::reviewPrompt(),
+            self::trash(),
+            self::aiConnect()
         );
+    }
+
+    /**
+     * Settings → AI Connect, the dashboard "New: AI Connect" card and the
+     * Integrations pointer (views/settings/AiConnect.vue,
+     * components/AiConnectNotice.vue).
+     *
+     * @return array<string, string>
+     */
+    private static function aiConnect(): array
+    {
+        return [
+            'AI Connect' => __('AI Connect', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Let Claude and other AI assistants answer questions about your B2B store — your groups, prices, customers and applications.' => __('Let Claude and other AI assistants answer questions about your B2B store — your groups, prices, customers and applications.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Allow AI assistants to read your B2B data' => __('Allow AI assistants to read your B2B data', 'softminal-b2b-wholesale-for-woocommerce'),
+            'This switch is set in your site’s code (the smb2b_abilities_enabled filter), so it can’t be changed here.' => __('This switch is set in your site’s code (the smb2b_abilities_enabled filter), so it can’t be changed here.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'AI assistants connect through the free MCP Adapter plugin from WordPress.org.' => __('AI assistants connect through the free MCP Adapter plugin from WordPress.org.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Activate MCP Adapter' => __('Activate MCP Adapter', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Install MCP Adapter' => __('Install MCP Adapter', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Ask an administrator to install the MCP Adapter plugin.' => __('Ask an administrator to install the MCP Adapter plugin.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Customer data sharing is on: assistants can see customers’ emails, names and business details. Every read is recorded.' => __('Customer data sharing is on: assistants can see customers’ emails, names and business details. Every read is recorded.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Customer emails and business details stay private — assistants see customer ids, names on the account, groups and order totals only.' => __('Customer emails and business details stay private — assistants see customer ids, names on the account, groups and order totals only.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Assistants can only read for now; making changes comes in a later update.' => __('Assistants can only read for now; making changes comes in a later update.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Connect an assistant' => __('Connect an assistant', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Your site isn’t using HTTPS, so WordPress won’t create Application Passwords. Use the “On this computer” option, or switch the site to HTTPS.' => __('Your site isn’t using HTTPS, so WordPress won’t create Application Passwords. Use the “On this computer” option, or switch the site to HTTPS.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Claude Code — on this computer' => __('Claude Code — on this computer', 'softminal-b2b-wholesale-for-woocommerce'),
+            'For the computer this site runs on (a local or staging site). Uses WP-CLI, so there is no password to create. Run this in a terminal:' => __('For the computer this site runs on (a local or staging site). Uses WP-CLI, so there is no password to create. Run this in a terminal:', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Claude Code — any computer' => __('Claude Code — any computer', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Create an Application Password for your account (or a dedicated user) on' => __('Create an Application Password for your account (or a dedicated user) on', 'softminal-b2b-wholesale-for-woocommerce'),
+            'your profile page' => __('your profile page', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Paste it here to fill in the command. It stays in your browser and is never sent anywhere.' => __('Paste it here to fill in the command. It stays in your browser and is never sent anywhere.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Application Password' => __('Application Password', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Run this in a terminal:' => __('Run this in a terminal:', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Claude Desktop' => __('Claude Desktop', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Create an Application Password on' => __('Create an Application Password on', 'softminal-b2b-wholesale-for-woocommerce'),
+            'and paste it here:' => __('and paste it here:', 'softminal-b2b-wholesale-for-woocommerce'),
+            'In Claude Desktop open Settings → Developer → Edit Config, add this, and restart Claude:' => __('In Claude Desktop open Settings → Developer → Edit Config, add this, and restart Claude:', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Server address:' => __('Server address:', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Recent activity' => __('Recent activity', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Who' => __('Who', 'softminal-b2b-wholesale-for-woocommerce'),
+            'How' => __('How', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Last used' => __('Last used', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Today' => __('Today', 'softminal-b2b-wholesale-for-woocommerce'),
+            'What assistants can do' => __('What assistants can do', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Read only' => __('Read only', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Copied.' => __('Copied.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Copy failed — select the text and copy it instead.' => __('Copy failed — select the text and copy it instead.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Not available yet' => __('Not available yet', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: the WordPress version this site runs */
+            'AI Connect needs WordPress 6.9 or newer. This site runs %s.' => __('AI Connect needs WordPress 6.9 or newer. This site runs %s.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Turned off' => __('Turned off', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Assistants can’t read anything from your store. Turn it on to connect one.' => __('Assistants can’t read anything from your store. Turn it on to connect one.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'One step left' => __('One step left', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Install the MCP Adapter plugin so assistants can reach your store.' => __('Install the MCP Adapter plugin so assistants can reach your store.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Ready to connect' => __('Ready to connect', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Nothing has connected yet. Follow the steps below to connect Claude.' => __('Nothing has connected yet. Follow the steps below to connect Claude.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'AI assistant (MCP)' => __('AI assistant (MCP)', 'softminal-b2b-wholesale-for-woocommerce'),
+            'WP-CLI' => __('WP-CLI', 'softminal-b2b-wholesale-for-woocommerce'),
+            'just now' => __('just now', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of minutes */
+            '%s min ago' => __('%s min ago', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of hours */
+            '%s h ago' => __('%s h ago', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: 1: how long ago (e.g. "5 min ago"), 2: connection or user name */
+            'Last used %1$s by %2$s.' => __('Last used %1$s by %2$s.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'AI Connect turned on.' => __('AI Connect turned on.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'AI Connect turned off. Assistants can’t read anything now.' => __('AI Connect turned off. Assistants can’t read anything now.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'New: AI Connect' => __('New: AI Connect', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Ask Claude about your groups, prices, customers and applications — read-only, with customer emails kept private.' => __('Ask Claude about your groups, prices, customers and applications — read-only, with customer emails kept private.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Set it up' => __('Set it up', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Dismiss' => __('Dismiss', 'softminal-b2b-wholesale-for-woocommerce'),
+            'AI assistants' => __('AI assistants', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Connect Claude and other AI assistants under Settings → AI Connect.' => __('Connect Claude and other AI assistants under Settings → AI Connect.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Open AI Connect' => __('Open AI Connect', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Registration form' => __('Registration form', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Build your B2B signup form — drag and drop' => __('Build your B2B signup form — drag and drop', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Let Claude and other AI assistants work with your store' => __('Let Claude and other AI assistants work with your store', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Invoices' => __('Invoices', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Invoice design, business details and PDF options' => __('Invoice design, business details and PDF options', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Migration' => __('Migration', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Licence' => __('Licence', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Activate your Pro licence for automatic updates' => __('Activate your Pro licence for automatic updates', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Let Claude and other AI assistants work with your B2B store — answer questions, and make changes only when you allow it, each one previewed and logged.' => __('Let Claude and other AI assistants work with your B2B store — answer questions, and make changes only when you allow it, each one previewed and logged.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Full documentation' => __('Full documentation', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Allow AI assistants to use your B2B store' => __('Allow AI assistants to use your B2B store', 'softminal-b2b-wholesale-for-woocommerce'),
+            'This switch is set in your site’s code, so it can’t be changed here.' => __('This switch is set in your site’s code, so it can’t be changed here.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Your site isn’t using HTTPS, so WordPress won’t create the passwords assistants connect with. Switch the site to HTTPS, or use the WP-CLI option for a local site.' => __('Your site isn’t using HTTPS, so WordPress won’t create the passwords assistants connect with. Switch the site to HTTPS, or use the WP-CLI option for a local site.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Ask an administrator to connect an assistant. You can still see the status and activity here.' => __('Ask an administrator to connect an assistant. You can still see the status and activity here.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Install the MCP Adapter' => __('Install the MCP Adapter', 'softminal-b2b-wholesale-for-woocommerce'),
+            'The free plugin from WordPress.org that lets AI assistants reach your store.' => __('The free plugin from WordPress.org that lets AI assistants reach your store.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Install & activate' => __('Install & activate', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Ask an administrator who can install plugins.' => __('Ask an administrator who can install plugins.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Create the AI agent' => __('Create the AI agent', 'softminal-b2b-wholesale-for-woocommerce'),
+            'A separate user, “AI Agent”, that assistants sign in as. It can only use B2B Suite’s AI tools — nothing else in your dashboard — and every change it makes is logged under its name.' => __('A separate user, “AI Agent”, that assistants sign in as. It can only use B2B Suite’s AI tools — nothing else in your dashboard — and every change it makes is logged under its name.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Also allow WooCommerce access (orders, products, customers)' => __('Also allow WooCommerce access (orders, products, customers)', 'softminal-b2b-wholesale-for-woocommerce'),
+            'This makes the agent a shop manager: an assistant could then use WooCommerce’s own tools too, outside B2B Suite’s previews and log. Only turn it on if you need that.' => __('This makes the agent a shop manager: an assistant could then use WooCommerce’s own tools too, outside B2B Suite’s previews and log. Only turn it on if you need that.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Name this connection, e.g. Claude Desktop — office Mac' => __('Name this connection, e.g. Claude Desktop — office Mac', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Add connection' => __('Add connection', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Connection' => __('Connection', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Created' => __('Created', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Never' => __('Never', 'softminal-b2b-wholesale-for-woocommerce'),
+            'No connections yet. Add one for each app or computer, so you can revoke them one at a time.' => __('No connections yet. Add one for each app or computer, so you can revoke them one at a time.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Agent settings' => __('Agent settings', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Revoke all connections' => __('Revoke all connections', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Remove the AI agent' => __('Remove the AI agent', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Same computer as the site? Use WP-CLI instead' => __('Same computer as the site? Use WP-CLI instead', 'softminal-b2b-wholesale-for-woocommerce'),
+            'For a local or staging site: no password needed. Run this in a terminal:' => __('For a local or staging site: no password needed. Run this in a terminal:', 'softminal-b2b-wholesale-for-woocommerce'),
+            'What assistants may do' => __('What assistants may do', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Keep the activity log for' => __('Keep the activity log for', 'softminal-b2b-wholesale-for-woocommerce'),
+            '30 days' => __('30 days', 'softminal-b2b-wholesale-for-woocommerce'),
+            '90 days' => __('90 days', 'softminal-b2b-wholesale-for-woocommerce'),
+            '1 year' => __('1 year', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Forever' => __('Forever', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Activity' => __('Activity', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Everything' => __('Everything', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Changes made' => __('Changes made', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Previews' => __('Previews', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Refused' => __('Refused', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Errors' => __('Errors', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Customer data read' => __('Customer data read', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Nothing yet. Changes, previews and refusals show up here.' => __('Nothing yet. Changes, previews and refusals show up here.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Asked for' => __('Asked for', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Changed (before → after)' => __('Changed (before → after)', 'softminal-b2b-wholesale-for-woocommerce'),
+            'When' => __('When', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Result' => __('Result', 'softminal-b2b-wholesale-for-woocommerce'),
+            'What the assistant can do' => __('What the assistant can do', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Off' => __('Off', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: the connection name */
+            'Connect “%s”' => __('Connect “%s”', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Copy this now: the password is shown only once. If you lose it, revoke the connection and add a new one.' => __('Copy this now: the password is shown only once. If you lose it, revoke the connection and add a new one.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Claude Code' => __('Claude Code', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Other apps' => __('Other apps', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Any MCP client that supports HTTP with a header:' => __('Any MCP client that supports HTTP with a header:', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Assistants can’t reach your store. Turn it on to connect one.' => __('Assistants can’t reach your store. Turn it on to connect one.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Nothing has connected yet. Add a connection below.' => __('Nothing has connected yet. Add a connection below.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Make changes' => __('Make changes', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Create and edit groups and price rules, move customers between groups, approve applications, change settings. Off: assistants can only read.' => __('Create and edit groups and price rules, move customers between groups, approve applications, change settings. Off: assistants can only read.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Also trash and reject' => __('Also trash and reject', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Move groups and price rules to the Trash and reject applications. Trashed items can be restored for 30 days.' => __('Move groups and price rules to the Trash and reject applications. Trashed items can be restored for 30 days.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Preview every change first' => __('Preview every change first', 'softminal-b2b-wholesale-for-woocommerce'),
+            'The assistant has to show you what a change will do and get it confirmed before it happens. Recommended.' => __('The assistant has to show you what a change will do and get it confirmed before it happens. Recommended.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Share customer details' => __('Share customer details', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Off: assistants see names on the account, groups and totals, but not emails or registration answers. On: they can see those too, and every read is logged.' => __('Off: assistants see names on the account, groups and totals, but not emails or registration answers. On: they can see those too, and every read is logged.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Looks things up' => __('Looks things up', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Makes changes' => __('Makes changes', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Trashes and rejects' => __('Trashes and rejects', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Previewed' => __('Previewed', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Too many' => __('Too many', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Error' => __('Error', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Read' => __('Read', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Connection setup' => __('Connection setup', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: the connection name */
+            'Revoke “%s”?' => __('Revoke “%s”?', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Whatever is using this connection stops working straight away.' => __('Whatever is using this connection stops working straight away.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Revoke every connection?' => __('Revoke every connection?', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Every assistant stops working straight away. The AI agent stays, so you can add new connections.' => __('Every assistant stops working straight away. The AI agent stays, so you can add new connections.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Revoke all' => __('Revoke all', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Remove the AI agent?' => __('Remove the AI agent?', 'softminal-b2b-wholesale-for-woocommerce'),
+            'The “AI Agent” user and all its connections are deleted. The activity log stays.' => __('The “AI Agent” user and all its connections are deleted. The activity log stays.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Guided tasks you can start from your AI app' => __('Guided tasks you can start from your AI app', 'softminal-b2b-wholesale-for-woocommerce'),
+        ];
+    }
+
+    /**
+     * The Trash for groups and price rules (components/TrashTabs.vue,
+     * utils/trash.js and the Trash views in Groups.vue / PriceRules.vue).
+     *
+     * @return array<string, string>
+     */
+    private static function trash(): array
+    {
+        return [
+            'Trash' => __('Trash', 'softminal-b2b-wholesale-for-woocommerce'),
+            'All groups' => __('All groups', 'softminal-b2b-wholesale-for-woocommerce'),
+            'All rules' => __('All rules', 'softminal-b2b-wholesale-for-woocommerce'),
+            'The Trash is empty' => __('The Trash is empty', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Restoring brings back' => __('Restoring brings back', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: 1: number of customers, 2: number of price rules */
+            '%1$s customer(s) and %2$s price rule(s)' => __('%1$s customer(s) and %2$s price rule(s)', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Moved to Trash' => __('Moved to Trash', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: date */
+            'Deleted for good on %s' => __('Deleted for good on %s', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Restore' => __('Restore', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Delete permanently' => __('Delete permanently', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Move to Trash' => __('Move to Trash', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of days */
+            'Items in the Trash are deleted permanently after %s days.' => __('Items in the Trash are deleted permanently after %s days.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Items stay in the Trash until you delete them permanently.' => __('Items stay in the Trash until you delete them permanently.', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: 1: number of customers, 2: number of price rules */
+            '%1$s customer(s) will move back to retail pricing and %2$s price rule(s) will go to the Trash with it.' => __('%1$s customer(s) will move back to retail pricing and %2$s price rule(s) will go to the Trash with it.', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of price rules */
+            '%s price rule(s) will go to the Trash with it.' => __('%s price rule(s) will go to the Trash with it.', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: customer group or price rule name */
+            'Move “%s” to the Trash?' => __('Move “%s” to the Trash?', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Restoring the group brings its customers and price rules back.' => __('Restoring the group brings its customers and price rules back.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Group moved to the Trash.' => __('Group moved to the Trash.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Group restored.' => __('Group restored.', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: customer group or price rule name */
+            'Delete “%s” permanently?' => __('Delete “%s” permanently?', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of price rules */
+            'This can’t be undone. Its %s trashed price rule(s) are deleted with it.' => __('This can’t be undone. Its %s trashed price rule(s) are deleted with it.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Group deleted permanently.' => __('Group deleted permanently.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Move this rule to the Trash?' => __('Move this rule to the Trash?', 'softminal-b2b-wholesale-for-woocommerce'),
+            'You can restore it from the Trash.' => __('You can restore it from the Trash.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Price rule moved to the Trash.' => __('Price rule moved to the Trash.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Price rule restored.' => __('Price rule restored.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Delete this rule permanently?' => __('Delete this rule permanently?', 'softminal-b2b-wholesale-for-woocommerce'),
+            'This can’t be undone.' => __('This can’t be undone.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Price rule deleted permanently.' => __('Price rule deleted permanently.', 'softminal-b2b-wholesale-for-woocommerce'),
+        ];
     }
 
     /**

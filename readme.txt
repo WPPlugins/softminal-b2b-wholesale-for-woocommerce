@@ -4,7 +4,7 @@ Tags: wholesale, b2b, wholesale pricing, woocommerce wholesale, bulk order
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.6
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -33,6 +33,7 @@ Softminal B2B Suite is built around a **single pricing pipeline**, so every disc
 * **🧩 Everything in one plugin** — one WooCommerce wholesale plugin and B2B plugin that covers pricing, hidden prices, trade registration, company accounts, net terms, quotes, quantity rules and a bulk order form, instead of stitching five plugins together.
 * **🔄 Switch without breaking your catalogue** — move your groups, customers and price rules over from B2BKing, Wholesale Suite or WholesaleX. Every import previews first, so you see exactly what will change before a single row is written.
 * **💬 Free buyer messaging** — talk to trade customers from a unified Inbox in your admin, included at no cost.
+* **🤖 Ask your store, safely** — connect Claude or another AI app and get answers from your live store data. It only reads until you allow changes, and you confirm every change first.
 * **🕑 24/7 priority support** — a real support team, available around the clock, with priority help so you're never stuck.
 * **⚡ Modern & compatible** — HPOS-ready, works with the WooCommerce Cart & Checkout Blocks, and plays nicely with multilingual (WPML, Polylang) and multi-currency stores.
 * **🛠️ Developer-friendly** — a clean REST API, signed webhooks and a documented hook surface for ERP, CRM and automation.
@@ -58,6 +59,7 @@ Softminal B2B Suite is built around a **single pricing pipeline**, so every disc
 * **🧭 Safe-Preview migration** — import your customer groups, users and price rules from B2BKing, Wholesale Suite or WholesaleX. Every import runs as a preview first, nothing changes until you choose Import, the source plugin can stay switched off, and it's safe to run again.
 * **🏪 Multivendor (Dokan)** — run B2B on a Dokan marketplace: vendor-scoped wholesale pricing, per-vendor invoices, marketplace trade registration and cross-vendor bulk ordering, with a "B2B Pricing" tab in each vendor's dashboard. Via the free **Softminal B2B for Dokan** add-on (requires Pro).
 * **📇 FluentCRM integration** — sync trade customers into FluentCRM tagged with their group and application status, start automations when an application arrives or is approved or a customer changes tier, segment campaigns by B2B group, and use B2B merge tags in emails. With Pro, B2B companies become FluentCRM companies, and quotes, overdue invoices, held orders and credit limits trigger automations too. Optional, off until you switch it on.
+* **🤖 AI Connect** — connect Claude or any AI app that supports MCP, and ask about your store in plain words: what a customer pays, which applications are waiting, what a new price rule would do. It reads by default. It makes changes only when you allow it, shows you each change first, and logs everything. Customer emails stay hidden unless you share them. Needs WordPress 6.9 or newer.
 * **🔌 Developer-ready** — a REST API and signed outbound webhooks for ERP, CRM and automation.
 
 Every price change flows through one resolver, so B2B pricing is correct on the shop, the product page, the cart and the block checkout alike. The plugin is HPOS-compatible and works with WooCommerce Cart & Checkout Blocks.
@@ -72,9 +74,9 @@ Price, quantity and buy-X-get-Y rules apply across translations (WPML and Polyla
 
 ### ⭐ Free vs Pro
 
-The free plugin already gives you customer-group wholesale pricing, hidden prices, trade registration and approval, quantity rules, a bulk order form, buy-X-get-Y, reorder, PO numbers, the ex/inc VAT toggle and basic buyer messaging.
+The free plugin already gives you customer-group wholesale pricing, hidden prices, trade registration and approval, quantity rules, a bulk order form, buy-X-get-Y, reorder, PO numbers, the ex/inc VAT toggle, basic buyer messaging and AI Connect for groups, price rules, customers and applications.
 
-Advanced modules — **company accounts, net terms & credit, request-a-quote, category-level quantity rules, VIES VAT validation, private catalogue, role-gated methods, premium invoice designs and the webhooks API** — are part of the [Pro add-on](https://b2bsuitewp.com).
+Advanced modules — **company accounts, net terms & credit, request-a-quote, category-level quantity rules, VIES VAT validation, private catalogue, role-gated methods, premium invoice designs, the webhooks API and AI Connect for companies, quotes and credit** — are part of the [Pro add-on](https://b2bsuitewp.com).
 
 **🕑 24/7 priority support.** Questions never wait for business hours — our team is available around the clock, and Pro customers get priority responses. [Get support](https://support.softminal.com) any time.
 
@@ -139,6 +141,14 @@ Yes. The Safe-Preview importer moves your customer groups, users and price rules
 
 Yes, with free FluentCRM. Turn it on under B2B Suite → Settings → Integrations, then run the first sync from FluentCRM → Settings → Integrations → B2B Suite. Trade customers become contacts tagged with their customer group and application status, a "B2B Suite" category of automation triggers appears (application submitted, approved, rejected, customer group changed), campaigns can be segmented by group and status, and `{{smb2b.*}}` merge tags fill in group and company details. A "B2B" tab on each contact shows their account at a glance. With Pro you also get company sync, quote, overdue-invoice, held-order and credit-limit triggers, credit and quote merge tags, credit-based segments, and automation steps that can approve applications, change groups, add customers to companies or set credit terms — those steps stay off until you explicitly allow them.
 
+= Can I use AI assistants like Claude with my store? =
+
+Yes, with AI Connect (WordPress 6.9 or newer). Open B2B Suite → Settings → AI Connect. It installs the free MCP Adapter plugin, creates a separate "AI Agent" user, and gives you the setup for Claude Desktop, Claude Code or any other MCP app. By default the assistant can only read. Turn on "Make changes" to let it create groups and price rules, move customers or approve applications. Every change is shown to you first and needs your OK, and every change is written to an activity log. Full guide: https://b2bsuitewp.com/docs/ai-connect/
+
+= Is my store data sent to an AI company? =
+
+B2B Suite sends nothing anywhere by itself. Data goes only to the AI app you connect, and only when you ask it something. Customer emails, VAT numbers and registration answers stay hidden from the assistant unless you turn on "Share customer details". Secrets such as CAPTCHA and licence keys are never shared.
+
 = Does it work on multilingual or multi-currency stores? =
 
 Yes. Rules apply across WPML and Polylang translations. Softminal B2B Suite uses your store's base currency and lets your currency-switcher plugin convert prices for display.
@@ -150,6 +160,8 @@ Softminal B2B Suite is built to be extended, so developers can wire it into othe
 **REST API.** Read customer groups, resolved prices and customers over the WordPress REST API, authenticated with application passwords. The Pro add-on adds endpoints for companies, credit, quotes and tax/VIES, all under the `smb2b/v1` namespace with proper capability checks.
 
 **Webhooks.** Signed outbound webhooks (HMAC-SHA256, sent as an `X-SMB2B-Signature` header) fire on key events — a new trade registration, a submitted quote, an order awaiting approval, and an overdue invoice — so you can push data into an ERP, CRM or automation tool. Every delivery is logged and can be re-tested. (Webhooks are part of the Pro add-on.)
+
+**AI Connect (Abilities API and MCP).** Every AI Connect tool is a WordPress ability in the `b2b-suite` category (WordPress 6.9+), so you can call it over MCP at `/wp-json/b2b-suite/mcp`, over the Abilities REST API, or with `wp smb2b ability list` and `wp smb2b ability run`. Hooks let you lock any AI Connect switch from code (for example `smb2b_abilities_write_enabled`), add your own tools (`smb2b_abilities`), or react to every applied change (`smb2b_ability_executed`).
 
 **Action & filter hooks.** A documented, stable hook surface lets you change behaviour cleanly. For example:
 
@@ -163,7 +175,7 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 
 == External services ==
 
-Softminal B2B Suite works entirely on your own site by default and does not connect to any third-party service. The only exceptions are **optional CAPTCHA providers** on the trade registration form, which are **off unless you turn them on** and enter your own API keys (the built-in spam protection is a privacy-first honeypot plus a minimum fill-time that use no external service).
+Softminal B2B Suite works entirely on your own site by default and does not connect to any third-party service. The only exceptions are **optional CAPTCHA providers** on the trade registration form, which are **off unless you turn them on** and enter your own API keys (the built-in spam protection is a privacy-first honeypot plus a minimum fill-time that use no external service), and the **one-click MCP Adapter install** in AI Connect, described below.
 
 If you choose to enable one for a form:
 
@@ -173,6 +185,10 @@ If you choose to enable one for a form:
 These provider scripts are loaded from Google's and Cloudflare's own domains because reCAPTCHA and Turnstile require it — the widget is served and updated by the provider and cannot be self-hosted or bundled with the plugin. They load only on the registration page, and only when a site owner has enabled that provider and entered their own keys; a site that does not use CAPTCHA loads no third-party script at all.
 
 No data is sent to either provider unless you enable it and add its keys.
+
+**AI Connect.** B2B Suite does not send your store data to any AI company. AI Connect only answers an AI app that you connect yourself, signed in with a password you create, and only when that app asks. What the app does with the answers is covered by its own terms. Customer emails, VAT numbers and registration answers are left out unless you turn on "Share customer details", and secrets such as CAPTCHA and licence keys are never shared.
+
+* **WordPress.org (MCP Adapter install)** — when you click "Install & activate" on the AI Connect screen, your site asks api.wordpress.org for the free MCP Adapter plugin and downloads it from downloads.wordpress.org, the same way the Plugins → Add New screen does. Nothing about your store is sent. See the WordPress.org [Privacy Policy](https://wordpress.org/about/privacy/).
 
 == Screenshots ==
 
@@ -193,6 +209,19 @@ No data is sent to either provider unless you enable it and add its keys.
 15. Registration form builder — drag fields onto the form, arrange them in columns, set each field's options and rules, and preview the real form. No code, all free.
 
 == Changelog ==
+
+= 1.4.0 (30 Oct, 2026) =
+* New: AI Connect. Connect Claude or another MCP app and ask about your store in plain words (WordPress 6.9+).
+* New: one-click setup for Claude Desktop, Claude Code and other apps, with one revocable connection per app.
+* New: assistants only read until you turn on "Make changes". Every change is previewed and confirmed first.
+* New: an activity log of everything assistants change, with before and after values.
+* New: customer emails and form answers stay hidden from assistants unless you share them.
+* New: Trash for customer groups and price rules. Restore them within 30 days.
+* New: `wp smb2b ability` WP-CLI commands and AI Connect developer hooks.
+* Improved: the review request now appears 3 days after setup.
+* Improved: all new text is translated into the 8 bundled languages.
+* Fixed: a scrollbar on the price display card and a gap above the FluentCRM card.
+* Fixed: customer counts ignore groups removed outside the admin.
 
 = 1.3.6 (11 Oct, 2026) =
 * New: FluentCRM integration — works with the free FluentCRM and stays off until you switch it on under B2B Suite → Settings → Integrations. Trade customers sync as FluentCRM contacts tagged with their customer group and application status, and stay in sync as applications are approved and groups change.
@@ -276,6 +305,9 @@ No data is sent to either provider unless you enable it and add its keys.
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Adds AI Connect (connect Claude or another AI app; read-only until you allow changes) and a 30-day Trash for groups and price rules. Includes a small database update, applied automatically. Pro users: update Pro to 1.4.0 too.
 
 = 1.3.6 =
 New optional FluentCRM integration (off until you enable it), plus an Inbox search fix and the bundled framework updated to 2.0. Safe upgrade — nothing is sent to FluentCRM until you switch the integration on.

@@ -370,9 +370,12 @@ class Resolver
 
         // Group-scoped rules (global/product/category/tag) OR this customer's
         // own rules, which are group-independent.
+        // Every raw read of price_rules filters deleted_at: the Model's
+        // soft-delete scope doesn't reach $wpdb, and a trashed rule must never
+        // price (DB 1.10.0).
         $sql = "SELECT id, group_id, scope, object_id, type, value, min_qty, max_qty, priority
                 FROM `{$table}`
-                WHERE active = 1
+                WHERE active = 1 AND deleted_at IS NULL
                   AND (
                         (group_id = %d AND (
                             scope = 'global'
@@ -431,7 +434,7 @@ class Resolver
 
         $sql = "SELECT id, group_id, scope, object_id, type, value, min_qty, max_qty, priority
                 FROM `{$table}`
-                WHERE active = 1
+                WHERE active = 1 AND deleted_at IS NULL
                   AND (group_id = %d OR (scope = 'customer' AND object_id = %d))
                 LIMIT %d";
 
@@ -918,7 +921,7 @@ class Resolver
         // it cannot be a prepare() placeholder, and all values are prepared.
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $count = (int) $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM `{$table}` WHERE active = 1 AND scope = %s AND object_id = %d",
+            "SELECT COUNT(*) FROM `{$table}` WHERE active = 1 AND deleted_at IS NULL AND scope = %s AND object_id = %d",
             PriceRule::SCOPE_CUSTOMER,
             $userId
         ));
@@ -958,7 +961,7 @@ class Resolver
         // it cannot be a prepare() placeholder, and all values are prepared.
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $count = (int) $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM `{$table}` WHERE active = 1 AND scope = %s",
+            "SELECT COUNT(*) FROM `{$table}` WHERE active = 1 AND deleted_at IS NULL AND scope = %s",
             PriceRule::SCOPE_CUSTOMER
         ));
         // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter

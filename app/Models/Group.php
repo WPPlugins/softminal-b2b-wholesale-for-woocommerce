@@ -21,10 +21,17 @@ use SoftminalB2B\Models\Concerns\InvalidatesPricing;
  */
 class Group extends Model
 {
-    use InvalidatesPricing;
+    use InvalidatesPricing {
+        delete as private softDeleteAndInvalidate;
+        restore as private restoreAndInvalidate;
+        forceDelete as private forceDeleteAndInvalidate;
+    }
 
     protected $table = 'groups';
     protected $timestamps = true;
+
+    /** Deleting a group moves it to the Trash (DB 1.10.0); see trash(). */
+    protected $softDeletes = true;
 
     protected $fillable = [
         'name',
@@ -37,6 +44,14 @@ class Group extends Model
     ];
 
     public const USER_META_KEY = 'smb2b_group_id';
+
+    /**
+     * What a trashed group remembers in `settings`, so restoring undoes
+     * exactly what trashing did and nothing more (Decisions 30, 31).
+     */
+    public const TRASHED_MEMBERS = 'trashed_members';
+    public const TRASHED_RULES   = 'trashed_rule_ids';
+    public const TRASHED_SLUG    = 'trashed_slug';
 
     public function priceRules()
     {
@@ -159,7 +174,7 @@ class Group extends Model
     private static ?array $allMemberIds = null;
 
     /**
-     * Every customer id assigned to any group (i.e. every B2B customer), for
+     * Every customer id assigned to a live group (i.e. every B2B customer), for
      * aggregating their WooCommerce orders. Retail customers have no meta row
      * and so are naturally excluded.
      *
@@ -177,13 +192,22 @@ class Group extends Model
 
         global $wpdb;
 
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $groups = static::table();
+
+        // Only users whose group still exists and isn't trashed: membership
+        // meta can outlive a group removed outside the admin (Decision 38).
+        // $groups is the model's own prefixed table name, not user input.
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         $ids = $wpdb->get_col(
             $wpdb->prepare(
-                "SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s AND meta_value > 0",
+                "SELECT DISTINCT um.user_id
+                 FROM {$wpdb->usermeta} um
+                 INNER JOIN `{$groups}` g ON g.id = CAST(um.meta_value AS UNSIGNED) AND g.deleted_at IS NULL
+                 WHERE um.meta_key = %s",
                 self::USER_META_KEY
             )
         );
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 
         return self::$allMemberIds = array_values(array_filter(array_map('absint', $ids)));
     }
@@ -312,6 +336,147 @@ class Group extends Model
         return $users;
     }
 
+    public function delete()
+    {
+        return $this->trash() !== null;
+    }
+
+    /**
+     * Move the group to the Trash: its customers go back to retail pricing,
+     * its live price rules are trashed with it, and its slug is renamed so a
+     * new group can take the name at once (the UNIQUE KEY counts trashed
+     * rows). The member and rule ids are kept on the row for restoreGroup().
+     *
+     * @return array{members: int, rules: int}|null Null when already trashed or the write failed.
+     */
+    public function trash(): ?array
+    {
+        if (!$this->id || $this->trashed()) {
+            return null;
+        }
+
+        $id        = (int) $this->id;
+        $memberIds = self::memberIds($id);
+
+        foreach ($memberIds as $userId) {
+            self::assignUser($userId, null);
+        }
+
+        $rules   = PriceRule::where('group_id', $id)->get();
+        $ruleIds = [];
+
+        foreach ($rules as $rule) {
+            // A vendor's rule is removed outright, not trashed (Decision 37),
+            // so there is nothing to bring back for it.
+            $isVendorRule = $rule->scope === PriceRule::SCOPE_VENDOR;
+
+            if ($rule->delete() && !$isVendorRule) {
+                $ruleIds[] = (int) $rule->id;
+            }
+        }
+
+        $suffix   = '__trashed-' . $id;
+        $settings = is_array($this->settings) ? $this->settings : [];
+
+        $settings[self::TRASHED_MEMBERS] = $memberIds;
+        $settings[self::TRASHED_RULES]   = $ruleIds;
+        $settings[self::TRASHED_SLUG]    = (string) $this->slug;
+
+        $this->settings = $settings;
+        $this->slug     = substr((string) $this->slug, 0, 191 - strlen($suffix)) . $suffix;
+
+        if (!$this->save() || !$this->softDeleteAndInvalidate()) {
+            return null;
+        }
+
+        return ['members' => count($memberIds), 'rules' => count($rules)];
+    }
+
+    public function restore()
+    {
+        return $this->restoreGroup() !== null;
+    }
+
+    /**
+     * Bring a trashed group back with what its trash removed: the customers
+     * who are still on retail pricing (anyone moved to another group since
+     * stays put), exactly the rules trashed with it (a rule trashed on its
+     * own earlier stays in the Trash), and its old slug when nobody has
+     * taken it — otherwise a fresh unique one.
+     *
+     * @return array{members: int, rules: int, slug_restored: bool}|null Null when not trashed or the write failed.
+     */
+    public function restoreGroup(): ?array
+    {
+        if (!$this->trashed()) {
+            return null;
+        }
+
+        $id       = (int) $this->id;
+        $settings = is_array($this->settings) ? $this->settings : [];
+
+        $memberIds = array_map('absint', (array) ($settings[self::TRASHED_MEMBERS] ?? []));
+        $ruleIds   = array_map('absint', (array) ($settings[self::TRASHED_RULES] ?? []));
+        $oldSlug   = (string) ($settings[self::TRASHED_SLUG] ?? '');
+
+        // Live again first, so the rules below are restored onto a live group.
+        if (!$this->restoreAndInvalidate()) {
+            return null;
+        }
+
+        $taken        = $oldSlug !== '' ? static::where('slug', $oldSlug)->withTrashed()->first() : null;
+        $slugRestored = $oldSlug !== '' && !$taken;
+
+        unset($settings[self::TRASHED_MEMBERS], $settings[self::TRASHED_RULES], $settings[self::TRASHED_SLUG]);
+
+        $this->settings = $settings;
+        $this->slug     = $slugRestored ? $oldSlug : self::uniqueSlug((string) $this->name, $id);
+        $this->save();
+
+        $rules = 0;
+
+        foreach ($ruleIds as $ruleId) {
+            $rule = PriceRule::findWithTrashed($ruleId);
+
+            if ($rule && $rule->trashed() && (int) $rule->group_id === $id && $rule->restore()) {
+                $rules++;
+            }
+        }
+
+        $members = 0;
+
+        foreach ($memberIds as $userId) {
+            $stillRetail = (int) get_user_meta($userId, self::USER_META_KEY, true) <= 0;
+
+            if ($stillRetail && get_userdata($userId) && self::assignUser($userId, $id)) {
+                $members++;
+            }
+        }
+
+        return ['members' => $members, 'rules' => $rules, 'slug_restored' => $slugRestored];
+    }
+
+    /**
+     * Remove the group for good, with every rule it owns (trashed or not).
+     * A live group's customers are moved to retail first, as trash() does.
+     */
+    public function forceDelete()
+    {
+        $id = (int) $this->id;
+
+        if (!$this->trashed()) {
+            foreach (self::memberIds($id) as $userId) {
+                self::assignUser($userId, null);
+            }
+        }
+
+        foreach (PriceRule::where('group_id', $id)->withTrashed()->get() as $rule) {
+            $rule->forceDelete();
+        }
+
+        return $this->forceDeleteAndInvalidate();
+    }
+
     /**
      * Slug unique against the table's UNIQUE KEY, suffixing on collision.
      */
@@ -326,7 +491,8 @@ class Group extends Model
         $suffix = 2;
 
         while (true) {
-            $existing = static::where('slug', $slug)->first();
+            // Trashed rows still hold their (renamed) slug under the UNIQUE KEY.
+            $existing = static::where('slug', $slug)->withTrashed()->first();
 
             if (!$existing || ($ignoreId !== null && (int) $existing->id === $ignoreId)) {
                 return $slug;

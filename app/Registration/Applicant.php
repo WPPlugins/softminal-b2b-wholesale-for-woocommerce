@@ -171,6 +171,29 @@ class Applicant
         return is_array($business) ? $business : [];
     }
 
+    /**
+     * One page of applicants in a status, newest first, optionally searched by
+     * login, email or display name. The caller validates $status.
+     */
+    public static function search(string $status, int $page, int $perPage, string $search = ''): \WP_User_Query
+    {
+        $args = [
+            'meta_key'   => self::META_STATUS, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+            'meta_value' => $status, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+            'number'     => $perPage,
+            'paged'      => $page,
+            'orderby'    => 'registered',
+            'order'      => 'DESC',
+        ];
+
+        if ($search !== '') {
+            $args['search']         = '*' . $search . '*';
+            $args['search_columns'] = ['user_login', 'user_email', 'display_name'];
+        }
+
+        return new \WP_User_Query($args);
+    }
+
     public static function countPending(): int
     {
         return self::countByStatuses()[self::STATUS_PENDING] ?? 0;

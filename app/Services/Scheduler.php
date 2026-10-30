@@ -6,6 +6,9 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use SoftminalB2B\Abilities\Audit;
+use SoftminalB2B\Support\Trash;
+
 /**
  * Recurring background work, on Action Scheduler (ARCHITECTURE §4).
  *
@@ -64,13 +67,16 @@ class Scheduler
     }
 
     /**
-     * Daily tidy-up. Free's only job: remove temp invoice PDFs that were
-     * written for email attachment and never cleaned up, plus the dompdf font
-     * cache if it has grown stale.
+     * Daily tidy-up: remove temp invoice PDFs that were written for email
+     * attachment and never cleaned up, plus the dompdf font cache if it has
+     * grown stale, empty trashed groups and price rules past retention, and
+     * prune AI Connect's audit log.
      */
     public static function runHousekeeping(): void
     {
         self::purgeTempInvoices();
+        Trash::purge();
+        Audit::prune();
 
         update_option('smb2b_last_housekeeping', current_time('mysql'), false);
 

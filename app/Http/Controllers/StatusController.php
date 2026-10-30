@@ -67,6 +67,7 @@ class StatusController extends Controller
     public function completeSetup(\WP_REST_Request $request, $params = [])
     {
         Settings::set('setup_complete', 'yes');
+        ReviewPrompt::markSetupComplete();
 
         return $this->success(null, __('Setup complete.', 'softminal-b2b-wholesale-for-woocommerce'));
     }

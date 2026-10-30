@@ -147,6 +147,7 @@ class Install
             'conversations',
             'messages',
             'registration_forms',
+            'ability_log',
         ];
     }
 
@@ -185,6 +186,7 @@ class Install
             settings LONGTEXT NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
+            deleted_at DATETIME NULL,
             PRIMARY KEY  (id),
             UNIQUE KEY slug (slug)
         ) {$charset};";
@@ -204,6 +206,7 @@ class Install
             owner_type VARCHAR(20) NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
+            deleted_at DATETIME NULL,
             PRIMARY KEY  (id),
             KEY resolution (group_id, scope, object_id, min_qty),
             KEY customer_lookup (scope, object_id),
@@ -455,6 +458,30 @@ class Install
             PRIMARY KEY  (id),
             KEY active (active),
             KEY slug (slug)
+        ) {$charset};";
+
+        // Added in DB 1.10.0 (with `deleted_at` on groups and price_rules, the
+        // soft delete behind the Trash). AI Connect's audit log: one row per
+        // ability write, dry run or refusal, and per read while PII mode is on.
+        // `changes` holds per-item before/after JSON; secrets are redacted
+        // before a row is written.
+        $sql[] = "CREATE TABLE {$p}ability_log (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            ability VARCHAR(80) NOT NULL,
+            actor_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            connection_uuid CHAR(36) NULL,
+            channel VARCHAR(16) NOT NULL DEFAULT 'rest',
+            status VARCHAR(16) NOT NULL,
+            input LONGTEXT NULL,
+            output_summary TEXT NULL,
+            changes LONGTEXT NULL,
+            item_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+            duration_ms INT UNSIGNED NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY ability_created (ability, created_at),
+            KEY actor_id (actor_id),
+            KEY created_at (created_at)
         ) {$charset};";
 
         return $sql;

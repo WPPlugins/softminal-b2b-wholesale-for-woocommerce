@@ -8,17 +8,23 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-/**
- * Base model for the B2B suite.
- *
- * Thin subclass of the shared Softminal Framework model (Eloquent-like query
- * builder, casts, relationships, version-bump object caching). All B2B models
- * extend this so plugin-wide model behaviour can be added in one place without
- * touching the generated framework/ copy.
- *
- * Query-builder note (inherited): Model::where() is STATIC and starts a fresh
- * query — chain andWhere()/orWhere() for the 2nd+ condition, never ->where().
- */
 abstract class Model extends FrameworkModel
 {
+    /**
+     * Every live row. The framework's all() selects the whole table without
+     * its soft-delete scope, so a model with $softDeletes would hand back
+     * trashed rows (Group::all() listing trashed groups). Route those models
+     * through the query builder, which applies the scope; the rest keep the
+     * framework's cached path.
+     */
+    public static function all()
+    {
+        $instance = new static(); // @phpstan-ignore new.static (every model is constructed without arguments)
+
+        if (!$instance->softDeletes) {
+            return parent::all();
+        }
+
+        return static::query()->get();
+    }
 }

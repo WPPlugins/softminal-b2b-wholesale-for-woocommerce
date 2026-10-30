@@ -6,20 +6,24 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-use SoftminalB2B\Install;
 use SoftminalB2B\Models\Group;
 use SoftminalB2B\Models\PriceRule;
 use SoftminalB2B\Support\Tier;
+use SoftminalB2B\Support\Trash;
 
 class GroupsController extends Controller
 {
     public function index(\WP_REST_Request $request, $params = [])
     {
+        if ($request->get_param('trashed')) {
+            return $this->trashed();
+        }
+
         // Member counts + a small preview of members per group in one grouped
         // query, and rule counts in another — rather than a WP_User_Query and a
         // COUNT per group (2N queries for N groups).
         $memberData = Group::memberSummary();
-        $ruleCounts = $this->allRuleCounts();
+        $ruleCounts = PriceRule::countsByGroup();
 
         // Load every group's preview customers in a single WP_User_Query.
         $previewIds = [];
@@ -35,8 +39,36 @@ class GroupsController extends Controller
         }
 
         return $this->success([
-            'groups' => $groups,
-            'tier'   => Tier::toArray(),
+            'groups'      => $groups,
+            'tier'        => Tier::toArray(),
+            'trash_count' => Group::query()->onlyTrashed()->count(),
+        ]);
+    }
+
+    /**
+     * The Trash: what each group took with it, and when it will be purged.
+     */
+    private function trashed()
+    {
+        $groups = [];
+
+        foreach (Group::query()->onlyTrashed()->orderBy('deleted_at', 'DESC')->get() as $group) {
+            $settings = is_array($group->settings) ? $group->settings : [];
+
+            $groups[] = [
+                'id'           => (int) $group->id,
+                'name'         => $group->name,
+                'slug'         => (string) ($settings[Group::TRASHED_SLUG] ?? $group->slug),
+                'member_count' => count((array) ($settings[Group::TRASHED_MEMBERS] ?? [])),
+                'rule_count'   => count((array) ($settings[Group::TRASHED_RULES] ?? [])),
+                'trashed_at'   => $group->deleted_at,
+                'purges_at'    => Trash::purgesAt($group->deleted_at),
+            ];
+        }
+
+        return $this->success([
+            'groups'         => $groups,
+            'retention_days' => Trash::retentionDays(),
         ]);
     }
 
@@ -116,39 +148,84 @@ class GroupsController extends Controller
      */
     public function destroy(\WP_REST_Request $request, $params = [])
     {
-        $id    = (int) ($params['id'] ?? 0);
-        $group = Group::find($id);
+        $group = Group::find((int) ($params['id'] ?? 0));
 
         if (!$group) {
             return $this->notFound(__('That customer group no longer exists.', 'softminal-b2b-wholesale-for-woocommerce'));
         }
 
-        $memberIds = Group::memberIds($id);
+        $result = $group->trash();
 
-        foreach ($memberIds as $userId) {
-            Group::assignUser((int) $userId, null);
+        if ($result === null) {
+            return $this->error(__('The group could not be moved to the Trash. Please try again.', 'softminal-b2b-wholesale-for-woocommerce'), 500);
         }
-
-        $rules = PriceRule::where('group_id', $id)->get();
-
-        foreach ($rules as $rule) {
-            $rule->delete();
-        }
-
-        $group->delete();
 
         return $this->success(
             [
-                'removed_members' => count($memberIds),
-                'removed_rules'   => count($rules),
+                'removed_members' => $result['members'],
+                'removed_rules'   => $result['rules'],
             ],
             sprintf(
                 /* translators: 1: number of customers, 2: number of price rules */
-                __('Group deleted. %1$d customers moved back to retail pricing and %2$d price rules were removed.', 'softminal-b2b-wholesale-for-woocommerce'),
-                count($memberIds),
-                count($rules)
+                __('Group moved to the Trash. %1$d customers moved back to retail pricing and %2$d price rules went with it. Restore the group to undo both.', 'softminal-b2b-wholesale-for-woocommerce'),
+                $result['members'],
+                $result['rules']
             )
         );
+    }
+
+    public function restore(\WP_REST_Request $request, $params = [])
+    {
+        $group = Group::findWithTrashed((int) ($params['id'] ?? 0));
+
+        if (!$group || !$group->trashed()) {
+            return $this->notFound(__('That group is not in the Trash.', 'softminal-b2b-wholesale-for-woocommerce'));
+        }
+
+        $result = $group->restoreGroup();
+
+        if ($result === null) {
+            return $this->error(__('The group could not be restored. Please try again.', 'softminal-b2b-wholesale-for-woocommerce'), 500);
+        }
+
+        $message = sprintf(
+            /* translators: 1: number of customers, 2: number of price rules */
+            __('Group restored with %1$d customers and %2$d price rules.', 'softminal-b2b-wholesale-for-woocommerce'),
+            $result['members'],
+            $result['rules']
+        );
+
+        if (!$result['slug_restored']) {
+            $message .= ' ' . __('Another group now uses its old slug, so it has a new one.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        return $this->success(
+            [
+                'group'            => $this->present(Group::find((int) $group->id)),
+                'restored_members' => $result['members'],
+                'restored_rules'   => $result['rules'],
+                'slug_restored'    => $result['slug_restored'],
+            ],
+            $message
+        );
+    }
+
+    /**
+     * Permanently delete a group that is already in the Trash, with its rules.
+     */
+    public function forceDestroy(\WP_REST_Request $request, $params = [])
+    {
+        $group = Group::findWithTrashed((int) ($params['id'] ?? 0));
+
+        if (!$group || !$group->trashed()) {
+            return $this->notFound(__('That group is not in the Trash.', 'softminal-b2b-wholesale-for-woocommerce'));
+        }
+
+        if (!$group->forceDelete()) {
+            return $this->error(__('The group could not be deleted. Please try again.', 'softminal-b2b-wholesale-for-woocommerce'), 500);
+        }
+
+        return $this->success(null, __('Group deleted permanently.', 'softminal-b2b-wholesale-for-woocommerce'));
     }
 
     /**
@@ -219,31 +296,6 @@ class GroupsController extends Controller
                     $assigned
                 )
         );
-    }
-
-    /**
-     * Rule counts for every group at once: group id => count, matching the
-     * unfiltered per-group count it replaces (active and paused rules alike).
-     *
-     * @return array<int, int>
-     */
-    private function allRuleCounts(): array
-    {
-        global $wpdb;
-
-        $table = Install::tableName('price_rules');
-
-        // $table is a plugin-owned identifier from Install::tableName(), not user input.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-        $rows = $wpdb->get_results( "SELECT group_id, COUNT(*) AS total FROM `{$table}` GROUP BY group_id", ARRAY_A );
-
-        $counts = [];
-
-        foreach ($rows ?: [] as $row) {
-            $counts[(int) $row['group_id']] = (int) $row['total'];
-        }
-
-        return $counts;
     }
 
     /**

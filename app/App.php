@@ -7,6 +7,8 @@ if (!defined('ABSPATH')) {
 }
 
 use Exception;
+use SoftminalB2B\Abilities\Access as AbilityAccess;
+use SoftminalB2B\Abilities\Registry as Abilities;
 use SoftminalB2B\Enqueue;
 use SoftminalB2B\Integrations\Registry;
 use SoftminalB2B\Framework\Http\Routing\Router;
@@ -92,6 +94,13 @@ class App
             // Third-party bridges (FluentCRM first). Each boots only when its
             // plugin is present AND the merchant opted in — see Registry.
             Registry::init();
+
+            // AI Connect: abilities for the WordPress Abilities API (6.9+) and
+            // an MCP server when the MCP Adapter is active. Inert otherwise.
+            // The agent role and its capability exist on every version.
+            AbilityAccess::init();
+            \SoftminalB2B\Abilities\Connect::init();
+            Abilities::init();
         }
 
         // Email deliverability guidance (Site Health) — the suite emails

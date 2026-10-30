@@ -89,6 +89,9 @@ class Enqueue {
                 // needs no Vite import or rebuild.
                 'imagesUrl' => SMB2B_URL . 'resources/images/',
                 'nonce'    => wp_create_nonce('wp_rest'),
+                // AI Connect runs on the WordPress Abilities API (6.9+); the
+                // dashboard's "New: AI Connect" card shows only where it can work.
+                'aiConnectAvailable' => function_exists('wp_register_ability'),
                 'debug'    => Vite::isDev(),
                 'userName' => wp_get_current_user()->display_name,
                 // Store currency symbol (decoded to a real glyph, e.g. ৳/$/€) so

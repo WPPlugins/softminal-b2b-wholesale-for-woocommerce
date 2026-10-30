@@ -12,6 +12,7 @@ use SoftminalB2B\Http\Controllers\GroupsController;
 use SoftminalB2B\Http\Controllers\LookupController;
 use SoftminalB2B\Http\Controllers\MessagesController;
 use SoftminalB2B\Http\Controllers\BuyerMessagesController;
+use SoftminalB2B\Http\Controllers\AbilitiesController;
 use SoftminalB2B\Http\Controllers\PriceRulesController;
 use SoftminalB2B\Http\Controllers\PurchaseListsController;
 use SoftminalB2B\Http\Controllers\PricingController;
@@ -42,6 +43,8 @@ Route::middleware('can:manage_woocommerce')->group(function () {
         Route::get('{id}', [GroupsController::class, 'show']);
         Route::put('{id}', [GroupsController::class, 'update']);
         Route::delete('{id}', [GroupsController::class, 'destroy']);
+        Route::post('{id}/restore', [GroupsController::class, 'restore']);
+        Route::delete('{id}/permanent', [GroupsController::class, 'forceDestroy']);
 
         Route::get('{id}/members', [GroupsController::class, 'members']);
         Route::post('{id}/members', [GroupsController::class, 'assign']);
@@ -52,6 +55,8 @@ Route::middleware('can:manage_woocommerce')->group(function () {
         Route::post('/', [PriceRulesController::class, 'store']);
         Route::put('{id}', [PriceRulesController::class, 'update']);
         Route::delete('{id}', [PriceRulesController::class, 'destroy']);
+        Route::post('{id}/restore', [PriceRulesController::class, 'restore']);
+        Route::delete('{id}/permanent', [PriceRulesController::class, 'forceDestroy']);
     });
 
     Route::prefix('quantity-rules')->group(function () {
@@ -117,6 +122,10 @@ Route::middleware('can:manage_woocommerce')->group(function () {
     // Detection state for Settings → Integrations (the toggles save via /settings).
     Route::get('integrations', [IntegrationsController::class, 'index']);
 
+    // Settings → AI Connect status (the on/off switch saves via /settings).
+    Route::get('abilities/status', [AbilitiesController::class, 'status']);
+    Route::get('abilities/log', [AbilitiesController::class, 'log']);
+
     // The Price Explainer (A7) and the §2 `/price` query share one handler, so
     // the explanation can never diverge from the resolver.
     Route::get('price', [PricingController::class, 'explain']);
@@ -145,6 +154,23 @@ Route::middleware('can:manage_woocommerce')->group(function () {
         Route::post('{id}/reply', [MessagesController::class, 'reply']);
         Route::post('{id}/status', [MessagesController::class, 'setStatus']);
         Route::delete('{id}', [MessagesController::class, 'destroy']);
+    });
+});
+
+/**
+ * AI Connect's Connect card (Decision 17): installing a plugin, creating the
+ * agent user and minting its credentials are administrator work. Connect
+ * also checks install_plugins / create_users per step (Decision 34).
+ */
+Route::middleware('can:manage_options')->group(function () {
+    Route::prefix('abilities')->group(function () {
+        Route::post('connect/install-adapter', [AbilitiesController::class, 'installAdapter']);
+        Route::post('agent', [AbilitiesController::class, 'createAgent']);
+        Route::put('agent', [AbilitiesController::class, 'updateAgent']);
+        Route::delete('agent', [AbilitiesController::class, 'removeAgent']);
+        Route::post('connections', [AbilitiesController::class, 'addConnection']);
+        Route::delete('connections', [AbilitiesController::class, 'disconnectAll']);
+        Route::delete('connections/{uuid}', [AbilitiesController::class, 'revokeConnection']);
     });
 });
 

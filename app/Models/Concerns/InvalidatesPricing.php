@@ -35,6 +35,28 @@ trait InvalidatesPricing
         return $result;
     }
 
+    public function forceDelete()
+    {
+        $result = parent::forceDelete();
+
+        if ($result) {
+            do_action('smb2b_pricing_data_changed');
+        }
+
+        return $result;
+    }
+
+    public function restore()
+    {
+        $result = parent::restore();
+
+        if ($result) {
+            do_action('smb2b_pricing_data_changed');
+        }
+
+        return $result;
+    }
+
     public static function findByIdAndDelete($id)
     {
         $result = parent::findByIdAndDelete($id);

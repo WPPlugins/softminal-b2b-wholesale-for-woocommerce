@@ -6,6 +6,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use SoftminalB2B\Compat\Multilingual;
+use SoftminalB2B\Install;
 use SoftminalB2B\Models\Concerns\InvalidatesPricing;
 
 /**
@@ -25,10 +27,16 @@ use SoftminalB2B\Models\Concerns\InvalidatesPricing;
  */
 class PriceRule extends Model
 {
-    use InvalidatesPricing;
+    use InvalidatesPricing {
+        delete as private trashAndInvalidate;
+        restore as private restoreAndInvalidate;
+    }
 
     protected $table = 'price_rules';
     protected $timestamps = true;
+
+    /** Deleting a rule moves it to the Trash (DB 1.10.0); forceDelete() removes it. */
+    protected $softDeletes = true;
 
     protected $fillable = [
         'group_id',
@@ -68,6 +76,143 @@ class PriceRule extends Model
     public const TYPE_FIXED      = 'fixed';
     public const TYPE_PERCENT    = 'percent';
     public const TYPE_AMOUNT_OFF = 'amount_off';
+
+    /**
+     * Rule counts for every group at once: group id => count, matching the
+     * unfiltered per-group count it replaces (active and paused rules alike,
+     * trashed rules excluded).
+     *
+     * @return array<int, int>
+     */
+    public static function countsByGroup(): array
+    {
+        global $wpdb;
+
+        $table = Install::tableName('price_rules');
+
+        // $table is a plugin-owned identifier from Install::tableName(), not user input.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+        $rows = $wpdb->get_results( "SELECT group_id, COUNT(*) AS total FROM `{$table}` WHERE deleted_at IS NULL GROUP BY group_id", ARRAY_A );
+
+        $counts = [];
+
+        foreach ($rows ?: [] as $row) {
+            $counts[(int) $row['group_id']] = (int) $row['total'];
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Validate and normalise rule input — the one validator for the admin
+     * API and AI Connect. Values are read as the REST API delivers them (a
+     * missing key is null). Vendor ownership is the caller's concern: only a
+     * request knows whether a self-service vendor is acting.
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>|string Attributes, or an error message.
+     */
+    public static function validate(array $input): array|string
+    {
+        $scope = sanitize_key((string) ($input['scope'] ?? null));
+
+        if (!in_array($scope, self::scopes(), true)) {
+            return __('Choose what this rule applies to.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        $type = sanitize_key((string) ($input['type'] ?? null));
+
+        if (!in_array($type, self::types(), true)) {
+            return __('Choose whether this is a percentage, an amount off, or a fixed price.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        $value = (float) ($input['value'] ?? null);
+
+        if ($value < 0) {
+            return __('The value cannot be negative.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        if ($type === self::TYPE_PERCENT && $value > 100) {
+            return __('A percentage discount cannot be more than 100%.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        $groupId = $input['group_id'] ?? null;
+        $groupId = ($groupId === null || $groupId === '') ? null : (int) $groupId;
+
+        // Customer rules are group-independent; everything else needs a group.
+        if ($scope === self::SCOPE_CUSTOMER) {
+            $groupId = null;
+        } elseif ($groupId === null || !Group::find($groupId)) {
+            return __('Choose which customer group this rule applies to.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        $objectId = (int) ($input['object_id'] ?? null);
+
+        if ($scope !== self::SCOPE_GLOBAL && $objectId <= 0) {
+            return __('Choose what this rule applies to.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        // Store the default-language id so the rule is language-agnostic: it
+        // then applies whichever translation the shopper is viewing.
+        if ($scope === self::SCOPE_PRODUCT) {
+            $objectId = Multilingual::productId($objectId);
+        } elseif ($scope === self::SCOPE_CATEGORY) {
+            $objectId = Multilingual::termId($objectId, 'product_cat');
+        } elseif ($scope === self::SCOPE_TAG) {
+            $objectId = Multilingual::termId($objectId, 'product_tag');
+        }
+
+        $minQty = max(1, (int) (($input['min_qty'] ?? null) ?: 1));
+        $maxQty = $input['max_qty'] ?? null;
+        $maxQty = ($maxQty === null || $maxQty === '') ? null : (int) $maxQty;
+
+        if ($maxQty !== null && $maxQty < $minQty) {
+            return __('The maximum quantity must be higher than the minimum.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        return [
+            'group_id'  => $groupId,
+            'scope'     => $scope,
+            'object_id' => $scope === self::SCOPE_GLOBAL ? 0 : $objectId,
+            'type'      => $type,
+            'value'     => $value,
+            'min_qty'   => $minQty,
+            'max_qty'   => $maxQty,
+            'priority'  => (int) ($input['priority'] ?? null),
+            'active'    => ($input['active'] ?? null) === null ? 1 : (int) (bool) $input['active'],
+        ];
+    }
+
+    /**
+     * Move the rule to the Trash — except a marketplace vendor's own rule,
+     * which is removed outright (Decision 37): Dokan bridge versions that
+     * predate the Trash read vendor rules with their own query and would keep
+     * applying a trashed one, and vendors have no Trash to restore from.
+     */
+    public function delete()
+    {
+        if ($this->scope === self::SCOPE_VENDOR) {
+            return $this->forceDelete();
+        }
+
+        return $this->trashAndInvalidate();
+    }
+
+    /**
+     * Bring a trashed rule back — refused while its group is itself in the
+     * Trash, since a live rule on a trashed group would price for nobody and
+     * vanish again from every list. Restore the group instead.
+     */
+    public function restore()
+    {
+        $groupId = (int) $this->group_id;
+
+        if ($groupId > 0 && !Group::find($groupId) && Group::findWithTrashed($groupId)) {
+            return false;
+        }
+
+        return $this->restoreAndInvalidate();
+    }
 
     /**
      * Most specific first — the resolver's precedence order.
