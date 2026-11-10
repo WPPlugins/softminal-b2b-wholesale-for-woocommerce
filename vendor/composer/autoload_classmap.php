@@ -205,6 +205,7 @@ return array(
     'SoftminalB2B\\Storefront\\BlockEditor' => $baseDir . '/app/Storefront/BlockEditor.php',
     'SoftminalB2B\\Storefront\\BulkOrderForm' => $baseDir . '/app/Storefront/BulkOrderForm.php',
     'SoftminalB2B\\Storefront\\MessageCentre' => $baseDir . '/app/Storefront/MessageCentre.php',
+    'SoftminalB2B\\Storefront\\PriceDisplay' => $baseDir . '/app/Storefront/PriceDisplay.php',
     'SoftminalB2B\\Storefront\\PriceVisibility' => $baseDir . '/app/Storefront/PriceVisibility.php',
     'SoftminalB2B\\Storefront\\PurchaseListsAccount' => $baseDir . '/app/Storefront/PurchaseListsAccount.php',
     'SoftminalB2B\\Storefront\\PurchaseOrder' => $baseDir . '/app/Storefront/PurchaseOrder.php',

@@ -15,9 +15,10 @@ use SoftminalB2B\Services\Settings;
  * Trade buyers quote and think ex-VAT, but often need to see the VAT-inclusive
  * figure before they order. This puts that choice in their hands: a toggle on
  * the shop and product pages that flips every price on the page between the two,
- * remembered in a cookie. It defaults to the store's `tax_display_b2b` setting
- * (which nothing wired up before this) and is shown only to B2B customers on a
- * tax-enabled store — a retail shopper never sees it.
+ * remembered in a cookie. Without a click it uses the `tax_display_b2b` setting
+ * ('store' = follow WooCommerce's own setting, 'excl' / 'incl' = fixed for B2B),
+ * which also applies when the switch itself is turned off. Shown only to B2B
+ * customers on a tax-enabled store — a retail shopper never sees it.
  */
 class TaxToggle
 {
@@ -62,13 +63,32 @@ class TaxToggle
      */
     public static function displayMode($value)
     {
-        if (is_admin() || !self::enabled() || Context::forUser()->isRetail()) {
+        if (is_admin() || Context::forUser()->isRetail()) {
             return $value;
         }
 
-        $choice = self::choice();
+        // The buyer's own click wins, but only while the switch is offered.
+        $choice = self::enabled() ? self::choice() : '';
 
-        return $choice !== '' ? $choice : $value;
+        if ($choice !== '') {
+            return $choice;
+        }
+
+        $default = self::configuredDefault();
+
+        return $default !== '' ? $default : $value;
+    }
+
+    /**
+     * The merchant's B2B display setting: 'excl', 'incl', or '' when it should
+     * follow WooCommerce's own tax display (stored as 'store'; anything else
+     * also falls back to the store).
+     */
+    private static function configuredDefault(): string
+    {
+        $mode = (string) Settings::get('tax_display_b2b', '');
+
+        return in_array($mode, ['incl', 'excl'], true) ? $mode : '';
     }
 
     /**
@@ -140,7 +160,20 @@ class TaxToggle
     {
         $choice = self::choice();
 
-        return $choice !== '' ? $choice : (Settings::get('tax_display_b2b') === 'incl' ? 'incl' : 'excl');
+        if ($choice !== '') {
+            return $choice;
+        }
+
+        $default = self::configuredDefault();
+
+        if ($default !== '') {
+            return $default;
+        }
+
+        // Following the store: highlight what WooCommerce is actually showing.
+        // (displayMode() passes the store value straight through here, since
+        // there is no choice and no fixed default.)
+        return get_option('woocommerce_tax_display_shop', 'excl') === 'incl' ? 'incl' : 'excl';
     }
 
     /**

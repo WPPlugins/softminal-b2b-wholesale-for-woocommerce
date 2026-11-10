@@ -38,7 +38,10 @@ class Settings
         // runtime in agreement without any seeding code.
         'tax_toggle_enabled'         => 'yes',
         'show_savings_badge'         => 'yes',
-        'tax_display_b2b'            => 'excl',
+        // B2B tax display: 'store' follows the store's own setting (WooCommerce →
+        // Tax), 'excl' / 'incl' fixes it for B2B customers. Retail is never
+        // affected. Default '' so upgrading changes nothing on screen.
+        'tax_display_b2b'            => 'store',
 
         // Bulk order form (week 6) — display controls
         'bulk_order_page_size'       => 25,
@@ -122,6 +125,7 @@ class Settings
         'price_display_suffix'        => 'text',
         'show_savings_badge'          => 'bool',
         'tax_toggle_enabled'          => 'bool',
+        'tax_display_b2b'             => 'text',
         'bulk_order_page_size'        => 'int',
         'bulk_order_show_thumbnails'  => 'bool',
         'bulk_order_show_sku'         => 'bool',

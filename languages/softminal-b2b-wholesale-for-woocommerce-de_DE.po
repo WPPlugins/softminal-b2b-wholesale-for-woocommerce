@@ -9258,3 +9258,31 @@ msgstr ""
 #: app/Services/TranslationStrings.php:204
 msgid "Guided tasks you can start from your AI app"
 msgstr "Geführte Aufgaben, die Sie in Ihrer KI-App starten können"
+
+#: app/Services/TranslationStrings.php:1431
+msgid "Adds a small “Save 20%” badge next to a B2B price that is lower than the regular price."
+msgstr "Zeigt ein kleines „Sparen 20%“-Abzeichen neben einem B2B-Preis, der unter dem regulären Preis liegt."
+
+#: app/Services/TranslationStrings.php:1432
+msgid "Show B2B prices"
+msgstr "B2B-Preise anzeigen"
+
+#: app/Services/TranslationStrings.php:1433
+msgid "Same as the rest of the store"
+msgstr "Wie im restlichen Shop"
+
+#: app/Services/TranslationStrings.php:1434
+msgid "Excluding VAT"
+msgstr "Zzgl. MwSt."
+
+#: app/Services/TranslationStrings.php:1435
+msgid "Including VAT"
+msgstr "Inkl. MwSt."
+
+#: app/Services/TranslationStrings.php:1436
+msgid "Applies to B2B customers only. Retail customers always see prices as set in WooCommerce → Settings → Tax."
+msgstr "Gilt nur für B2B-Kunden. Endkunden sehen Preise immer so, wie unter WooCommerce → Einstellungen → Steuer festgelegt."
+
+#: app/Services/TranslationStrings.php:1437
+msgid "Shown after every B2B price, for example “per case”."
+msgstr "Wird nach jedem B2B-Preis angezeigt, zum Beispiel „pro Karton“."

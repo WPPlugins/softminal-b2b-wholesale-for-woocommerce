@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Plugin Basic Information
-define('SMB2B_VERSION', '1.4.0');
+define('SMB2B_VERSION', '1.4.1');
 define('SMB2B_DIR', plugin_dir_path(dirname(__FILE__)));
 define('SMB2B_URL', plugin_dir_url(dirname(__FILE__)));
 define('SMB2B_PLUGIN_BASE', plugin_basename(dirname(__FILE__)));

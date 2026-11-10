@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Softminal B2B Suite for WooCommerce – Wholesale Prices, B2B Store & Bulk Orders 1.3.6\n"
+"Project-Id-Version: Softminal B2B Suite for WooCommerce – Wholesale Prices, B2B Store & Bulk Orders 1.4.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/softminal-b2b-wholesale-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-30T10:12:35+00:00\n"
+"POT-Creation-Date: 2026-11-10T19:09:37+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: softminal-b2b-wholesale-for-woocommerce\n"
@@ -825,7 +825,7 @@ msgstr ""
 msgid "Maximum %d per order."
 msgstr ""
 
-#: app/Cart/QuantityRules.php:776
+#: app/Cart/QuantityRules.php:788
 msgid "This product"
 msgstr ""
 
@@ -1047,7 +1047,7 @@ msgid "A category"
 msgstr ""
 
 #: app/Http/Controllers/BogoController.php:350
-#: app/Services/TranslationStrings.php:1493
+#: app/Services/TranslationStrings.php:1500
 msgid "Free"
 msgstr ""
 
@@ -1083,7 +1083,7 @@ msgstr ""
 #: app/Http/Controllers/QuantityRulesController.php:340
 #: app/Services/TranslationStrings.php:480
 #: app/Services/TranslationStrings.php:1043
-#: app/Services/TranslationStrings.php:1469
+#: app/Services/TranslationStrings.php:1476
 msgid "All customers"
 msgstr ""
 
@@ -1305,7 +1305,7 @@ msgid "This conversation belongs to a quote. Delete the quote instead."
 msgstr ""
 
 #: app/Http/Controllers/MessagesController.php:217
-#: app/Services/TranslationStrings.php:1818
+#: app/Services/TranslationStrings.php:1825
 msgid "Conversation deleted."
 msgstr ""
 
@@ -1411,7 +1411,7 @@ msgstr ""
 
 #: app/Http/Controllers/PurchaseListsController.php:113
 #: app/Http/Controllers/PurchaseListsController.php:150
-#: app/Services/TranslationStrings.php:1702
+#: app/Services/TranslationStrings.php:1709
 msgid "Give your list a name."
 msgstr ""
 
@@ -1610,7 +1610,7 @@ msgstr ""
 #: app/Http/Controllers/SettingsController.php:64
 #: app/Services/TranslationStrings.php:1319
 #: app/Services/TranslationStrings.php:1339
-#: app/Services/TranslationStrings.php:1441
+#: app/Services/TranslationStrings.php:1448
 msgid "Settings saved."
 msgstr ""
 
@@ -2069,7 +2069,7 @@ msgstr ""
 #: app/Integrations/FluentCRM/Panel.php:89
 #: app/Menu.php:97
 #: app/Services/TranslationStrings.php:1076
-#: app/Services/TranslationStrings.php:1476
+#: app/Services/TranslationStrings.php:1483
 msgid "Quotes"
 msgstr ""
 
@@ -2501,8 +2501,8 @@ msgstr ""
 
 #: app/Menu.php:49
 #: app/Menu.php:50
-#: app/Services/TranslationStrings.php:1453
-#: app/Services/TranslationStrings.php:1524
+#: app/Services/TranslationStrings.php:1460
+#: app/Services/TranslationStrings.php:1531
 msgid "Dashboard"
 msgstr ""
 
@@ -2518,7 +2518,7 @@ msgstr ""
 #: app/Services/TranslationStrings.php:600
 #: app/Services/TranslationStrings.php:680
 #: app/Services/TranslationStrings.php:756
-#: app/Services/TranslationStrings.php:1468
+#: app/Services/TranslationStrings.php:1475
 msgid "Customers"
 msgstr ""
 
@@ -2527,8 +2527,8 @@ msgid "Registrations"
 msgstr ""
 
 #: app/Menu.php:92
-#: app/Services/TranslationStrings.php:1759
-#: app/Services/TranslationStrings.php:1790
+#: app/Services/TranslationStrings.php:1766
+#: app/Services/TranslationStrings.php:1797
 #: app/Storefront/MessageCentre.php:82
 msgid "Messages"
 msgstr ""
@@ -2536,7 +2536,7 @@ msgstr ""
 #: app/Menu.php:96
 #: app/Services/TranslationStrings.php:520
 #: app/Services/TranslationStrings.php:1389
-#: app/Services/TranslationStrings.php:1473
+#: app/Services/TranslationStrings.php:1480
 msgid "Companies"
 msgstr ""
 
@@ -2546,7 +2546,7 @@ msgid "Migration"
 msgstr ""
 
 #: app/Menu.php:101
-#: app/Services/TranslationStrings.php:1525
+#: app/Services/TranslationStrings.php:1532
 msgid "Settings"
 msgstr ""
 
@@ -2607,7 +2607,7 @@ msgid "View and reply"
 msgstr ""
 
 #: app/Messaging/Presenter.php:113
-#: app/Services/TranslationStrings.php:1480
+#: app/Services/TranslationStrings.php:1487
 msgid "Store"
 msgstr ""
 
@@ -2696,7 +2696,7 @@ msgstr ""
 
 #: app/Models/RegistrationForm.php:135
 #: app/Registration/Applicant.php:69
-#: app/Services/TranslationStrings.php:1436
+#: app/Services/TranslationStrings.php:1443
 msgid "Business address"
 msgstr ""
 
@@ -2989,7 +2989,7 @@ msgid "You do not have permission to preview this form."
 msgstr ""
 
 #: app/Registration/RegistrationForm.php:127
-#: app/Services/TranslationStrings.php:1495
+#: app/Services/TranslationStrings.php:1502
 msgid "B2B registration form"
 msgstr ""
 
@@ -3098,7 +3098,7 @@ msgid "Invoice"
 msgstr ""
 
 #: app/Services/Pdf/Invoice.php:261
-#: app/Services/TranslationStrings.php:1653
+#: app/Services/TranslationStrings.php:1660
 msgid "Subtotal"
 msgstr ""
 
@@ -3110,7 +3110,7 @@ msgstr ""
 #: app/Services/Pdf/templates/modern.php:87
 #: app/Services/Pdf/templates/_content.php:41
 #: app/Services/TranslationStrings.php:373
-#: app/Services/TranslationStrings.php:1617
+#: app/Services/TranslationStrings.php:1624
 msgid "Total"
 msgstr ""
 
@@ -3163,7 +3163,7 @@ msgid "VAT"
 msgstr ""
 
 #: app/Services/Pdf/templates/modern.php:68
-#: app/Services/TranslationStrings.php:1679
+#: app/Services/TranslationStrings.php:1686
 msgid "From"
 msgstr ""
 
@@ -3176,13 +3176,13 @@ msgstr ""
 #: app/Services/Pdf/templates/_content.php:38
 #: app/Services/TranslationStrings.php:903
 #: app/Services/TranslationStrings.php:1092
-#: app/Services/TranslationStrings.php:1649
+#: app/Services/TranslationStrings.php:1656
 msgid "Product"
 msgstr ""
 
 #: app/Services/Pdf/templates/modern.php:85
 #: app/Services/Pdf/templates/_content.php:39
-#: app/Services/TranslationStrings.php:1650
+#: app/Services/TranslationStrings.php:1657
 msgid "SKU"
 msgstr ""
 
@@ -3915,7 +3915,7 @@ msgid "This can’t be undone."
 msgstr ""
 
 #: app/Services/TranslationStrings.php:271
-#: app/Services/TranslationStrings.php:1558
+#: app/Services/TranslationStrings.php:1565
 msgid "Enjoying B2B Suite?"
 msgstr ""
 
@@ -3955,8 +3955,8 @@ msgstr ""
 #: app/Services/TranslationStrings.php:1047
 #: app/Services/TranslationStrings.php:1162
 #: app/Services/TranslationStrings.php:1253
-#: app/Services/TranslationStrings.php:1537
-#: app/Services/TranslationStrings.php:1768
+#: app/Services/TranslationStrings.php:1544
+#: app/Services/TranslationStrings.php:1775
 msgid "Cancel"
 msgstr ""
 
@@ -3968,9 +3968,9 @@ msgstr ""
 #: app/Services/TranslationStrings.php:1033
 #: app/Services/TranslationStrings.php:1107
 #: app/Services/TranslationStrings.php:1249
-#: app/Services/TranslationStrings.php:1711
-#: app/Services/TranslationStrings.php:1738
-#: app/Services/TranslationStrings.php:1815
+#: app/Services/TranslationStrings.php:1718
+#: app/Services/TranslationStrings.php:1745
+#: app/Services/TranslationStrings.php:1822
 msgid "Delete"
 msgstr ""
 
@@ -3989,9 +3989,9 @@ msgid "Add"
 msgstr ""
 
 #: app/Services/TranslationStrings.php:294
-#: app/Services/TranslationStrings.php:1731
-#: app/Services/TranslationStrings.php:1758
-#: app/Services/TranslationStrings.php:1813
+#: app/Services/TranslationStrings.php:1738
+#: app/Services/TranslationStrings.php:1765
+#: app/Services/TranslationStrings.php:1820
 msgid "Loading…"
 msgstr ""
 
@@ -4020,10 +4020,10 @@ msgid "Settings saved"
 msgstr ""
 
 #: app/Services/TranslationStrings.php:302
-#: app/Services/TranslationStrings.php:1623
-#: app/Services/TranslationStrings.php:1662
-#: app/Services/TranslationStrings.php:1730
-#: app/Services/TranslationStrings.php:1757
+#: app/Services/TranslationStrings.php:1630
+#: app/Services/TranslationStrings.php:1669
+#: app/Services/TranslationStrings.php:1737
+#: app/Services/TranslationStrings.php:1764
 msgid "Something went wrong. Please try again."
 msgstr ""
 
@@ -4207,7 +4207,7 @@ msgid "When a company order exceeds a spend limit it is held here instead of bei
 msgstr ""
 
 #: app/Services/TranslationStrings.php:372
-#: app/Services/TranslationStrings.php:1810
+#: app/Services/TranslationStrings.php:1817
 msgid "Order"
 msgstr ""
 
@@ -4283,7 +4283,7 @@ msgid "Orders held for a sign-off"
 msgstr ""
 
 #: app/Services/TranslationStrings.php:398
-#: app/Services/TranslationStrings.php:1485
+#: app/Services/TranslationStrings.php:1492
 msgid "Access & visibility"
 msgstr ""
 
@@ -4402,7 +4402,7 @@ msgid "Group access saved."
 msgstr ""
 
 #: app/Services/TranslationStrings.php:441
-#: app/Services/TranslationStrings.php:1464
+#: app/Services/TranslationStrings.php:1471
 msgid "Buy X, get Y"
 msgstr ""
 
@@ -4907,8 +4907,8 @@ msgid "Move"
 msgstr ""
 
 #: app/Services/TranslationStrings.php:636
-#: app/Services/TranslationStrings.php:1433
-#: app/Services/TranslationStrings.php:1504
+#: app/Services/TranslationStrings.php:1440
+#: app/Services/TranslationStrings.php:1511
 msgid "PDF documents"
 msgstr ""
 
@@ -4930,8 +4930,8 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:641
 #: app/Services/TranslationStrings.php:1236
-#: app/Services/TranslationStrings.php:1494
-#: app/Services/TranslationStrings.php:1534
+#: app/Services/TranslationStrings.php:1501
+#: app/Services/TranslationStrings.php:1541
 msgid "Pro"
 msgstr ""
 
@@ -5007,7 +5007,7 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:673
 #: app/Services/TranslationStrings.php:755
-#: app/Services/TranslationStrings.php:1458
+#: app/Services/TranslationStrings.php:1465
 msgid "Customer groups"
 msgstr ""
 
@@ -5062,7 +5062,7 @@ msgstr ""
 #: app/Services/TranslationStrings.php:690
 #: app/Services/TranslationStrings.php:757
 #: app/Services/TranslationStrings.php:931
-#: app/Services/TranslationStrings.php:1460
+#: app/Services/TranslationStrings.php:1467
 msgid "Price rules"
 msgstr ""
 
@@ -5197,7 +5197,7 @@ msgid "Preview"
 msgstr ""
 
 #: app/Services/TranslationStrings.php:746
-#: app/Services/TranslationStrings.php:1507
+#: app/Services/TranslationStrings.php:1514
 msgid "Import"
 msgstr ""
 
@@ -5409,7 +5409,7 @@ msgid "Welcome"
 msgstr ""
 
 #: app/Services/TranslationStrings.php:834
-#: app/Services/TranslationStrings.php:1457
+#: app/Services/TranslationStrings.php:1464
 msgid "Pricing"
 msgstr ""
 
@@ -5463,7 +5463,7 @@ msgid "You already have a customer group with pricing. Moving on."
 msgstr ""
 
 #: app/Services/TranslationStrings.php:847
-#: app/Services/TranslationStrings.php:1762
+#: app/Services/TranslationStrings.php:1769
 msgid "Back"
 msgstr ""
 
@@ -5604,7 +5604,7 @@ msgid "Let buyers set quantities across many products on one screen — ideal fo
 msgstr ""
 
 #: app/Services/TranslationStrings.php:901
-#: app/Services/TranslationStrings.php:1466
+#: app/Services/TranslationStrings.php:1473
 msgid "Check a price"
 msgstr ""
 
@@ -5618,8 +5618,8 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:907
 #: app/Services/TranslationStrings.php:956
-#: app/Services/TranslationStrings.php:1616
-#: app/Services/TranslationStrings.php:1652
+#: app/Services/TranslationStrings.php:1623
+#: app/Services/TranslationStrings.php:1659
 msgid "Quantity"
 msgstr ""
 
@@ -5862,7 +5862,7 @@ msgid "%1$s on %2$s. Prices go back to normal straight away."
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1017
-#: app/Services/TranslationStrings.php:1462
+#: app/Services/TranslationStrings.php:1469
 msgid "Order quantities"
 msgstr ""
 
@@ -5989,8 +5989,8 @@ msgid "Items"
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1089
-#: app/Services/TranslationStrings.php:1771
-#: app/Services/TranslationStrings.php:1795
+#: app/Services/TranslationStrings.php:1778
+#: app/Services/TranslationStrings.php:1802
 msgid "Open"
 msgstr ""
 
@@ -6031,7 +6031,7 @@ msgid "Decline quote"
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1101
-#: app/Services/TranslationStrings.php:1814
+#: app/Services/TranslationStrings.php:1821
 msgid "Conversation"
 msgstr ""
 
@@ -6040,13 +6040,13 @@ msgid "No messages yet."
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1103
-#: app/Services/TranslationStrings.php:1767
-#: app/Services/TranslationStrings.php:1803
+#: app/Services/TranslationStrings.php:1774
+#: app/Services/TranslationStrings.php:1810
 msgid "Write a reply…"
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1104
-#: app/Services/TranslationStrings.php:1769
+#: app/Services/TranslationStrings.php:1776
 msgid "Send"
 msgstr ""
 
@@ -6460,7 +6460,7 @@ msgid "Webhook removed."
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1279
-#: app/Services/TranslationStrings.php:1487
+#: app/Services/TranslationStrings.php:1494
 msgid "Bulk order form"
 msgstr ""
 
@@ -6615,7 +6615,7 @@ msgid "(A block placement can override it just for that table.)"
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1331
-#: app/Services/TranslationStrings.php:1511
+#: app/Services/TranslationStrings.php:1518
 msgid "Data & uninstall"
 msgstr ""
 
@@ -6794,7 +6794,7 @@ msgid "Lets automation steps approve applications, change customer groups, add c
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1401
-#: app/Services/TranslationStrings.php:1481
+#: app/Services/TranslationStrings.php:1488
 msgid "General"
 msgstr ""
 
@@ -6900,794 +6900,824 @@ msgid "ex. VAT"
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1431
-msgid "Invoice business details"
+msgid "Adds a small “Save 20%” badge next to a B2B price that is lower than the regular price."
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1432
-msgid "Shown on your invoice PDFs. Choose the design under"
+msgid "Show B2B prices"
+msgstr ""
+
+#: app/Services/TranslationStrings.php:1433
+msgid "Same as the rest of the store"
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1434
-msgid "Business name on the invoice"
+msgid "Excluding VAT"
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1435
-msgid "Your company name"
+msgid "Including VAT"
+msgstr ""
+
+#: app/Services/TranslationStrings.php:1436
+msgid "Applies to B2B customers only. Retail customers always see prices as set in WooCommerce → Settings → Tax."
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1437
-msgid "VAT / tax number"
+msgid "Shown after every B2B price, for example “per case”."
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1438
-msgid "Contact email"
+msgid "Invoice business details"
 msgstr ""
 
 #: app/Services/TranslationStrings.php:1439
+msgid "Shown on your invoice PDFs. Choose the design under"
+msgstr ""
+
+#: app/Services/TranslationStrings.php:1441
+msgid "Business name on the invoice"
+msgstr ""
+
+#: app/Services/TranslationStrings.php:1442
+msgid "Your company name"
+msgstr ""
+
+#: app/Services/TranslationStrings.php:1444
+msgid "VAT / tax number"
+msgstr ""
+
+#: app/Services/TranslationStrings.php:1445
+msgid "Contact email"
+msgstr ""
+
+#: app/Services/TranslationStrings.php:1446
 msgid "Footer note (payment terms, thank-you message)"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1440
+#: app/Services/TranslationStrings.php:1447
 msgid "Copy failed — select the code and copy manually."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1454
+#: app/Services/TranslationStrings.php:1461
 msgid "Setup progress and what needs attention"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1455
+#: app/Services/TranslationStrings.php:1462
 msgid "Inbox"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1456
+#: app/Services/TranslationStrings.php:1463
 msgid "Buyer questions and negotiations"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1459
+#: app/Services/TranslationStrings.php:1466
 msgid "Who gets which pricing"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1461
+#: app/Services/TranslationStrings.php:1468
 msgid "Discounts by group, product or quantity"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1463
+#: app/Services/TranslationStrings.php:1470
 msgid "Min, max and pack sizes"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1465
+#: app/Services/TranslationStrings.php:1472
 msgid "Free or discounted units on bulk buys"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1467
+#: app/Services/TranslationStrings.php:1474
 msgid "See which rule wins for a customer"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1470
+#: app/Services/TranslationStrings.php:1477
 msgid "Everyone on a trade account and what they pay"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1471
+#: app/Services/TranslationStrings.php:1478
 msgid "Applications"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1472
+#: app/Services/TranslationStrings.php:1479
 msgid "Approve or reject new trade buyers"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1474
+#: app/Services/TranslationStrings.php:1481
 msgid "Several buyers under one account"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1475
+#: app/Services/TranslationStrings.php:1482
 msgid "Sales"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1477
+#: app/Services/TranslationStrings.php:1484
 msgid "Negotiate prices before the order"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1478
+#: app/Services/TranslationStrings.php:1485
 msgid "Net terms"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1479
+#: app/Services/TranslationStrings.php:1486
 msgid "Credit limits and pay-on-invoice"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1482
+#: app/Services/TranslationStrings.php:1489
 msgid "Store identity and invoice details"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1483
+#: app/Services/TranslationStrings.php:1490
 msgid "Tax & VAT"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1484
+#: app/Services/TranslationStrings.php:1491
 msgid "B2B tax display and VAT validation"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1486
+#: app/Services/TranslationStrings.php:1493
 msgid "Who can see prices and add to cart"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1488
+#: app/Services/TranslationStrings.php:1495
 msgid "Display, tools, accent colour and custom CSS"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1489
+#: app/Services/TranslationStrings.php:1496
 msgid "Pages"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1490
+#: app/Services/TranslationStrings.php:1497
 msgid "Shortcodes for your B2B storefront pages"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1491
+#: app/Services/TranslationStrings.php:1498
 msgid "Add these shortcodes to any page to place a B2B storefront surface for your buyers."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1492
+#: app/Services/TranslationStrings.php:1499
 msgid "Storefront shortcodes"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1496
+#: app/Services/TranslationStrings.php:1503
 msgid "Where prospects apply for a trade account. Approved applications appear under Registrations."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1497
+#: app/Services/TranslationStrings.php:1504
 msgid "Bulk / quick order form"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1498
+#: app/Services/TranslationStrings.php:1505
 msgid "Buyers set quantities across many products on one screen. Also available as the “B2B bulk order form” editor block."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1499
+#: app/Services/TranslationStrings.php:1506
 msgid "Buyer message centre"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1500
+#: app/Services/TranslationStrings.php:1507
 msgid "Buyers read and reply to their threads. Also added automatically as a “Messages” tab under My Account."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1501
+#: app/Services/TranslationStrings.php:1508
 msgid "Buyer quote centre"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1502
+#: app/Services/TranslationStrings.php:1509
 msgid "The add-to-quote basket and the buyer’s quotes. Requires Quotes enabled in Settings."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1503
+#: app/Services/TranslationStrings.php:1510
 msgid "Documents"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1505
+#: app/Services/TranslationStrings.php:1512
 msgid "Pick a ready-made invoice design"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1506
+#: app/Services/TranslationStrings.php:1513
 msgid "Advanced"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1508
+#: app/Services/TranslationStrings.php:1515
 msgid "Bring groups and rules from another plugin"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1509
+#: app/Services/TranslationStrings.php:1516
 msgid "API & Webhooks"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1510
+#: app/Services/TranslationStrings.php:1517
 msgid "REST access and event notifications"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1512
+#: app/Services/TranslationStrings.php:1519
 msgid "What happens to your data if you remove the plugin"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1526
+#: app/Services/TranslationStrings.php:1533
 msgid "Unread messages"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1527
+#: app/Services/TranslationStrings.php:1534
 msgid "New quote requests"
 msgstr ""
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1529
+#: app/Services/TranslationStrings.php:1536
 #, php-format
 msgid "Theme: %s"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1530
+#: app/Services/TranslationStrings.php:1537
 msgid "Toggle color theme"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1531
+#: app/Services/TranslationStrings.php:1538
 msgid "Light"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1532
+#: app/Services/TranslationStrings.php:1539
 msgid "Dark"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1533
+#: app/Services/TranslationStrings.php:1540
 msgid "System"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1535
+#: app/Services/TranslationStrings.php:1542
 msgid "Confirm"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1536
+#: app/Services/TranslationStrings.php:1543
 msgid "Are you sure?"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1538
+#: app/Services/TranslationStrings.php:1545
 msgid "Select an option"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1552
+#: app/Services/TranslationStrings.php:1559
 msgid "Help & support"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1553
+#: app/Services/TranslationStrings.php:1560
 msgid "Get Pro"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1554
+#: app/Services/TranslationStrings.php:1561
 msgid "Everything you need to set up B2B Suite, get answers fast, and tell us how it’s going."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1555
+#: app/Services/TranslationStrings.php:1562
 msgid "Dedicated support"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1556
+#: app/Services/TranslationStrings.php:1563
 msgid "Stuck on group pricing, registration approval or checkout? Our team helps you set it up and troubleshoot — no question is too small."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1557
+#: app/Services/TranslationStrings.php:1564
 msgid "Contact support"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1559
+#: app/Services/TranslationStrings.php:1566
 msgid "A quick review on WordPress.org keeps us motivated and helps other merchants find the plugin. It only takes a minute."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1560
+#: app/Services/TranslationStrings.php:1567
 msgid "Leave a review"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1563
+#: app/Services/TranslationStrings.php:1570
 msgid "Quick links"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1564
+#: app/Services/TranslationStrings.php:1571
 msgid "Documentation"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1565
+#: app/Services/TranslationStrings.php:1572
 msgid "Setup guides, tutorials and FAQs"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1566
+#: app/Services/TranslationStrings.php:1573
 msgid "Plugin page"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1567
+#: app/Services/TranslationStrings.php:1574
 msgid "Details, changelog and latest version"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1568
+#: app/Services/TranslationStrings.php:1575
 msgid "Community forum"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1569
+#: app/Services/TranslationStrings.php:1576
 msgid "Ask questions and get help from the community"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1572
+#: app/Services/TranslationStrings.php:1579
 msgid "Frequently asked questions"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1573
+#: app/Services/TranslationStrings.php:1580
 msgid "How do I set up wholesale pricing for a group of customers?"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1574
+#: app/Services/TranslationStrings.php:1581
 msgid "Create a customer group under Pricing › Customer groups, then add a price rule under Pricing › Price rules that targets that group — a percentage off, a fixed amount off, or a set price. Assign customers to the group and they see their pricing everywhere, including at checkout."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1575
+#: app/Services/TranslationStrings.php:1582
 msgid "Can I hide prices and the “Add to cart” button until a customer is approved?"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1576
+#: app/Services/TranslationStrings.php:1583
 msgid "Yes. Under Settings › Access & visibility you can hide prices, hide the cart button, or make the whole catalogue private so only approved B2B customers can see or buy."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1577
+#: app/Services/TranslationStrings.php:1584
 msgid "How does trade registration and approval work?"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1578
+#: app/Services/TranslationStrings.php:1585
 msgid "B2B Suite adds a trade registration form with your own business fields. New applications appear under Customers › Applications, where you approve or reject them. Approved buyers are placed into the customer group you choose."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1579
+#: app/Services/TranslationStrings.php:1586
 msgid "Does it work with both classic checkout and the Checkout Blocks?"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1580
+#: app/Services/TranslationStrings.php:1587
 msgid "Yes — every checkout-affecting feature works in both the classic shortcode checkout and the newer WooCommerce Checkout Blocks, and prices stay consistent from catalogue to cart to order."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1581
+#: app/Services/TranslationStrings.php:1588
 msgid "What’s included in Pro?"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1582
+#: app/Services/TranslationStrings.php:1589
 msgid "Pro adds company accounts (several buyers under one account), net terms and credit limits, RFQ/quoting, VIES VAT validation, and the REST API. The core group pricing, hidden prices, registration and bulk order form are free."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1583
+#: app/Services/TranslationStrings.php:1590
 msgid "Is my data removed if I uninstall the plugin?"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1584
+#: app/Services/TranslationStrings.php:1591
 msgid "By default your B2B data is kept so nothing is lost if you reactivate. If you want a clean removal, enable data deletion under Settings › Data & uninstall before removing the plugin."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1587
+#: app/Services/TranslationStrings.php:1594
 msgid "More from Softminal"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1588
+#: app/Services/TranslationStrings.php:1595
 msgid "Other plugins we build, with the same focus on doing one job properly."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1589
+#: app/Services/TranslationStrings.php:1596
 msgid "For WordPress"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1590
+#: app/Services/TranslationStrings.php:1597
 msgid "AI alt text and image SEO, plus smart local compression and WebP — built for busy WordPress media libraries."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1591
+#: app/Services/TranslationStrings.php:1598
 msgid "AI alt text, image titles & file renaming"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1592
+#: app/Services/TranslationStrings.php:1599
 msgid "Smart local image compression, WebP & restore"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1593
+#: app/Services/TranslationStrings.php:1600
 msgid "SEO audit dashboard & generic-alt detection"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1594
+#: app/Services/TranslationStrings.php:1601
 msgid "65+ languages, bring your own API key (Claude / GPT / Gemini)"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1595
+#: app/Services/TranslationStrings.php:1602
 msgid "Learn more"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1607
+#: app/Services/TranslationStrings.php:1614
 msgid "Bulk order"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1608
+#: app/Services/TranslationStrings.php:1615
 msgid "Type quantities, use arrow keys to move, or paste a block straight from a spreadsheet."
 msgstr ""
 
 #. translators: %d: minimum number of units
-#: app/Services/TranslationStrings.php:1610
+#: app/Services/TranslationStrings.php:1617
 #, php-format
 msgid "Minimum %d"
 msgstr ""
 
 #. translators: %d: maximum number of units
-#: app/Services/TranslationStrings.php:1612
+#: app/Services/TranslationStrings.php:1619
 #, php-format
 msgid "Maximum %d"
 msgstr ""
 
 #. translators: %d: the multiple/step size
-#: app/Services/TranslationStrings.php:1614
+#: app/Services/TranslationStrings.php:1621
 #, php-format
 msgid "In multiples of %d"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1615
+#: app/Services/TranslationStrings.php:1622
 msgid "Order rules:"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1618
-#: app/Services/TranslationStrings.php:1659
+#: app/Services/TranslationStrings.php:1625
+#: app/Services/TranslationStrings.php:1666
 msgid "Out of stock"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1619
-#: app/Services/TranslationStrings.php:1668
+#: app/Services/TranslationStrings.php:1626
+#: app/Services/TranslationStrings.php:1675
 msgid "Add all to cart"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1620
+#: app/Services/TranslationStrings.php:1627
 msgid "Adding…"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1621
+#: app/Services/TranslationStrings.php:1628
 msgid "Clear"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1622
-#: app/Services/TranslationStrings.php:1655
-#: app/Services/TranslationStrings.php:1732
+#: app/Services/TranslationStrings.php:1629
+#: app/Services/TranslationStrings.php:1662
+#: app/Services/TranslationStrings.php:1739
 msgid "View cart"
 msgstr ""
 
 #. translators: %d: number of units
-#: app/Services/TranslationStrings.php:1625
+#: app/Services/TranslationStrings.php:1632
 #, php-format
 msgid "%d unit"
 msgstr ""
 
 #. translators: %d: number of units
-#: app/Services/TranslationStrings.php:1627
+#: app/Services/TranslationStrings.php:1634
 #, php-format
 msgid "%d units"
 msgstr ""
 
 #. translators: %d: number of items added
-#: app/Services/TranslationStrings.php:1629
+#: app/Services/TranslationStrings.php:1636
 #, php-format
 msgid "%d item added to your cart."
 msgstr ""
 
 #. translators: %d: number of items added
-#: app/Services/TranslationStrings.php:1631
+#: app/Services/TranslationStrings.php:1638
 #, php-format
 msgid "%d items added to your cart."
 msgstr ""
 
 #. translators: %d: number of items that could not be added
-#: app/Services/TranslationStrings.php:1633
+#: app/Services/TranslationStrings.php:1640
 #, php-format
 msgid "%d could not be added — hover the red cell for the reason."
 msgstr ""
 
 #. translators: %d: number of items that could not be added
-#: app/Services/TranslationStrings.php:1635
+#: app/Services/TranslationStrings.php:1642
 #, php-format
 msgid "%d could not be added — hover the red cells for the reasons."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1647
+#: app/Services/TranslationStrings.php:1654
 msgid "Search products by name or SKU"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1648
+#: app/Services/TranslationStrings.php:1655
 msgid "All categories"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1651
+#: app/Services/TranslationStrings.php:1658
 msgid "Unit price"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1654
+#: app/Services/TranslationStrings.php:1661
 msgid "Add to cart"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1656
+#: app/Services/TranslationStrings.php:1663
 msgid "Adding to your cart…"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1657
+#: app/Services/TranslationStrings.php:1664
 msgid "Loading products…"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1658
+#: app/Services/TranslationStrings.php:1665
 msgid "No products found."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1660
+#: app/Services/TranslationStrings.php:1667
 msgid "Previous"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1661
+#: app/Services/TranslationStrings.php:1668
 msgid "Next"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1663
+#: app/Services/TranslationStrings.php:1670
 msgid "Paste SKUs / CSV"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1664
+#: app/Services/TranslationStrings.php:1671
 msgid "One per line: SKU then quantity, e.g. SAF-GLV-100, 10"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1667
+#: app/Services/TranslationStrings.php:1674
 msgid "Upload a CSV"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1669
+#: app/Services/TranslationStrings.php:1676
 msgid "Paste some SKUs and quantities first."
 msgstr ""
 
 #. translators: %d: number of products added to the cart
-#: app/Services/TranslationStrings.php:1671
+#: app/Services/TranslationStrings.php:1678
 #, php-format
 msgid "%d added"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1672
+#: app/Services/TranslationStrings.php:1679
 msgid "not found"
 msgstr ""
 
 #. translators: 1: current page, 2: total pages
-#: app/Services/TranslationStrings.php:1674
+#: app/Services/TranslationStrings.php:1681
 #, php-format
 msgid "Page %1$d of %2$d"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1675
+#: app/Services/TranslationStrings.php:1682
 msgid "Show options"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1676
+#: app/Services/TranslationStrings.php:1683
 msgid "Hide options"
 msgstr ""
 
 #. translators: %d: number of variations
-#: app/Services/TranslationStrings.php:1678
+#: app/Services/TranslationStrings.php:1685
 #, php-format
 msgid "%d options"
 msgstr ""
 
 #. translators: %s: minimum order quantity
-#: app/Services/TranslationStrings.php:1681
+#: app/Services/TranslationStrings.php:1688
 #, php-format
 msgid "Min %s"
 msgstr ""
 
 #. translators: %s: quantity step, e.g. ×6
-#: app/Services/TranslationStrings.php:1683
+#: app/Services/TranslationStrings.php:1690
 #, php-format
 msgid "×%s"
 msgstr ""
 
 #. translators: %s: percentage saved, e.g. 20%
-#: app/Services/TranslationStrings.php:1685
+#. translators: %s: percentage saved, e.g. "20%".
+#: app/Services/TranslationStrings.php:1692
+#: app/Storefront/PriceDisplay.php:89
 #, php-format
 msgid "Save %s"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1686
+#: app/Services/TranslationStrings.php:1693
 msgid "No products selected yet"
 msgstr ""
 
 #. translators: 1: product count, 2: item count
-#: app/Services/TranslationStrings.php:1688
+#: app/Services/TranslationStrings.php:1695
 #, php-format
 msgid "%1$s · %2$s"
 msgstr ""
 
 #. translators: %d: number of distinct products (singular)
-#: app/Services/TranslationStrings.php:1690
+#: app/Services/TranslationStrings.php:1697
 #, php-format
 msgid "%d product"
 msgstr ""
 
 #. translators: %d: number of distinct products (plural)
 #. translators: %d: number of products in the list
-#: app/Services/TranslationStrings.php:1692
-#: app/Services/TranslationStrings.php:1707
-#: app/Services/TranslationStrings.php:1735
+#: app/Services/TranslationStrings.php:1699
+#: app/Services/TranslationStrings.php:1714
+#: app/Services/TranslationStrings.php:1742
 #, php-format
 msgid "%d products"
 msgstr ""
 
 #. translators: %d: total quantity (singular)
-#: app/Services/TranslationStrings.php:1694
+#: app/Services/TranslationStrings.php:1701
 #, php-format
 msgid "%d item"
 msgstr ""
 
 #. translators: %d: total quantity (plural)
-#: app/Services/TranslationStrings.php:1696
+#: app/Services/TranslationStrings.php:1703
 #, php-format
 msgid "%d items"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1698
+#: app/Services/TranslationStrings.php:1705
 msgid "Saved lists"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1699
+#: app/Services/TranslationStrings.php:1706
 msgid "Save as list"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1700
+#: app/Services/TranslationStrings.php:1707
 msgid "Save list"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1701
+#: app/Services/TranslationStrings.php:1708
 msgid "Name this list, e.g. Monthly restock"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1703
+#: app/Services/TranslationStrings.php:1710
 msgid "Set a quantity on at least one product to save a list."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1704
+#: app/Services/TranslationStrings.php:1711
 msgid "List loaded — review the quantities, then add to cart."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1705
+#: app/Services/TranslationStrings.php:1712
 msgid "No saved lists yet. Build an order above and save it here."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1708
+#: app/Services/TranslationStrings.php:1715
 msgid "Load"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1709
-#: app/Services/TranslationStrings.php:1736
+#: app/Services/TranslationStrings.php:1716
+#: app/Services/TranslationStrings.php:1743
 msgid "Reorder"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1710
-#: app/Services/TranslationStrings.php:1737
+#: app/Services/TranslationStrings.php:1717
+#: app/Services/TranslationStrings.php:1744
 msgid "Rename"
 msgstr ""
 
 #. translators: %s: the list name
-#: app/Services/TranslationStrings.php:1713
-#: app/Services/TranslationStrings.php:1740
+#: app/Services/TranslationStrings.php:1720
+#: app/Services/TranslationStrings.php:1747
 #, php-format
 msgid "Delete the list “%s”?"
 msgstr ""
 
 #. translators: %s: the colleague who shared the list
-#: app/Services/TranslationStrings.php:1715
-#: app/Services/TranslationStrings.php:1742
+#: app/Services/TranslationStrings.php:1722
+#: app/Services/TranslationStrings.php:1749
 #, php-format
 msgid "Shared by %s"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1716
-#: app/Services/TranslationStrings.php:1743
+#: app/Services/TranslationStrings.php:1723
+#: app/Services/TranslationStrings.php:1750
 msgid "Shared"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1717
-#: app/Services/TranslationStrings.php:1744
+#: app/Services/TranslationStrings.php:1724
+#: app/Services/TranslationStrings.php:1751
 msgid "Share with your company"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1718
-#: app/Services/TranslationStrings.php:1745
+#: app/Services/TranslationStrings.php:1725
+#: app/Services/TranslationStrings.php:1752
 msgid "Make personal"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1733
+#: app/Services/TranslationStrings.php:1740
 msgid "No saved lists yet. Build an order on the bulk order page and save it."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1760
+#: app/Services/TranslationStrings.php:1767
 msgid "New message"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1761
+#: app/Services/TranslationStrings.php:1768
 msgid "No messages yet. Start a conversation with the store."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1763
+#: app/Services/TranslationStrings.php:1770
 msgid "Subject"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1764
+#: app/Services/TranslationStrings.php:1771
 msgid "What is this about? (optional)"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1765
+#: app/Services/TranslationStrings.php:1772
 msgid "Message"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1766
+#: app/Services/TranslationStrings.php:1773
 msgid "Type your message to the store…"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1770
-#: app/Services/TranslationStrings.php:1796
+#: app/Services/TranslationStrings.php:1777
+#: app/Services/TranslationStrings.php:1803
 msgid "Resolved"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1772
-#: app/Services/TranslationStrings.php:1806
+#: app/Services/TranslationStrings.php:1779
+#: app/Services/TranslationStrings.php:1813
 msgid "Refresh"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1773
-#: app/Services/TranslationStrings.php:1807
+#: app/Services/TranslationStrings.php:1780
+#: app/Services/TranslationStrings.php:1814
 msgid "New messages"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1774
-#: app/Services/TranslationStrings.php:1804
+#: app/Services/TranslationStrings.php:1781
+#: app/Services/TranslationStrings.php:1811
 msgid "Enter to send · Shift+Enter for a new line"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1775
-#: app/Services/TranslationStrings.php:1808
+#: app/Services/TranslationStrings.php:1782
+#: app/Services/TranslationStrings.php:1815
 msgid "items"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1776
-#: app/Services/TranslationStrings.php:1809
+#: app/Services/TranslationStrings.php:1783
+#: app/Services/TranslationStrings.php:1816
 msgid "expires"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1791
+#: app/Services/TranslationStrings.php:1798
 msgid "Answer buyer questions and negotiations"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1792
+#: app/Services/TranslationStrings.php:1799
 msgid "Questions and negotiations from your trade customers. Reply here and the buyer is emailed; resolve a thread once it is handled."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1793
+#: app/Services/TranslationStrings.php:1800
 msgid "Search subjects…"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1794
+#: app/Services/TranslationStrings.php:1801
 msgid "All"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1797
+#: app/Services/TranslationStrings.php:1804
 msgid "No conversations yet"
 msgstr ""
 
 #. translators: %s: number of unread messages
-#: app/Services/TranslationStrings.php:1799
+#: app/Services/TranslationStrings.php:1806
 #, php-format
 msgid "%s new"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1800
+#: app/Services/TranslationStrings.php:1807
 msgid "Select a conversation to read and reply."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1801
+#: app/Services/TranslationStrings.php:1808
 msgid "Reopen"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1802
+#: app/Services/TranslationStrings.php:1809
 msgid "Mark resolved"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1805
+#: app/Services/TranslationStrings.php:1812
 msgid "Send reply"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1811
+#: app/Services/TranslationStrings.php:1818
 msgid "Convert to quote"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1812
+#: app/Services/TranslationStrings.php:1819
 msgid "Converted to a quote."
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1816
+#: app/Services/TranslationStrings.php:1823
 msgid "Delete conversation?"
 msgstr ""
 
-#: app/Services/TranslationStrings.php:1817
+#: app/Services/TranslationStrings.php:1824
 msgid "This permanently removes the conversation and all its messages. This can’t be undone."
 msgstr ""
 
@@ -7755,15 +7785,15 @@ msgstr[1] ""
 msgid "None of those items could be reordered — they may be out of stock or no longer sold."
 msgstr ""
 
-#: app/Storefront/TaxToggle.php:115
+#: app/Storefront/TaxToggle.php:135
 msgid "Show prices with or without VAT"
 msgstr ""
 
-#: app/Storefront/TaxToggle.php:116
+#: app/Storefront/TaxToggle.php:136
 msgid "Ex. VAT"
 msgstr ""
 
-#: app/Storefront/TaxToggle.php:117
+#: app/Storefront/TaxToggle.php:137
 msgid "Inc. VAT"
 msgstr ""
 

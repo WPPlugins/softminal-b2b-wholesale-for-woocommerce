@@ -29,6 +29,7 @@ use SoftminalB2B\Storefront\PriceVisibility;
 use SoftminalB2B\Storefront\PurchaseOrder;
 use SoftminalB2B\Storefront\Reorder;
 use SoftminalB2B\Storefront\TaxToggle;
+use SoftminalB2B\Storefront\PriceDisplay;
 use SoftminalB2B\Storefront\ViewAsCustomer;
 
 class App
@@ -88,6 +89,7 @@ class App
             Reorder::init();
             PurchaseOrder::init();
             TaxToggle::init();
+            PriceDisplay::init();
             Invoices::init();
             Scheduler::init();
 

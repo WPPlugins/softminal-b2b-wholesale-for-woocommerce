@@ -647,9 +647,16 @@ class QuantityRules
                 [$unitType, $unitId] = self::productUnit($rule, $productId, $variationId);
                 $key                 = 'r' . (int) $rule->id . '|' . $unitType . $unitId;
                 $displayVariation    = $unitType === 'v' ? $variationId : 0;
+            } elseif ($rule->scope === QuantityRule::SCOPE_CATEGORY) {
+                // A category rule applies to each product in the category as if
+                // it were set on that product, so it pools the same way a parent
+                // product rule does: one total per product, across variations
+                // and split lines.
+                $key              = 'r' . (int) $rule->id . '|p' . $productId;
+                $displayVariation = 0;
             } else {
-                // Broader scopes (category/global) are Pro's to define totals for;
-                // core leaves them judged per line, exactly as before.
+                // Other broader scopes (e.g. the Dokan bridge's vendor rules)
+                // define their own totals; core judges them per line.
                 $key              = 'line|' . $itemKey;
                 $displayVariation = $variationId;
             }
@@ -732,6 +739,11 @@ class QuantityRules
             if ($unitType === 'p') {
                 return self::cartQuantityFor($productId, 0);
             }
+        }
+
+        // A category rule pools per product, like violations() does.
+        if ($rule->scope === QuantityRule::SCOPE_CATEGORY) {
+            return self::cartQuantityFor($productId, 0);
         }
 
         return self::cartQuantityFor($productId, $variationId);

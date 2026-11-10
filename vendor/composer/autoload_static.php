@@ -234,6 +234,7 @@ class ComposerStaticInit34ffcc353680c9c65fb30fc139f9536d
         'SoftminalB2B\\Storefront\\BlockEditor' => __DIR__ . '/../..' . '/app/Storefront/BlockEditor.php',
         'SoftminalB2B\\Storefront\\BulkOrderForm' => __DIR__ . '/../..' . '/app/Storefront/BulkOrderForm.php',
         'SoftminalB2B\\Storefront\\MessageCentre' => __DIR__ . '/../..' . '/app/Storefront/MessageCentre.php',
+        'SoftminalB2B\\Storefront\\PriceDisplay' => __DIR__ . '/../..' . '/app/Storefront/PriceDisplay.php',
         'SoftminalB2B\\Storefront\\PriceVisibility' => __DIR__ . '/../..' . '/app/Storefront/PriceVisibility.php',
         'SoftminalB2B\\Storefront\\PurchaseListsAccount' => __DIR__ . '/../..' . '/app/Storefront/PurchaseListsAccount.php',
         'SoftminalB2B\\Storefront\\PurchaseOrder' => __DIR__ . '/../..' . '/app/Storefront/PurchaseOrder.php',

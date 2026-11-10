@@ -4,7 +4,7 @@ Tags: wholesale, b2b, wholesale pricing, woocommerce wholesale, bulk order
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -42,15 +42,17 @@ Softminal B2B Suite is built around a **single pricing pipeline**, so every disc
 
 * **💲 Customer group pricing** — put buyers into groups and set percentage, amount-off or fixed prices per group, product, category, tag or quantity band.
 * **🔒 Hidden prices / login to see prices** — hide prices and the add-to-cart button from guests, or require an approved trade account before wholesale pricing appears.
-* **📝 Trade registration & approval** — a registration form with your own business fields (company, VAT/tax ID, phone, address), spam-guarded, with an approval queue and email notifications.
+* **📝 Trade registration & approval** — build registration forms with a drag-and-drop builder: your own business fields (company, VAT/tax ID, phone, address), file uploads and conditional fields, several forms for different audiences, spam protection, an approval queue and email notifications.
 * **🏢 Company accounts** — give a business one shared account: several colleagues, roles for who can buy and who approves, and per-account spend limits.
 * **💳 Net terms & credit** — offer pay-on-account at checkout, set a credit limit per company, and send statements and overdue reminders automatically.
 * **🧾 Request a quote (RFQ)** — let buyers build a quote basket and negotiate; an accepted quote converts straight to an order.
 * **📬 Buyer messaging** — customers message you from their account and you reply from one unified Inbox where general questions and quote negotiations live together, each thread flagged when it needs you. Basic buyer↔merchant messaging is free.
-* **📦 Minimum order quantity (MOQ), maximum & pack quantities** — enforce a minimum order quantity per product, per category or order-wide, plus maximum and pack (step) sizes, shown clearly at the shop, cart and checkout.
+* **📦 Minimum order quantity (MOQ), maximum & pack quantities** — enforce a minimum order quantity per product (and, with Pro, per category), plus maximum and pack (step) sizes, shown clearly at the shop, cart and checkout.
 * **⚡ Bulk order form** — a fast order pad your buyers can use to add many products at once, plus quick order by SKU or CSV.
 * **🎁 Buy X, get Y** — reward bulk orders with free or discounted units, from a product or a category, as the same item, a different gift or the cheapest in the cart.
-* **🔁 Reorder** — one-click "order again" from a past order.
+* **🔁 Reorder & purchase lists** — one-click "order again" from a past order, and saved purchase lists buyers can reorder in one click from My Account.
+* **🏷️ Savings badge & price display** — show B2B customers how much they save, add your own text after B2B prices ("per case", "ex. VAT") and choose whether B2B prices show with or without VAT.
+* **👀 View as customer** — preview the shop exactly as a specific customer, a group or a guest sees it, and see why any price is what it is with the Price Explainer.
 * **🧮 Purchase order numbers** and an **ex/inc VAT price toggle** at checkout.
 * **📄 PDF invoices** — generate clean PDF invoices, choose from ready-made and premium designs (with your own watermark and fonts), download from the order screen or My Account, and attach them to order emails automatically.
 * **🇪🇺 Tax exemption & EU VAT (VIES)** — mark customers or groups tax-exempt and validate EU VAT numbers against VIES.
@@ -123,7 +125,7 @@ Yes. You can hide prices and the add-to-cart button from guests, and require an 
 
 = Can I set a minimum order quantity (MOQ), maximum or pack (step) quantities? =
 
-Yes. Enforce a minimum order quantity (MOQ), plus maximum and pack (step) quantities per product, per category or order-wide, with clear messages at the shop, cart and checkout.
+Yes. Enforce a minimum order quantity (MOQ), plus maximum and pack (step) quantities per product, or per category with Pro, with clear messages at the shop, cart and checkout.
 
 = Does this work with the WooCommerce block cart and checkout? =
 
@@ -209,6 +211,14 @@ No data is sent to either provider unless you enable it and add its keys.
 15. Registration form builder — drag fields onto the form, arrange them in columns, set each field's options and rules, and preview the real form. No code, all free.
 
 == Changelog ==
+
+= 1.4.1 (11 Nov, 2026) =
+* Fixed: "Show B2B customers how much they save" now shows a "Save 20%" badge next to B2B prices. The setting was saved but not shown.
+* Fixed: "Text after the price" now appears after B2B prices (for example "per case"). The setting was saved but not shown.
+* New: choose whether B2B customers see prices with or without VAT, under Settings → General. The default follows your store, so nothing changes until you pick one.
+* Fixed: the B2B VAT display choice now changes the prices B2B customers see, not only which Ex/Inc VAT button is highlighted.
+* Fixed: category quantity rules (Pro) now count each product's total in the cart, across its variations. Needs Pro 1.4.1.
+* Improved: the plugin description now lists purchase lists, the registration form builder and View as customer, and no longer mentions order-wide minimums, which are not available yet.
 
 = 1.4.0 (30 Oct, 2026) =
 * New: AI Connect. Connect Claude or another MCP app and ask about your store in plain words (WordPress 6.9+).
@@ -305,6 +315,9 @@ No data is sent to either provider unless you enable it and add its keys.
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.4.1 =
+Fixes the savings badge and price suffix settings, and adds a B2B VAT display choice. No database changes. Pro users: update Pro to 1.4.1 too, so category quantity rules are enforced.
 
 = 1.4.0 =
 Adds AI Connect (connect Claude or another AI app; read-only until you allow changes) and a 30-day Trash for groups and price rules. Includes a small database update, applied automatically. Pro users: update Pro to 1.4.0 too.
