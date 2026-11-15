@@ -1,0 +1,1 @@
+var e=()=>window.smb2bAdmin||{},t=t=>{let{currency:n=``,currencyPos:r=`left`,currencyDecimals:i}=e(),a=Number.isInteger(i)?i:2,o=new Intl.NumberFormat(void 0,{minimumFractionDigits:a,maximumFractionDigits:a}).format(Number(t)||0);if(!n)return o;switch(r){case`right`:return o+n;case`right_space`:return o+`\xA0`+n;case`left_space`:return n+`\xA0`+o;default:return n+o}};export{t};

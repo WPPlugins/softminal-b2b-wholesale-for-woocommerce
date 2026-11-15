@@ -7,6 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 use SoftminalB2B\Http\Controllers\Concerns\VendorOwnedRules;
+use SoftminalB2B\Import\PriceRuleCsv;
 use SoftminalB2B\Models\PriceRule;
 use SoftminalB2B\Pricing\PriceRulePresenter;
 use SoftminalB2B\Support\Tier;
@@ -155,6 +156,46 @@ class PriceRulesController extends Controller
         return $this->success(
             ['rule' => PriceRulePresenter::present(PriceRule::find((int) $rule->id))],
             __('Price rule restored.', 'softminal-b2b-wholesale-for-woocommerce')
+        );
+    }
+
+    /**
+     * Every live price rule as CSV (free). Returned as text in JSON so the
+     * admin screen downloads it as a file through the nonce-carrying API.
+     */
+    public function exportCsv(\WP_REST_Request $request, $params = [])
+    {
+        return $this->success([
+            'filename' => 'b2b-price-rules-' . wp_date('Y-m-d') . '.csv',
+            'csv'      => PriceRuleCsv::export(),
+        ]);
+    }
+
+    /**
+     * Check a price-rule CSV, or apply it when `commit` is true (Pro). The
+     * screen always previews first; nothing is written without commit.
+     */
+    public function importCsv(\WP_REST_Request $request, $params = [])
+    {
+        if (!Tier::isPro()) {
+            return $this->error(__('Importing price rules from a CSV is part of Pro. Exporting is free.', 'softminal-b2b-wholesale-for-woocommerce'), 403);
+        }
+
+        $csv    = (string) $request->get_param('csv');
+        $commit = (bool) $request->get_param('commit');
+
+        $result = PriceRuleCsv::import($csv, $commit);
+
+        return $this->success(
+            $result,
+            $commit
+                ? sprintf(
+                    /* translators: 1: rules added, 2: rules updated */
+                    __('Imported: %1$d added, %2$d updated.', 'softminal-b2b-wholesale-for-woocommerce'),
+                    $result['created'],
+                    $result['updated']
+                )
+                : ''
         );
     }
 

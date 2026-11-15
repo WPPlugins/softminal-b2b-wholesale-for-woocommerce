@@ -3,6 +3,7 @@
 namespace SoftminalB2B\Http;
 
 use SoftminalB2B\Http\Controllers\BogoController;
+use SoftminalB2B\Http\Controllers\CartDiscountsController;
 use SoftminalB2B\Http\Controllers\CustomersController;
 use SoftminalB2B\Http\Controllers\FeedbackController;
 use SoftminalB2B\Http\Controllers\IntegrationsController;
@@ -52,6 +53,9 @@ Route::middleware('can:manage_woocommerce')->group(function () {
 
     Route::prefix('rules')->group(function () {
         Route::get('/', [PriceRulesController::class, 'index']);
+        // CSV (G7). Literal paths, registered before the {id} routes.
+        Route::get('export', [PriceRulesController::class, 'exportCsv']);
+        Route::post('import', [PriceRulesController::class, 'importCsv']);
         Route::post('/', [PriceRulesController::class, 'store']);
         Route::put('{id}', [PriceRulesController::class, 'update']);
         Route::delete('{id}', [PriceRulesController::class, 'destroy']);
@@ -64,6 +68,18 @@ Route::middleware('can:manage_woocommerce')->group(function () {
         Route::post('/', [QuantityRulesController::class, 'store']);
         Route::put('{id}', [QuantityRulesController::class, 'update']);
         Route::delete('{id}', [QuantityRulesController::class, 'destroy']);
+        Route::post('{id}/restore', [QuantityRulesController::class, 'restore']);
+        Route::delete('{id}/permanent', [QuantityRulesController::class, 'forceDestroy']);
+    });
+
+    // Cart discounts (G3): tiered by subtotal, item count or weight.
+    Route::prefix('cart-discounts')->group(function () {
+        Route::get('/', [CartDiscountsController::class, 'index']);
+        Route::post('/', [CartDiscountsController::class, 'store']);
+        Route::put('{id}', [CartDiscountsController::class, 'update']);
+        Route::delete('{id}', [CartDiscountsController::class, 'destroy']);
+        Route::post('{id}/restore', [CartDiscountsController::class, 'restore']);
+        Route::delete('{id}/permanent', [CartDiscountsController::class, 'forceDestroy']);
     });
 
     Route::prefix('bogo')->group(function () {
@@ -71,6 +87,8 @@ Route::middleware('can:manage_woocommerce')->group(function () {
         Route::post('/', [BogoController::class, 'store']);
         Route::put('{id}', [BogoController::class, 'update']);
         Route::delete('{id}', [BogoController::class, 'destroy']);
+        Route::post('{id}/restore', [BogoController::class, 'restore']);
+        Route::delete('{id}/permanent', [BogoController::class, 'forceDestroy']);
     });
 
     Route::prefix('registrations')->group(function () {

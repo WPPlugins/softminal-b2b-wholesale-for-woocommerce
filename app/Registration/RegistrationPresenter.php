@@ -69,6 +69,9 @@ class RegistrationPresenter
             'reason'         => (string) get_user_meta($user->ID, Applicant::META_REASON, true),
             'group_id'       => $groupId ?: null,
             'group_name'     => $groupId ? ($groupNames[$groupId] ?? null) : null,
+            // Pre-selected in the approve dialog: the form's group, else the
+            // store default. Only meaningful while the application is pending.
+            'suggested_group_id' => Applicant::isPending((int) $user->ID) ? Applicant::groupForApproval((int) $user->ID) : null,
         ];
     }
 

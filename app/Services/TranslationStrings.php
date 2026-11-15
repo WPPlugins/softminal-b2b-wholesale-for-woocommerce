@@ -22,6 +22,7 @@ class TranslationStrings
             self::access(),
             self::approvals(),
             self::bogo(),
+            self::cartDiscounts(),
             self::companies(),
             self::customers(),
             self::documents(),
@@ -284,8 +285,16 @@ class TranslationStrings
     private static function common(): array
     {
         return [
+            'Starts on' => __('Starts on', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Ends on' => __('Ends on', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Right away' => __('Right away', 'softminal-b2b-wholesale-for-woocommerce'),
+            'No end date' => __('No end date', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: the date a rule or deal starts */
+            'Starts %s' => __('Starts %s', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Ended' => __('Ended', 'softminal-b2b-wholesale-for-woocommerce'),
             'Save'          => __('Save', 'softminal-b2b-wholesale-for-woocommerce'),
             'Save changes'  => __('Save changes', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Logic'         => __('Logic', 'softminal-b2b-wholesale-for-woocommerce'),
             'Cancel'        => __('Cancel', 'softminal-b2b-wholesale-for-woocommerce'),
             'Delete'        => __('Delete', 'softminal-b2b-wholesale-for-woocommerce'),
             'Edit'          => __('Edit', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -311,47 +320,73 @@ class TranslationStrings
     private static function dashboard(): array
     {
         return [
-            'Welcome back' => __('Welcome back', 'softminal-b2b-wholesale-for-woocommerce'),
-            "Here's how your B2B store is set up right now." => __("Here's how your B2B store is set up right now.", 'softminal-b2b-wholesale-for-woocommerce'),
-            /* translators: 1: percent complete (e.g. 50%), 2: steps done, 3: total steps */
-            'Setup is %1$s done — %2$s of %3$s steps.' => __('Setup is %1$s done — %2$s of %3$s steps.', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Resume setup' => __('Resume setup', 'softminal-b2b-wholesale-for-woocommerce'),
-            'B2B sales · last 30 days' => __('B2B sales · last 30 days', 'softminal-b2b-wholesale-for-woocommerce'),
-            'vs previous 30 days' => __('vs previous 30 days', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Not enough history to compare yet.' => __('Not enough history to compare yet.', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Orders' => __('Orders', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Avg order' => __('Avg order', 'softminal-b2b-wholesale-for-woocommerce'),
-            'B2B customers' => __('B2B customers', 'softminal-b2b-wholesale-for-woocommerce'),
-            'B2B sales' => __('B2B sales', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Store check' => __('Store check', 'softminal-b2b-wholesale-for-woocommerce'),
+            '1 thing to look at' => __('1 thing to look at', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of problems found */
+            '%s things to look at' => __('%s things to look at', 'softminal-b2b-wholesale-for-woocommerce'),
             'Start' => __('Start', 'softminal-b2b-wholesale-for-woocommerce'),
             'End' => __('End', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Custom date range' => __('Custom date range', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Date range' => __('Date range', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Get your B2B store ready' => __('Get your B2B store ready', 'softminal-b2b-wholesale-for-woocommerce'),
+            'A few quick steps to start selling to wholesale customers.' => __('A few quick steps to start selling to wholesale customers.', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: 1: steps done, 2: total steps */
+            '%1$s of %2$s done' => __('%1$s of %2$s done', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Setup progress' => __('Setup progress', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: setup step name */
+            '%s — done. Review this step.' => __('%s — done. Review this step.', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: setup step name */
+            '%s — not done. Set it up.' => __('%s — not done. Set it up.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Set up' => __('Set up', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Waiting for you' => __('Waiting for you', 'softminal-b2b-wholesale-for-woocommerce'),
+            'B2B sales' => __('B2B sales', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: 1: number of days in the range, 2: sales total of the earlier period */
+            'vs the %1$s days before (%2$s)' => __('vs the %1$s days before (%2$s)', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of days in the selected range */
+            'No sales in the %s days before to compare with.' => __('No sales in the %s days before to compare with.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Orders' => __('Orders', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Average order' => __('Average order', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Buying customers' => __('Buying customers', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Export CSV' => __('Export CSV', 'softminal-b2b-wholesale-for-woocommerce'),
             'No B2B sales in this range.' => __('No B2B sales in this range.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Top buyers' => __('Top buyers', 'softminal-b2b-wholesale-for-woocommerce'),
+            '1 order' => __('1 order', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of orders */
+            '%s orders' => __('%s orders', 'softminal-b2b-wholesale-for-woocommerce'),
             'No B2B buyers in this range.' => __('No B2B buyers in this range.', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Needs attention' => __('Needs attention', 'softminal-b2b-wholesale-for-woocommerce'),
             'Customers by group' => __('Customers by group', 'softminal-b2b-wholesale-for-woocommerce'),
-            /* translators: 1: number of groups, 2: number of price rules */
-            '%1$s groups · %2$s price rules' => __('%1$s groups · %2$s price rules', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Manage groups' => __('Manage groups', 'softminal-b2b-wholesale-for-woocommerce'),
             'No customer groups yet.' => __('No customer groups yet.', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Applications by status' => __('Applications by status', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Background jobs' => __('Background jobs', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Review' => __('Review', 'softminal-b2b-wholesale-for-woocommerce'),
             'Scheduled tasks are unavailable' => __('Scheduled tasks are unavailable', 'softminal-b2b-wholesale-for-woocommerce'),
             'WooCommerce’s task scheduler isn’t running, so cleanup and (in Pro) statements and reminders won’t fire. This usually means WooCommerce is inactive.' => __('WooCommerce’s task scheduler isn’t running, so cleanup and (in Pro) statements and reminders won’t fire. This usually means WooCommerce is inactive.', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Scheduled' => __('Scheduled', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Not scheduled' => __('Not scheduled', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %s: date/time of the last cleanup run */
             'Last cleanup: %s' => __('Last cleanup: %s', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Quick actions' => __('Quick actions', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Applications waiting for approval' => __('Applications waiting for approval', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Quotes waiting for your reply' => __('Quotes waiting for your reply', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Quote messages awaiting a reply' => __('Quote messages awaiting a reply', 'softminal-b2b-wholesale-for-woocommerce'),
-            /* translators: %s: number of accounts (singular) */
-            'Overdue on %s account' => __('Overdue on %s account', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: 1: background job name, 2: date and time of its next run */
+            '%1$s: next run %2$s' => __('%1$s: next run %2$s', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: background job name */
+            '%s: scheduled' => __('%s: scheduled', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: background job name */
+            '%s: not scheduled' => __('%s: not scheduled', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: link label */
+            '%s (opens in a new tab)' => __('%s (opens in a new tab)', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Get support' => __('Get support', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Applications to review' => __('Applications to review', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Quotes waiting for you' => __('Quotes waiting for you', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Unanswered quote messages' => __('Unanswered quote messages', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %s: number of accounts (plural) */
             'Overdue on %s accounts' => __('Overdue on %s accounts', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Last 7 days' => __('Last 7 days', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Last 30 days' => __('Last 30 days', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Last 90 days' => __('Last 90 days', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of accounts (singular) */
+            'Overdue on %s account' => __('Overdue on %s account', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of applications */
+            '%s approved' => __('%s approved', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of applications */
+            '%s pending' => __('%s pending', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of applications */
+            '%s rejected' => __('%s rejected', 'softminal-b2b-wholesale-for-woocommerce'),
+            '7 days' => __('7 days', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Custom' => __('Custom', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Rank' => __('Rank', 'softminal-b2b-wholesale-for-woocommerce'),
         ];
     }
 
@@ -363,6 +398,7 @@ class TranslationStrings
     private static function approvals(): array
     {
         return [
+            'Orders over a spend limit wait here.' => __('Orders over a spend limit wait here.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Order approvals' => __('Order approvals', 'softminal-b2b-wholesale-for-woocommerce'),
             'Orders held by a spend limit or approval chain. Approve to send the buyer a payment link, or reject to release the reserved stock.' => __('Orders held by a spend limit or approval chain. Approve to send the buyer a payment link, or reject to release the reserved stock.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Order approvals are a Pro feature' => __('Order approvals are a Pro feature', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -404,7 +440,6 @@ class TranslationStrings
             'Hide the entire catalog from anyone who isn’t an approved B2B customer' => __('Hide the entire catalog from anyone who isn’t an approved B2B customer', 'softminal-b2b-wholesale-for-woocommerce'),
             'Or make only these categories B2B-only' => __('Or make only these categories B2B-only', 'softminal-b2b-wholesale-for-woocommerce'),
             'Select categories' => __('Select categories', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Save private-store settings' => __('Save private-store settings', 'softminal-b2b-wholesale-for-woocommerce'),
             'Per-group access' => __('Per-group access', 'softminal-b2b-wholesale-for-woocommerce'),
             'No customer groups yet' => __('No customer groups yet', 'softminal-b2b-wholesale-for-woocommerce'),
             'Group' => __('Group', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -431,6 +466,55 @@ class TranslationStrings
     }
 
     /**
+     * Cart discounts screen (views/CartDiscounts.vue), G3.
+     *
+     * @return array<string, string>
+     */
+    private static function cartDiscounts(): array
+    {
+        return [
+            'Cart discounts' => __('Cart discounts', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Discounts that grow with the order' => __('Discounts that grow with the order', 'softminal-b2b-wholesale-for-woocommerce'),
+            'New cart discount' => __('New cart discount', 'softminal-b2b-wholesale-for-woocommerce'),
+            'All discounts' => __('All discounts', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Discount' => __('Discount', 'softminal-b2b-wholesale-for-woocommerce'),
+            'No cart discounts yet' => __('No cart discounts yet', 'softminal-b2b-wholesale-for-woocommerce'),
+            'For example “5% off orders over $1,000”.' => __('For example “5% off orders over $1,000”.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Add your first discount' => __('Add your first discount', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Needs Pro: several tiers, or a discount by item count or weight.' => __('Needs Pro: several tiers, or a discount by item count or weight.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Edit cart discount' => __('Edit cart discount', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Shown to the buyer as the discount line in the cart. Leave empty for “B2B discount”.' => __('Shown to the buyer as the discount line in the cart. Leave empty for “B2B discount”.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'e.g. Volume discount' => __('e.g. Volume discount', 'softminal-b2b-wholesale-for-woocommerce'),
+            'All B2B customers' => __('All B2B customers', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Based on' => __('Based on', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Cart subtotal' => __('Cart subtotal', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Number of items' => __('Number of items', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Cart weight' => __('Cart weight', 'softminal-b2b-wholesale-for-woocommerce'),
+            '% off' => __('% off', 'softminal-b2b-wholesale-for-woocommerce'),
+            'amount' => __('amount', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Remove tier' => __('Remove tier', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Add tier' => __('Add tier', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Several tiers are a Pro feature.' => __('Several tiers are a Pro feature.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Discount is active' => __('Discount is active', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Applies to B2B customers only, never to retail shoppers or guests. Free gift items don’t count.' => __('Applies to B2B customers only, never to retail shoppers or guests. Free gift items don’t count.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Save discount' => __('Save discount', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Cart subtotal from' => __('Cart subtotal from', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Items from' => __('Items from', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: weight unit, e.g. kg */
+            'Weight from (%s)' => __('Weight from (%s)', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of items */
+            '%s items' => __('%s items', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: 1: discount such as 5% or $20, 2: where the tier starts, e.g. $1,000 or 50 items */
+            '%1$s off from %2$s' => __('%1$s off from %2$s', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Move this discount to the Trash?' => __('Move this discount to the Trash?', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Carts stop getting this discount straight away.' => __('Carts stop getting this discount straight away.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Moved to the Trash.' => __('Moved to the Trash.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Restored.' => __('Restored.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Delete this discount permanently?' => __('Delete this discount permanently?', 'softminal-b2b-wholesale-for-woocommerce'),
+        ];
+    }
+
+    /**
      * Buy X get Y screen (views/Bogo.vue).
      *
      * @return array<string, string>
@@ -438,6 +522,15 @@ class TranslationStrings
     private static function bogo(): array
     {
         return [
+            'All deals' => __('All deals', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Move this deal to the Trash?' => __('Move this deal to the Trash?', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Deal moved to the Trash.' => __('Deal moved to the Trash.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Deal restored.' => __('Deal restored.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Delete this deal permanently?' => __('Delete this deal permanently?', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Deal deleted permanently.' => __('Deal deleted permanently.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'For example “buy 10, get 2 free”.' => __('For example “buy 10, get 2 free”.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'The higher number wins when two deals target the same product.' => __('The higher number wins when two deals target the same product.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'No deals match these filters' => __('No deals match these filters', 'softminal-b2b-wholesale-for-woocommerce'),
             'Buy X, get Y' => __('Buy X, get Y', 'softminal-b2b-wholesale-for-woocommerce'),
             'Reward bulk orders with free or discounted units — the reward is added to the cart automatically when a buyer hits the quantity.' => __('Reward bulk orders with free or discounted units — the reward is added to the cart automatically when a buyer hits the quantity.', 'softminal-b2b-wholesale-for-woocommerce'),
             'New deal' => __('New deal', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -670,6 +763,9 @@ class TranslationStrings
     private static function groups(): array
     {
         return [
+            'Show prices' => __('Show prices', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Store setting' => __('Store setting', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Text after the price' => __('Text after the price', 'softminal-b2b-wholesale-for-woocommerce'),
             'Customer groups' => __('Customer groups', 'softminal-b2b-wholesale-for-woocommerce'),
             'A group is a set of customers who get the same pricing — for example your wholesale buyers.' => __('A group is a set of customers who get the same pricing — for example your wholesale buyers.', 'softminal-b2b-wholesale-for-woocommerce'),
             'New group' => __('New group', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -771,6 +867,8 @@ class TranslationStrings
     private static function netTerms(): array
     {
         return [
+            'Hide “pay on account” while a company has a past-due invoice.' => __('Hide “pay on account” while a company has a past-due invoice.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Overdue' => __('Overdue', 'softminal-b2b-wholesale-for-woocommerce'),
             'Net terms & credit' => __('Net terms & credit', 'softminal-b2b-wholesale-for-woocommerce'),
             'Let trusted companies buy on account and pay later. Balances are read straight from an append-only ledger, so what you chase always equals what they owe.' => __('Let trusted companies buy on account and pay later. Balances are read straight from an append-only ledger, so what you chase always equals what they owe.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Net terms are a Pro feature' => __('Net terms are a Pro feature', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -928,6 +1026,30 @@ class TranslationStrings
     private static function priceRules(): array
     {
         return [
+            'When more than one rule at the same level fits, the higher “Priority” number breaks the tie; if they match, the bigger discount wins. Rules are checked live, so adding a product to a discounted category applies its price straight away.' => __('When more than one rule at the same level fits, the higher “Priority” number breaks the tie; if they match, the bigger discount wins. Rules are checked live, so adding a product to a discounted category applies its price straight away.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Import CSV' => __('Import CSV', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Marketplace pricing is available' => __('Marketplace pricing is available', 'softminal-b2b-wholesale-for-woocommerce'),
+            'You’re on a Dokan marketplace. When you add a rule, pick the “A vendor” scope to price a whole vendor’s catalogue at once.' => __('You’re on a Dokan marketplace. When you add a rule, pick the “A vendor” scope to price a whole vendor’s catalogue at once.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Which vendor?' => __('Which vendor?', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Choose a vendor' => __('Choose a vendor', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Import price rules' => __('Import price rules', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Importing price rules from a CSV is part of Pro. Exporting is free.' => __('Importing price rules from a CSV is part of Pro. Exporting is free.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Start from an export: edit rows, or add rows with an empty id. Rules not in the file are left alone.' => __('Start from an export: edit rows, or add rows with an empty id. Rules not in the file are left alone.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Choose a CSV file' => __('Choose a CSV file', 'softminal-b2b-wholesale-for-woocommerce'),
+            'to add' => __('to add', 'softminal-b2b-wholesale-for-woocommerce'),
+            'to update' => __('to update', 'softminal-b2b-wholesale-for-woocommerce'),
+            'unchanged' => __('unchanged', 'softminal-b2b-wholesale-for-woocommerce'),
+            '1 row will be skipped' => __('1 row will be skipped', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of rows */
+            '%s rows will be skipped' => __('%s rows will be skipped', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: line number in the CSV file */
+            'Line %s' => __('Line %s', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of rules to add or update */
+            'Import %s changes' => __('Import %s changes', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Imported.' => __('Imported.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'The higher number wins when two rules overlap.' => __('The higher number wins when two rules overlap.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Choose a group' => __('Choose a group', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Choose which customer group this rule is for.' => __('Choose which customer group this rule is for.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Price rules' => __('Price rules', 'softminal-b2b-wholesale-for-woocommerce'),
             'Rules decide what each group pays for your products.' => __('Rules decide what each group pays for your products.', 'softminal-b2b-wholesale-for-woocommerce'),
             'New price rule' => __('New price rule', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1014,6 +1136,31 @@ class TranslationStrings
     private static function quantityRules(): array
     {
         return [
+            'Order rules for one group need Pro. Without it only the all-customers rule applies.' => __('Order rules for one group need Pro. Without it only the all-customers rule applies.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Needs Pro' => __('Needs Pro', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Order rules for one group are a Pro feature. Leave this empty to set the rule for all customers.' => __('Order rules for one group are a Pro feature. Leave this empty to set the rule for all customers.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Minimum order value' => __('Minimum order value', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Maximum order value' => __('Maximum order value', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Minimum items' => __('Minimum items', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Maximum items' => __('Maximum items', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of items */
+            'at least %s items' => __('at least %s items', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of items */
+            'at most %s items' => __('at most %s items', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: a list of limits, e.g. "at least $100, at most 50 items" */
+            'Orders must be %s.' => __('Orders must be %s.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Checked on the cart and checkout. Order values are before tax and shipping; free gift items don’t count.' => __('Checked on the cart and checkout. Order values are before tax and shipping; free gift items don’t count.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Quantity rule restored.' => __('Quantity rule restored.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Quantity rule deleted permanently.' => __('Quantity rule deleted permanently.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Sell in packs (“cases of 6”) or set a trade minimum.' => __('Sell in packs (“cases of 6”) or set a trade minimum.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Leave empty for everyone.' => __('Leave empty for everyone.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Target deleted' => __('Target deleted', 'softminal-b2b-wholesale-for-woocommerce'),
+            'What this rule targeted was deleted, so it no longer applies to anything.' => __('What this rule targeted was deleted, so it no longer applies to anything.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Imported from your previous plugin. Order-value minimums are kept but not applied at checkout yet.' => __('Imported from your previous plugin. Order-value minimums are kept but not applied at checkout yet.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Not enforced' => __('Not enforced', 'softminal-b2b-wholesale-for-woocommerce'),
+            'No effect' => __('No effect', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: minimum order value */
+            'Order total of at least %s.' => __('Order total of at least %s.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Order quantities' => __('Order quantities', 'softminal-b2b-wholesale-for-woocommerce'),
             'Set how much of a product someone has to buy — a minimum, a maximum, or a pack size.' => __('Set how much of a product someone has to buy — a minimum, a maximum, or a pack size.', 'softminal-b2b-wholesale-for-woocommerce'),
             'New quantity rule' => __('New quantity rule', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1073,6 +1220,7 @@ class TranslationStrings
     private static function quotes(): array
     {
         return [
+            'Deleted customer' => __('Deleted customer', 'softminal-b2b-wholesale-for-woocommerce'),
             'Quotes' => __('Quotes', 'softminal-b2b-wholesale-for-woocommerce'),
             'Requests for quote from your buyers. Offer line prices with an expiry, negotiate in the thread, and turn an accepted quote into an order at the agreed prices.' => __('Requests for quote from your buyers. Offer line prices with an expiry, negotiate in the thread, and turn an accepted quote into an order at the agreed prices.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Quotes are a Pro feature' => __('Quotes are a Pro feature', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1091,7 +1239,7 @@ class TranslationStrings
             'Quote #%s' => __('Quote #%s', 'softminal-b2b-wholesale-for-woocommerce'),
             'Product' => __('Product', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %1$s: quantity, %2$s: the buyer's current price per unit */
-            'Qty %1$s · their price %2$s' => __('Qty %1$s · their price %2$s', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Qty %1$s, their price %2$s' => __('Qty %1$s, their price %2$s', 'softminal-b2b-wholesale-for-woocommerce'),
             'Your offer (each)' => __('Your offer (each)', 'softminal-b2b-wholesale-for-woocommerce'),
             'No line items on this quote.' => __('No line items on this quote.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Offer expires' => __('Offer expires', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1136,6 +1284,8 @@ class TranslationStrings
     private static function registrations(): array
     {
         return [
+            'Approved applicants join' => __('Approved applicants join', 'softminal-b2b-wholesale-for-woocommerce'),
+            'The default group (Settings)' => __('The default group (Settings)', 'softminal-b2b-wholesale-for-woocommerce'),
             'Trade applications' => __('Trade applications', 'softminal-b2b-wholesale-for-woocommerce'),
             'People who applied for a wholesale account. They see normal retail prices until you approve them.' => __('People who applied for a wholesale account. They see normal retail prices until you approve them.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Waiting' => __('Waiting', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1196,7 +1346,6 @@ class TranslationStrings
             'If VIES is unavailable' => __('If VIES is unavailable', 'softminal-b2b-wholesale-for-woocommerce'),
             'Charge tax until confirmed (safer)' => __('Charge tax until confirmed (safer)', 'softminal-b2b-wholesale-for-woocommerce'),
             'Grant reverse charge provisionally' => __('Grant reverse charge provisionally', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Save VAT settings' => __('Save VAT settings', 'softminal-b2b-wholesale-for-woocommerce'),
             'Check a VAT number' => __('Check a VAT number', 'softminal-b2b-wholesale-for-woocommerce'),
             'e.g. DE123456789' => __('e.g. DE123456789', 'softminal-b2b-wholesale-for-woocommerce'),
             'Check' => __('Check', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1398,6 +1547,9 @@ class TranslationStrings
     private static function settingsGeneral(): array
     {
         return [
+            'Leave empty to show “Log in to see prices”. Basic HTML is allowed.' => __('Leave empty to show “Log in to see prices”. Basic HTML is allowed.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Pre-selected in the approve dialog.' => __('Pre-selected in the approve dialog.', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Only shows when your store charges tax.' => __('Only shows when your store charges tax.', 'softminal-b2b-wholesale-for-woocommerce'),
             'General' => __('General', 'softminal-b2b-wholesale-for-woocommerce'),
             'Shop-wide options for how B2B pricing behaves.' => __('Shop-wide options for how B2B pricing behaves.', 'softminal-b2b-wholesale-for-woocommerce'),
             'Save changes' => __('Save changes', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1457,6 +1609,8 @@ class TranslationStrings
     private static function nav(): array
     {
         return [
+            'Setup' => __('Setup', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Help' => __('Help', 'softminal-b2b-wholesale-for-woocommerce'),
             'Dashboard' => __('Dashboard', 'softminal-b2b-wholesale-for-woocommerce'),
             'Setup progress and what needs attention' => __('Setup progress and what needs attention', 'softminal-b2b-wholesale-for-woocommerce'),
             'Inbox' => __('Inbox', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1622,6 +1776,13 @@ class TranslationStrings
             'ruleLabel'  => __('Order rules:', 'softminal-b2b-wholesale-for-woocommerce'),
             'quantity'   => __('Quantity', 'softminal-b2b-wholesale-for-woocommerce'),
             'total'      => __('Total', 'softminal-b2b-wholesale-for-woocommerce'),
+            'unitPrice'  => __('Unit price', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: option name, e.g. Medium */
+            'decrease'   => __('Fewer %s', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: option name, e.g. Medium */
+            'increase'   => __('More %s', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %d: number of units */
+            'addCount'   => __('Add %d to cart', 'softminal-b2b-wholesale-for-woocommerce'),
             'outOfStock' => __('Out of stock', 'softminal-b2b-wholesale-for-woocommerce'),
             'addToCart'  => __('Add all to cart', 'softminal-b2b-wholesale-for-woocommerce'),
             'adding'     => __('Adding…', 'softminal-b2b-wholesale-for-woocommerce'),
@@ -1686,13 +1847,13 @@ class TranslationStrings
             'from'              => __('From', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %s: minimum order quantity */
             'minHint'           => __('Min %s', 'softminal-b2b-wholesale-for-woocommerce'),
-            /* translators: %s: quantity step, e.g. ×6 */
-            'stepHint'          => __('×%s', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: pack size, e.g. 6 */
+            'stepHint'          => __('Packs of %s', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %s: percentage saved, e.g. 20% */
             'savePercent'       => __('Save %s', 'softminal-b2b-wholesale-for-woocommerce'),
             'nothingSelected'   => __('No products selected yet', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: 1: product count, 2: item count */
-            'selectedSummary'   => __('%1$s · %2$s', 'softminal-b2b-wholesale-for-woocommerce'),
+            'selectedSummary'   => __('%1$s, %2$s', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %d: number of distinct products (singular) */
             'productOne'        => __('%d product', 'softminal-b2b-wholesale-for-woocommerce'),
             /* translators: %d: number of distinct products (plural) */
@@ -1808,7 +1969,7 @@ class TranslationStrings
             'Reopen' => __('Reopen', 'softminal-b2b-wholesale-for-woocommerce'),
             'Mark resolved' => __('Mark resolved', 'softminal-b2b-wholesale-for-woocommerce'),
             'Write a reply…' => __('Write a reply…', 'softminal-b2b-wholesale-for-woocommerce'),
-            'Enter to send · Shift+Enter for a new line' => __('Enter to send · Shift+Enter for a new line', 'softminal-b2b-wholesale-for-woocommerce'),
+            'Enter to send, Shift+Enter for a new line' => __('Enter to send, Shift+Enter for a new line', 'softminal-b2b-wholesale-for-woocommerce'),
             'Send reply' => __('Send reply', 'softminal-b2b-wholesale-for-woocommerce'),
             'Refresh' => __('Refresh', 'softminal-b2b-wholesale-for-woocommerce'),
             'New messages' => __('New messages', 'softminal-b2b-wholesale-for-woocommerce'),

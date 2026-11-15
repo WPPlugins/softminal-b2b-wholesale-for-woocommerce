@@ -86,6 +86,13 @@ class TaxToggle
      */
     private static function configuredDefault(): string
     {
+        // A group's own setting (G5) wins over the store-wide B2B one.
+        $groupMode = Context::forUser()->taxDisplay();
+
+        if ($groupMode !== '') {
+            return $groupMode;
+        }
+
         $mode = (string) Settings::get('tax_display_b2b', '');
 
         return in_array($mode, ['incl', 'excl'], true) ? $mode : '';

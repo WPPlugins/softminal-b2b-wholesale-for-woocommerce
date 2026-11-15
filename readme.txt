@@ -4,7 +4,7 @@ Tags: wholesale, b2b, wholesale pricing, woocommerce wholesale, bulk order
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -40,7 +40,7 @@ Softminal B2B Suite is built around a **single pricing pipeline**, so every disc
 
 ### 🚀 Key features
 
-* **💲 Customer group pricing** — put buyers into groups and set percentage, amount-off or fixed prices per group, product, category, tag or quantity band.
+* **💲 Customer group pricing** — put buyers into groups and set percentage, amount-off or fixed prices per group, product, category, tag or quantity band. Give any price rule or Buy X, get Y deal optional start and end dates to run a promotion or a new price list on schedule. Export every price rule (including customer-specific prices) to a CSV spreadsheet, and with Pro import changes back, previewed before anything is saved.
 * **🔒 Hidden prices / login to see prices** — hide prices and the add-to-cart button from guests, or require an approved trade account before wholesale pricing appears.
 * **📝 Trade registration & approval** — build registration forms with a drag-and-drop builder: your own business fields (company, VAT/tax ID, phone, address), file uploads and conditional fields, several forms for different audiences, spam protection, an approval queue and email notifications.
 * **🏢 Company accounts** — give a business one shared account: several colleagues, roles for who can buy and who approves, and per-account spend limits.
@@ -48,16 +48,21 @@ Softminal B2B Suite is built around a **single pricing pipeline**, so every disc
 * **🧾 Request a quote (RFQ)** — let buyers build a quote basket and negotiate; an accepted quote converts straight to an order.
 * **📬 Buyer messaging** — customers message you from their account and you reply from one unified Inbox where general questions and quote negotiations live together, each thread flagged when it needs you. Basic buyer↔merchant messaging is free.
 * **📦 Minimum order quantity (MOQ), maximum & pack quantities** — enforce a minimum order quantity per product (and, with Pro, per category), plus maximum and pack (step) sizes, shown clearly at the shop, cart and checkout.
+* **🧾 Order minimums & maximums** — set a minimum or maximum order value and item count for the whole order, for all customers (with Pro, per customer group), checked on the cart and the block checkout.
 * **⚡ Bulk order form** — a fast order pad your buyers can use to add many products at once, plus quick order by SKU or CSV.
+* **🧮 Variation order grid** — with Pro, B2B buyers order a variable product from one grid instead of picking options one at a time: a Size × Color table, or quick rows for a single option, with arrow-key navigation and paste straight from a spreadsheet.
+* **📊 Quantity price tables** — with Pro, product pages show each B2B buyer their own quantity price breaks ("10+ $4.50 each") and an "add N more to pay less" progress bar, always matching what the cart charges.
+* **🛒 Cart discounts** — reward bigger B2B orders with a discount on the whole cart ("5% off orders over $1,000"), with a "spend $X more" nudge in the cart. With Pro, add several tiers and base them on item count or weight.
 * **🎁 Buy X, get Y** — reward bulk orders with free or discounted units, from a product or a category, as the same item, a different gift or the cheapest in the cart.
-* **🔁 Reorder & purchase lists** — one-click "order again" from a past order, and saved purchase lists buyers can reorder in one click from My Account.
-* **🏷️ Savings badge & price display** — show B2B customers how much they save, add your own text after B2B prices ("per case", "ex. VAT") and choose whether B2B prices show with or without VAT.
+* **🔁 Reorder & purchase lists** — one-click "order again" from a past order, and saved purchase lists buyers can reorder in one click from My Account. With Pro, buyers can share a list with their company so colleagues reorder from it too.
+* **🏷️ Savings badge & price display** — show B2B customers how much they save, add your own text after B2B prices ("per case", "ex. VAT") and choose whether B2B prices show with or without VAT, for the whole store or per customer group.
+* **🩺 Store check** — the dashboard and WordPress Site Health point out B2B setups that look fine but don't work: customers in a group with no prices, rules aimed at deleted products, duplicate quantity rules, a sign-up nobody can reach — each with a link to fix it.
 * **👀 View as customer** — preview the shop exactly as a specific customer, a group or a guest sees it, and see why any price is what it is with the Price Explainer.
 * **🧮 Purchase order numbers** and an **ex/inc VAT price toggle** at checkout.
 * **📄 PDF invoices** — generate clean PDF invoices, choose from ready-made and premium designs (with your own watermark and fonts), download from the order screen or My Account, and attach them to order emails automatically.
 * **🇪🇺 Tax exemption & EU VAT (VIES)** — mark customers or groups tax-exempt and validate EU VAT numbers against VIES.
 * **🚚 Role-gated payment & shipping** — show or hide payment gateways and shipping methods per group (for example, wholesale = pay on account only).
-* **👁️ Private catalogue** — hide categories from selected groups across the shop, search and direct links for a members-only or hybrid store.
+* **👁️ Private catalogue** — hide categories or single products from selected groups, or mark a product B2B-only or retail-only, across the shop, search and direct links for a members-only or hybrid store.
 * **🧭 Safe-Preview migration** — import your customer groups, users and price rules from B2BKing, Wholesale Suite or WholesaleX. Every import runs as a preview first, nothing changes until you choose Import, the source plugin can stay switched off, and it's safe to run again.
 * **🏪 Multivendor (Dokan)** — run B2B on a Dokan marketplace: vendor-scoped wholesale pricing, per-vendor invoices, marketplace trade registration and cross-vendor bulk ordering, with a "B2B Pricing" tab in each vendor's dashboard. Via the free **Softminal B2B for Dokan** add-on (requires Pro).
 * **📇 FluentCRM integration** — sync trade customers into FluentCRM tagged with their group and application status, start automations when an application arrives or is approved or a customer changes tier, segment campaigns by B2B group, and use B2B merge tags in emails. With Pro, B2B companies become FluentCRM companies, and quotes, overdue invoices, held orders and credit limits trigger automations too. Optional, off until you switch it on.
@@ -78,7 +83,7 @@ Price, quantity and buy-X-get-Y rules apply across translations (WPML and Polyla
 
 The free plugin already gives you customer-group wholesale pricing, hidden prices, trade registration and approval, quantity rules, a bulk order form, buy-X-get-Y, reorder, PO numbers, the ex/inc VAT toggle, basic buyer messaging and AI Connect for groups, price rules, customers and applications.
 
-Advanced modules — **company accounts, net terms & credit, request-a-quote, category-level quantity rules, VIES VAT validation, private catalogue, role-gated methods, premium invoice designs, the webhooks API and AI Connect for companies, quotes and credit** — are part of the [Pro add-on](https://b2bsuitewp.com).
+Advanced modules — **company accounts, net terms & credit, request-a-quote, category-level quantity rules, the variation order grid, quantity price tables, shared company purchase lists, VIES VAT validation, private catalogue, role-gated methods, premium invoice designs, the webhooks API and AI Connect for companies, quotes and credit** — are part of the [Pro add-on](https://b2bsuitewp.com).
 
 **🕑 24/7 priority support.** Questions never wait for business hours — our team is available around the clock, and Pro customers get priority responses. [Get support](https://support.softminal.com) any time.
 
@@ -212,6 +217,25 @@ No data is sent to either provider unless you enable it and add its keys.
 
 == Changelog ==
 
+= 1.5.0 (15 Nov, 2026) =
+* New: cart discounts by order size, like "5% off over $1,000", with a "Spend $X more" note. Pro adds tiers and item-count or weight rules.
+* New: minimum and maximum order value and item count. Pro sets them per group.
+* New: start and end dates for price rules and Buy X, get Y deals.
+* New: show prices with or without VAT, plus a price suffix, per group.
+* New: export price rules to CSV. Pro imports them back, with a preview.
+* New: Store check finds setups that don't work and links to the fix.
+* New: a registration form can add approved applicants to its own group.
+* New: Trash for quantity rules and Buy X, get Y deals.
+* Improved: a simpler dashboard with one date range for the whole page.
+* Improved: a compact bulk ordering matrix for one-option products (Pro).
+* Improved: a cleaner admin, with help text behind info icons.
+* Improved: the bulk order form shows "Packs of 5" and "—" for empty rows.
+* Fixed: guests could add variable products when add-to-cart was hidden.
+* Fixed: the registration form could ask for name and email twice.
+* Fixed: a clearer "Log in" message on the bulk order page for guests.
+* Fixed: "&amp;" in category names and missing currency signs.
+* Fixed: admin screens kept the old scroll position and tab title.
+
 = 1.4.1 (11 Nov, 2026) =
 * Fixed: "Show B2B customers how much they save" now shows a "Save 20%" badge next to B2B prices. The setting was saved but not shown.
 * Fixed: "Text after the price" now appears after B2B prices (for example "per case"). The setting was saved but not shown.
@@ -315,6 +339,9 @@ No data is sent to either provider unless you enable it and add its keys.
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+Adds cart discounts, order limits, scheduled rules, CSV export and a store check. Imported order minimums are paused once; switch them on under Order quantities.
 
 = 1.4.1 =
 Fixes the savings badge and price suffix settings, and adds a B2B VAT display choice. No database changes. Pro users: update Pro to 1.4.1 too, so category quantity rules are enforced.

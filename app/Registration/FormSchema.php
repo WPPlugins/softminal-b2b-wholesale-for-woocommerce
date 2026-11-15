@@ -93,9 +93,57 @@ class FormSchema
         }
 
         $rows = isset($schema['rows']) && is_array($schema['rows']) ? $schema['rows'] : [];
-        $schema['rows'] = array_merge(self::accountRows(), $rows);
+
+        // A form saved before the account fields existed often has its own
+        // "Email" and "Name" fields. Adopt those as the account fields instead
+        // of prepending a second email and name, which asked applicants for the
+        // same thing twice. Mirrored in the builder's useFormSchema.js.
+        $adoptedEmail = false;
+        $hasFirstName = self::findField($schema, 'first_name') !== null;
+
+        foreach ($rows as $r => $row) {
+            foreach ((array) ($row['fields'] ?? []) as $f => $field) {
+                if (!$adoptedEmail && ($field['type'] ?? '') === 'email') {
+                    $rows[$r]['fields'][$f]['key']      = 'user_email';
+                    $rows[$r]['fields'][$f]['required'] = true;
+                    $rows[$r]['fields'][$f]['locked']   = true;
+                    $adoptedEmail = true;
+                } elseif (!$hasFirstName && ($field['type'] ?? '') === 'text' && self::isNameField($field)) {
+                    $rows[$r]['fields'][$f]['key']      = 'first_name';
+                    $rows[$r]['fields'][$f]['required'] = true;
+                    $hasFirstName = true;
+                }
+            }
+        }
+
+        $prepend = [];
+        foreach (self::accountRows() as $accountRow) {
+            if ($accountRow['id'] === 'row_account_name' && $hasFirstName) {
+                continue;
+            }
+            if ($accountRow['id'] === 'row_account_email' && $adoptedEmail) {
+                continue;
+            }
+            $prepend[] = $accountRow;
+        }
+
+        $schema['rows'] = array_merge($prepend, $rows);
 
         return $schema;
+    }
+
+    /**
+     * A single free-text "Name" / "Full name" / "Your name" field.
+     *
+     * @param array<string, mixed> $field
+     */
+    private static function isNameField(array $field): bool
+    {
+        $key   = strtolower((string) ($field['key'] ?? ''));
+        $label = strtolower(trim((string) ($field['label'] ?? '')));
+
+        return in_array($key, ['name', 'full_name', 'fullname', 'your_name'], true)
+            || (bool) preg_match('/^(full |your |contact )?name$/', $label);
     }
 
     private static bool $booted = false;

@@ -179,6 +179,27 @@ class Context
     }
 
     /**
+     * The group's own tax display ('incl' or 'excl'), or '' to use the
+     * store's B2B setting.
+     */
+    public function taxDisplay(): string
+    {
+        $mode = (string) ($this->groupSettings['tax_display'] ?? '');
+
+        return in_array($mode, ['incl', 'excl'], true) ? $mode : '';
+    }
+
+    /**
+     * The group's own price suffix, or null to use the store's.
+     */
+    public function priceSuffix(): ?string
+    {
+        $suffix = trim((string) ($this->groupSettings['price_suffix'] ?? ''));
+
+        return $suffix !== '' ? $suffix : null;
+    }
+
+    /**
      * Part of the price cache key, so two different buyers can never share a
      * cached price.
      */

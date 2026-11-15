@@ -76,7 +76,7 @@ class FeedbackController extends Controller
     {
         $endpoint = defined('SMB2B_FEEDBACK_ENDPOINT')
             ? SMB2B_FEEDBACK_ENDPOINT
-            : 'https://admin.softminal.com/wp-json/softminal/v1/feedback';
+            : 'https://softminal.com/wp-json/softminal/v1/feedback';
 
         /**
          * Filters the deactivation-feedback endpoint URL.

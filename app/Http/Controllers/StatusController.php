@@ -26,6 +26,8 @@ class StatusController extends Controller
         return $this->success([
             'setup'  => $this->setup(),
             'health' => Scheduler::health(),
+            // The store check (P7): problems that make rules or sign-up not work.
+            'checks' => \SoftminalB2B\Support\HealthCheck::run(),
             'stats'  => $this->stats(),
             'review' => ReviewPrompt::payload(),
         ]);
@@ -163,30 +165,7 @@ class StatusController extends Controller
      */
     private function registrationPageId(): ?int
     {
-        $query = new \WP_Query([
-            'post_type'      => 'page',
-            'post_status'    => 'publish',
-            'posts_per_page' => 1,
-            'fields'         => 'ids',
-            's'              => 'smb2b_registration',
-            'no_found_rows'  => true,
-        ]);
-
-        if (!empty($query->posts)) {
-            return (int) $query->posts[0];
-        }
-
-        // Block markup search — the shortcode `s` above misses the block.
-        $block = new \WP_Query([
-            'post_type'      => 'page',
-            'post_status'    => 'publish',
-            'posts_per_page' => 1,
-            'fields'         => 'ids',
-            's'              => 'smb2b/registration-form',
-            'no_found_rows'  => true,
-        ]);
-
-        return !empty($block->posts) ? (int) $block->posts[0] : null;
+        return \SoftminalB2B\Support\HealthCheck::registrationPageId();
     }
 
     /**

@@ -127,7 +127,7 @@ class StorefrontController extends Controller
                 'added'      => $added,
                 'skipped'    => $skipped,
                 'cart_count' => WC()->cart->get_cart_contents_count(),
-                'cart_total' => (float) WC()->cart->get_cart_contents_total(),
+                'cart_total' => WC()->cart->get_cart_contents_count() > 0 ? (float) WC()->cart->get_cart_contents_total() : 0.0,
                 'cart_url'   => wc_get_cart_url(),
             ],
             sprintf(
@@ -216,7 +216,7 @@ class StorefrontController extends Controller
             'added'      => $added,
             'results'    => $results,
             'cart_count' => WC()->cart->get_cart_contents_count(),
-            'cart_total' => (float) WC()->cart->get_cart_contents_total(),
+            'cart_total' => WC()->cart->get_cart_contents_count() > 0 ? (float) WC()->cart->get_cart_contents_total() : 0.0,
             'cart_url'   => wc_get_cart_url(),
         ]);
     }

@@ -21,12 +21,16 @@ if (!defined('ABSPATH')) {
  * @property int|null    $max_qty
  * @property int|null    $step_qty
  * @property string|null $min_order_value
+ * @property string|null $max_order_value
  * @property bool        $active
  */
 class QuantityRule extends Model
 {
     protected $table = 'quantity_rules';
     protected $timestamps = true;
+
+    /** Deleting a rule moves it to the Trash (DB 1.11.0); forceDelete() removes it. */
+    protected $softDeletes = true;
 
     protected $fillable = [
         'group_id',
@@ -36,6 +40,7 @@ class QuantityRule extends Model
         'max_qty',
         'step_qty',
         'min_order_value',
+        'max_order_value',
         'active',
         // Nullable rule ownership (DB 1.8.0) — see PriceRule; used by the Dokan
         // bridge's vendor self-service (Phase 5). Admin rules leave them null.
@@ -63,6 +68,35 @@ class QuantityRule extends Model
      * bridge active, never in Free.
      */
     public const SCOPE_VENDOR = 'vendor';
+
+    /**
+     * Move the rule to the Trash — except a marketplace vendor's own rule,
+     * which is removed outright, as for price rules (Decision 37): the Dokan
+     * bridge reads vendor rules with its own query, and vendors have no Trash.
+     */
+    public function delete()
+    {
+        if ($this->scope === self::SCOPE_VENDOR) {
+            return $this->forceDelete();
+        }
+
+        return parent::delete();
+    }
+
+    /**
+     * Refused while the rule's group is itself in the Trash: a live rule on a
+     * trashed group would apply to nobody. Restore the group instead.
+     */
+    public function restore()
+    {
+        $groupId = (int) $this->group_id;
+
+        if ($groupId > 0 && !Group::find($groupId) && Group::findWithTrashed($groupId)) {
+            return false;
+        }
+
+        return parent::restore();
+    }
 
     /**
      * Every scope the schema understands. Category, global and vendor are Pro —

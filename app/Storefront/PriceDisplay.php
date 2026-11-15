@@ -115,7 +115,8 @@ class PriceDisplay
 
     private static function suffix(): string
     {
-        return trim((string) Settings::get('price_display_suffix', ''));
+        // A group's own suffix (G5) wins over the store-wide one.
+        return Context::forUser()->priceSuffix() ?? trim((string) Settings::get('price_display_suffix', ''));
     }
 
     /**

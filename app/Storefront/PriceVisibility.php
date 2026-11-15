@@ -37,6 +37,15 @@ class PriceVisibility
         // one, including Blocks, so this single filter covers the lot.
         add_filter('woocommerce_is_purchasable', [self::class, 'filterPurchasable'], 99, 2);
 
+        // Variations run their own check (woocommerce_variation_is_purchasable,
+        // not the filter above), and the variable add-to-cart form never asks
+        // the parent. Without these two, a guest could still pick a size and
+        // add a variable product they can't see the price of.
+        add_filter('woocommerce_variation_is_purchasable', [self::class, 'filterPurchasable'], 99, 2);
+        add_action('woocommerce_variable_add_to_cart', [self::class, 'maybeRemoveVariableAddToCart'], 1);
+
+        add_action('wp_enqueue_scripts', [self::class, 'enqueueStyles']);
+
         // Leak 1: schema.org markup embeds the price in the page as JSON-LD.
         add_filter('woocommerce_structured_data_product', [self::class, 'filterStructuredData'], 99, 2);
 
@@ -108,11 +117,19 @@ class PriceVisibility
          */
         $custom = (string) apply_filters('smb2b_hidden_price_message', $custom);
 
-        if (trim($custom) !== '') {
-            return '<span class="smb2b-price-hidden">' . wp_kses_post($custom) . '</span>';
-        }
-
         $accountUrl = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('myaccount') : '';
+
+        if (trim($custom) !== '') {
+            $safe = wp_kses_post($custom);
+
+            // A custom message with no link of its own would be a dead end, so
+            // the whole message links to the account page (log in / apply).
+            if ($accountUrl && stripos($safe, '<a ') === false) {
+                return sprintf('<a class="smb2b-price-hidden" href="%s">%s</a>', esc_url($accountUrl), $safe);
+            }
+
+            return '<span class="smb2b-price-hidden">' . $safe . '</span>';
+        }
 
         $text = __('Log in to see prices', 'softminal-b2b-wholesale-for-woocommerce');
 
@@ -134,6 +151,38 @@ class PriceVisibility
     public static function filterPurchasable($purchasable, $product)
     {
         return self::hideAddToCart() ? false : $purchasable;
+    }
+
+    /**
+     * The message sits where the price normally is, so it inherits the theme's
+     * large, bold price type and shouted across the product page. Set it as
+     * ordinary body-size text instead.
+     */
+    public static function enqueueStyles(): void
+    {
+        if (is_admin() || !self::isHidden()) {
+            return;
+        }
+
+        $css = '.smb2b-price-hidden{display:inline-block;font-size:.9375rem;font-weight:500;line-height:1.45;letter-spacing:normal}';
+
+        wp_register_style('smb2b-price-visibility', false, [], SMB2B_VERSION);
+        wp_enqueue_style('smb2b-price-visibility');
+        wp_add_inline_style('smb2b-price-visibility', $css);
+    }
+
+    /**
+     * Drop the variable product's size/colour picker and add-to-cart button
+     * when guests may not buy. Simple products already lose their button via
+     * the purchasable filter; the variable template does not check it.
+     */
+    public static function maybeRemoveVariableAddToCart(): void
+    {
+        // Runs first on the variable form's own action, so it works however the
+        // theme arranges the product summary (Astra, for one, reorders it).
+        if (self::hideAddToCart()) {
+            remove_action('woocommerce_variable_add_to_cart', 'woocommerce_variable_add_to_cart', 30);
+        }
     }
 
     /**

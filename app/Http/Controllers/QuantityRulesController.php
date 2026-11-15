@@ -12,6 +12,7 @@ use SoftminalB2B\Http\Controllers\Concerns\VendorOwnedRules;
 use SoftminalB2B\Models\Group;
 use SoftminalB2B\Models\QuantityRule;
 use SoftminalB2B\Support\Tier;
+use SoftminalB2B\Support\Trash;
 
 class QuantityRulesController extends Controller
 {
@@ -21,11 +22,31 @@ class QuantityRulesController extends Controller
     {
         $page    = max(1, (int) $request->get_param('page'));
         $perPage = min(100, max(1, (int) ($request->get_param('per_page') ?: 20)));
+        $trashed = (bool) $request->get_param('trashed');
 
         // Server-side pagination: the whole table is no longer pulled into memory
         // and sliced on the client — only the current page is fetched and hydrated.
         // A self-service vendor sees only their own rules; the admin sees all.
-        $result    = $this->scopeToVendor(QuantityRule::query())->orderBy('id', 'DESC')->paginate($perPage, $page);
+        $query = $this->scopeToVendor(QuantityRule::query());
+
+        if ($trashed) {
+            $query = $query->onlyTrashed();
+        }
+
+        // Optional list filters, the same shape as the Price rules screen.
+        $groupId = $request->get_param('group_id');
+
+        if ($groupId !== null && $groupId !== '') {
+            $query = $query->andWhere('group_id', '=', (int) $groupId);
+        }
+
+        $active = $request->get_param('active');
+
+        if ($active !== null && $active !== '') {
+            $query = $query->andWhere('active', '=', (int) (bool) $active);
+        }
+
+        $result    = $query->orderBy($trashed ? 'deleted_at' : 'id', 'DESC')->paginate($perPage, $page);
         $pageRules = $result['data'];
 
         // Batch the labels for the page: group names in one whereIn, and the
@@ -36,17 +57,31 @@ class QuantityRulesController extends Controller
 
         $rules = [];
         foreach ($pageRules as $rule) {
-            $rules[] = $this->present($rule, $groups);
+            $row = $this->present($rule, $groups);
+
+            if ($trashed) {
+                $row['trashed_at'] = $rule->deleted_at;
+                $row['purges_at']  = Trash::purgesAt($rule->deleted_at);
+            }
+
+            $rules[] = $row;
         }
 
-        return $this->success([
-            'rules'    => $rules,
-            'total'    => (int) $result['meta']['total'],
-            'page'     => (int) $result['meta']['current_page'],
-            'per_page' => (int) $result['meta']['per_page'],
-            'scopes'   => $this->scopeOptions(),
-            'tier'     => Tier::toArray(),
-        ]);
+        $data = [
+            'rules'       => $rules,
+            'total'       => (int) $result['meta']['total'],
+            'page'        => (int) $result['meta']['current_page'],
+            'per_page'    => (int) $result['meta']['per_page'],
+            'scopes'      => $this->scopeOptions(),
+            'tier'        => Tier::toArray(),
+            'trash_count' => $this->scopeToVendor(QuantityRule::query())->onlyTrashed()->count(),
+        ];
+
+        if ($trashed) {
+            $data['retention_days'] = Trash::retentionDays();
+        }
+
+        return $this->success($data);
     }
 
     /**
@@ -124,6 +159,7 @@ class QuantityRulesController extends Controller
         $labels = [
             QuantityRule::SCOPE_PRODUCT  => __('One product', 'softminal-b2b-wholesale-for-woocommerce'),
             QuantityRule::SCOPE_CATEGORY => __('A category', 'softminal-b2b-wholesale-for-woocommerce'),
+            QuantityRule::SCOPE_GLOBAL   => __('The whole order', 'softminal-b2b-wholesale-for-woocommerce'),
         ];
 
         $free    = QuantityRule::freeScopes();
@@ -133,7 +169,9 @@ class QuantityRulesController extends Controller
             $options[] = [
                 'value' => $value,
                 'label' => $label,
-                'pro'   => !in_array($value, $free, true),
+                // The whole-order scope is free for all customers; a per-group
+                // order rule needs Pro (checked on save).
+                'pro'   => $value !== QuantityRule::SCOPE_GLOBAL && !in_array($value, $free, true),
             ];
         }
 
@@ -175,7 +213,7 @@ class QuantityRulesController extends Controller
             return $this->notFound(__('That quantity rule no longer exists.', 'softminal-b2b-wholesale-for-woocommerce'));
         }
 
-        $validated = $this->validateRule($request);
+        $validated = $this->validateRule($request, (int) $rule->id);
 
         if (is_string($validated)) {
             return $this->error($validated, 422);
@@ -199,21 +237,77 @@ class QuantityRulesController extends Controller
             return $this->notFound(__('That quantity rule no longer exists.', 'softminal-b2b-wholesale-for-woocommerce'));
         }
 
-        $rule->delete();
+        // A vendor's own rule is removed outright (Decision 37); every other
+        // rule goes to the Trash.
+        $isVendorRule = $rule->scope === QuantityRule::SCOPE_VENDOR;
+
+        if (!$rule->delete()) {
+            return $this->error(__('The quantity rule could not be deleted. Please try again.', 'softminal-b2b-wholesale-for-woocommerce'), 500);
+        }
+
         $this->flush();
 
-        return $this->success(null, __('Quantity rule deleted.', 'softminal-b2b-wholesale-for-woocommerce'));
+        return $this->success(
+            null,
+            $isVendorRule
+                ? __('Quantity rule deleted.', 'softminal-b2b-wholesale-for-woocommerce')
+                : __('Quantity rule moved to the Trash.', 'softminal-b2b-wholesale-for-woocommerce')
+        );
+    }
+
+    public function restore(\WP_REST_Request $request, $params = [])
+    {
+        $rule = QuantityRule::findWithTrashed((int) ($params['id'] ?? 0));
+
+        if (!$rule || !$rule->trashed() || !$this->mayManageRule($rule)) {
+            return $this->notFound(__('That quantity rule is not in the Trash.', 'softminal-b2b-wholesale-for-woocommerce'));
+        }
+
+        if (!$rule->restore()) {
+            return $this->error(__('This rule belongs to a group that is in the Trash. Restore the group first.', 'softminal-b2b-wholesale-for-woocommerce'), 409);
+        }
+
+        $this->flush();
+
+        return $this->success(
+            ['rule' => $this->present(QuantityRule::find((int) $rule->id))],
+            __('Quantity rule restored.', 'softminal-b2b-wholesale-for-woocommerce')
+        );
+    }
+
+    /**
+     * Permanently delete a rule that is already in the Trash.
+     */
+    public function forceDestroy(\WP_REST_Request $request, $params = [])
+    {
+        $rule = QuantityRule::findWithTrashed((int) ($params['id'] ?? 0));
+
+        if (!$rule || !$rule->trashed() || !$this->mayManageRule($rule)) {
+            return $this->notFound(__('That quantity rule is not in the Trash.', 'softminal-b2b-wholesale-for-woocommerce'));
+        }
+
+        if (!$rule->forceDelete()) {
+            return $this->error(__('The quantity rule could not be deleted. Please try again.', 'softminal-b2b-wholesale-for-woocommerce'), 500);
+        }
+
+        $this->flush();
+
+        return $this->success(null, __('Quantity rule deleted permanently.', 'softminal-b2b-wholesale-for-woocommerce'));
     }
 
     /**
      * @return array<string, mixed>|string
      */
-    private function validateRule(\WP_REST_Request $request)
+    private function validateRule(\WP_REST_Request $request, int $ignoreId = 0)
     {
         $scope = sanitize_key((string) $request->get_param('scope')) ?: QuantityRule::SCOPE_PRODUCT;
 
         if (!in_array($scope, QuantityRule::scopes(), true)) {
             return __('Choose what this rule applies to.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        if ($scope === QuantityRule::SCOPE_GLOBAL) {
+            return $this->validateOrderRule($request, $ignoreId);
         }
 
         if (!Tier::isPro() && !in_array($scope, QuantityRule::freeScopes(), true)) {
@@ -307,8 +401,85 @@ class QuantityRulesController extends Controller
             'max_qty'         => $max,
             'step_qty'        => $step,
             'min_order_value' => null,
+            'max_order_value' => null,
             'active'          => $request->get_param('active') === null ? 1 : (int) (bool) $request->get_param('active'),
         ];
+    }
+
+    /**
+     * A whole-order rule: minimum/maximum order value and item count, for all
+     * customers (free) or one group (Pro). One live rule per group, so the
+     * buyer never has to guess which of two applies.
+     *
+     * @return array<string, mixed>|string
+     */
+    private function validateOrderRule(\WP_REST_Request $request, int $ignoreId)
+    {
+        $groupId = $request->get_param('group_id');
+        $groupId = ($groupId === null || $groupId === '' || (int) $groupId === 0) ? null : (int) $groupId;
+
+        if ($groupId !== null && !Group::find($groupId)) {
+            return __('That customer group no longer exists.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        if ($groupId !== null && !Tier::isPro()) {
+            return __('Order rules for one group are part of Pro. The free version sets one order rule for all customers.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        $minValue = $this->optionalMoney($request->get_param('min_order_value'));
+        $maxValue = $this->optionalMoney($request->get_param('max_order_value'));
+        $minItems = $this->optionalInt($request->get_param('min_qty'));
+        $maxItems = $this->optionalInt($request->get_param('max_qty'));
+
+        if ($minValue === null && $maxValue === null && $minItems === null && $maxItems === null) {
+            return __('Set at least one of minimum order value, maximum order value, minimum items or maximum items.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        if (($minValue !== null && $minValue <= 0) || ($maxValue !== null && $maxValue <= 0)) {
+            return __('Order values must be more than zero.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        if ($minValue !== null && $maxValue !== null && $maxValue < $minValue) {
+            return __('The maximum order value must be higher than the minimum.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        if (($minItems !== null && $minItems < 1) || ($maxItems !== null && $maxItems < 1)) {
+            return __('Item counts must be at least 1.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        if ($minItems !== null && $maxItems !== null && $maxItems < $minItems) {
+            return __('The maximum number of items must be higher than the minimum.', 'softminal-b2b-wholesale-for-woocommerce');
+        }
+
+        $query = QuantityRule::where('scope', QuantityRule::SCOPE_GLOBAL);
+        $query = $groupId === null ? $query->whereNull('group_id') : $query->andWhere('group_id', '=', $groupId);
+
+        foreach ($query->get() as $existing) {
+            if ((int) $existing->id !== $ignoreId) {
+                return __('There is already an order rule for these customers. Edit that rule instead.', 'softminal-b2b-wholesale-for-woocommerce');
+            }
+        }
+
+        return [
+            'scope'           => QuantityRule::SCOPE_GLOBAL,
+            'object_id'       => 0,
+            'group_id'        => $groupId,
+            'min_qty'         => $minItems,
+            'max_qty'         => $maxItems,
+            'step_qty'        => null,
+            'min_order_value' => $minValue,
+            'max_order_value' => $maxValue,
+            'active'          => $request->get_param('active') === null ? 1 : (int) (bool) $request->get_param('active'),
+        ];
+    }
+
+    private function optionalMoney($value): ?float
+    {
+        if ($value === null || $value === '' || $value === false) {
+            return null;
+        }
+
+        return round((float) wc_format_decimal((string) $value), 4);
     }
 
     private function optionalInt($value): ?int
@@ -359,7 +530,37 @@ class QuantityRulesController extends Controller
             'max_qty'      => $rule->max_qty === null ? null : (int) $rule->max_qty,
             'step_qty'     => $rule->step_qty === null ? null : (int) $rule->step_qty,
             'active'       => (bool) $rule->active,
+            // Whole-order rules: order value limits (base currency, before
+            // tax and shipping); the item limits use min_qty / max_qty.
+            'min_order_value'      => $rule->min_order_value === null ? null : (float) $rule->min_order_value,
+            'min_order_value_html' => $rule->min_order_value === null
+                ? null
+                : html_entity_decode(wp_strip_all_tags(wc_price((float) $rule->min_order_value)), ENT_QUOTES, 'UTF-8'),
+            'max_order_value'      => $rule->max_order_value === null ? null : (float) $rule->max_order_value,
+            'max_order_value_html' => $rule->max_order_value === null
+                ? null
+                : html_entity_decode(wp_strip_all_tags(wc_price((float) $rule->max_order_value)), ENT_QUOTES, 'UTF-8'),
+            // A per-group order rule only applies with Pro.
+            'enforced'     => !($scope === QuantityRule::SCOPE_GLOBAL && $gid !== null && !Tier::isPro()),
+            // The product or category the rule targets is gone, so the rule
+            // can never match anything again.
+            'orphaned'     => $this->isOrphaned($scope, $objectId),
         ];
+    }
+
+    private function isOrphaned(string $scope, int $objectId): bool
+    {
+        if ($scope === QuantityRule::SCOPE_PRODUCT) {
+            return !($objectId && wc_get_product($objectId));
+        }
+
+        if ($scope === QuantityRule::SCOPE_CATEGORY) {
+            $term = $objectId ? get_term($objectId, 'product_cat') : null;
+
+            return !$term || is_wp_error($term);
+        }
+
+        return false;
     }
 
     /**
@@ -371,7 +572,7 @@ class QuantityRulesController extends Controller
             $term = $objectId ? get_term($objectId, 'product_cat') : null;
 
             return ($term && !is_wp_error($term))
-                ? $term->name
+                ? html_entity_decode($term->name, ENT_QUOTES, 'UTF-8')
                 : __('(deleted category)', 'softminal-b2b-wholesale-for-woocommerce');
         }
 

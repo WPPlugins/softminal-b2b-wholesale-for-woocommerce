@@ -192,6 +192,9 @@ class PriceRulePresenter
             'max_qty'     => $rule->max_qty === null ? null : (int) $rule->max_qty,
             'priority'    => (int) $rule->priority,
             'active'      => (bool) $rule->active,
+            'starts_on'   => $rule->starts_on ?: null,
+            'ends_on'     => $rule->ends_on ?: null,
+            'schedule'    => \SoftminalB2B\Support\Schedule::state($rule),
         ];
     }
 
@@ -209,7 +212,7 @@ class PriceRulePresenter
             case PriceRule::SCOPE_CATEGORY:
             case PriceRule::SCOPE_TAG:
                 $term = get_term($objectId);
-                return ($term && !is_wp_error($term)) ? $term->name : __('(deleted term)', 'softminal-b2b-wholesale-for-woocommerce');
+                return ($term && !is_wp_error($term)) ? html_entity_decode($term->name, ENT_QUOTES, 'UTF-8') : __('(deleted term)', 'softminal-b2b-wholesale-for-woocommerce');
 
             case PriceRule::SCOPE_CUSTOMER:
                 $user = get_userdata($objectId);

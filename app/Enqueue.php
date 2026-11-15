@@ -103,6 +103,7 @@ class Enqueue {
                 // left|right|left_space|right_space — so a price input can place
                 // the symbol on the side the store already uses for prices.
                 'currencyPos' => get_option('woocommerce_currency_pos', 'left'),
+                'currencyDecimals' => function_exists('wc_get_price_decimals') ? (int) wc_get_price_decimals() : 2,
                 // The nav badges Pro screens, so it needs the tier before the
                 // first paint. Individual endpoints already return this, but
                 // waiting on one would make the badges pop in after render.

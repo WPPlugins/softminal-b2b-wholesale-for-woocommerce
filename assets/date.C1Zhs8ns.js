@@ -1,0 +1,1 @@
+var e=e=>{let t=String(e),n=/^\d{4}-\d{2}-\d{2}$/.test(t)?new Date(t+`T00:00:00`):new Date(t.replace(` `,`T`));return Number.isNaN(n.getTime())?null:n},t=t=>{if(!t)return`—`;let n=e(t);return n?n.toLocaleDateString([],{dateStyle:`medium`}):String(t)},n=t=>{if(!t)return`—`;let n=e(t);return n?n.toLocaleString([],{dateStyle:`medium`,timeStyle:`short`}):String(t)};export{n,t};

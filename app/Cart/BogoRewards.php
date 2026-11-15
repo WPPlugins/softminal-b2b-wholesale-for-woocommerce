@@ -595,6 +595,11 @@ class BogoRewards
         foreach ($rules as $rule) {
             $ruleGroup = $rule->group_id === null ? null : (int) $rule->group_id;
 
+            // Outside its start/end dates a deal doesn't apply (DB 1.12.0).
+            if (!\SoftminalB2B\Support\Schedule::isLive($rule)) {
+                continue;
+            }
+
             if ($ruleGroup === null || $ruleGroup === $groupId) {
                 $applicable[] = $rule;
             }

@@ -89,8 +89,9 @@ class BulkOrderForm
         // PREVIEW must see exactly what a guest sees.
         if (!is_user_logged_in() || ViewAsCustomer::isGuestPreview()) {
             return self::notice(
-                __('Please log in to use the bulk order form.', 'softminal-b2b-wholesale-for-woocommerce'),
-                function_exists('wc_get_page_permalink') ? wc_get_page_permalink('myaccount') : ''
+                __('Log in to your trade account to order in bulk.', 'softminal-b2b-wholesale-for-woocommerce'),
+                function_exists('wc_get_page_permalink') ? wc_get_page_permalink('myaccount') : '',
+                __('Log in', 'softminal-b2b-wholesale-for-woocommerce')
             );
         }
 
@@ -270,9 +271,13 @@ class BulkOrderForm
             return ['count' => 0, 'total' => 0.0, 'url' => ''];
         }
 
+        $count = (int) WC()->cart->get_cart_contents_count();
+
         return [
-            'count' => (int) WC()->cart->get_cart_contents_count(),
-            'total' => (float) WC()->cart->get_cart_contents_total(),
+            'count' => $count,
+            // The stored total can be stale (session totals not recalculated
+            // after the cart emptied), which showed "0 items  $960.00".
+            'total' => $count > 0 ? (float) WC()->cart->get_cart_contents_total() : 0.0,
             'url'   => function_exists('wc_get_cart_url') ? wc_get_cart_url() : '',
         ];
     }
@@ -336,16 +341,22 @@ class BulkOrderForm
         ));
     }
 
-    private static function notice(string $message, string $url): string
+    /**
+     * A short message, plus one action in the theme's own button style. The
+     * sentence used to be the button itself, which read as a big banner.
+     */
+    private static function notice(string $message, string $url, string $action = ''): string
     {
-        if ($url !== '') {
-            return sprintf(
-                '<div class="smb2b-bulk__login"><a class="button" href="%s">%s</a></div>',
+        $html = '<p class="smb2b-bulk__login-text">' . esc_html($message) . '</p>';
+
+        if ($url !== '' && $action !== '') {
+            $html .= sprintf(
+                '<p><a class="button smb2b-bulk__login-btn" href="%s" style="text-decoration:none">%s</a></p>',
                 esc_url($url),
-                esc_html($message)
+                esc_html($action)
             );
         }
 
-        return '<div class="smb2b-bulk__login">' . esc_html($message) . '</div>';
+        return '<div class="smb2b-bulk__login">' . $html . '</div>';
     }
 }

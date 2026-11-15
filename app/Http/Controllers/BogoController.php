@@ -10,7 +10,9 @@ use SoftminalB2B\Cart\BogoRewards;
 use SoftminalB2B\Compat\Multilingual;
 use SoftminalB2B\Models\BogoRule;
 use SoftminalB2B\Models\Group;
+use SoftminalB2B\Support\Schedule;
 use SoftminalB2B\Support\Tier;
+use SoftminalB2B\Support\Trash;
 
 /**
  * Admin CRUD for buy-X-get-Y promotions.
@@ -25,10 +27,30 @@ class BogoController extends Controller
     {
         $page    = max(1, (int) $request->get_param('page'));
         $perPage = min(100, max(1, (int) ($request->get_param('per_page') ?: 20)));
+        $trashed = (bool) $request->get_param('trashed');
 
         // Server-side pagination: only the current page is fetched, not the whole
         // bogo_rules table sliced on the client.
-        $result    = BogoRule::query()->orderBy('id', 'DESC')->paginate($perPage, $page);
+        $query = BogoRule::query();
+
+        if ($trashed) {
+            $query = $query->onlyTrashed();
+        }
+
+        // Optional list filters, the same shape as the Price rules screen.
+        $groupId = $request->get_param('group_id');
+
+        if ($groupId !== null && $groupId !== '') {
+            $query = $query->andWhere('group_id', '=', (int) $groupId);
+        }
+
+        $active = $request->get_param('active');
+
+        if ($active !== null && $active !== '') {
+            $query = $query->andWhere('active', '=', (int) (bool) $active);
+        }
+
+        $result    = $query->orderBy($trashed ? 'deleted_at' : 'id', 'DESC')->paginate($perPage, $page);
         $pageRules = $result['data'];
 
         // Batch the labels for the page: group names in one whereIn, and the
@@ -40,10 +62,17 @@ class BogoController extends Controller
 
         $rules = [];
         foreach ($pageRules as $rule) {
-            $rules[] = $this->present($rule, $groups);
+            $row = $this->present($rule, $groups);
+
+            if ($trashed) {
+                $row['trashed_at'] = $rule->deleted_at;
+                $row['purges_at']  = Trash::purgesAt($rule->deleted_at);
+            }
+
+            $rules[] = $row;
         }
 
-        return $this->success([
+        $data = [
             'rules'         => $rules,
             'total'         => (int) $result['meta']['total'],
             'page'          => (int) $result['meta']['current_page'],
@@ -52,7 +81,14 @@ class BogoController extends Controller
             'reward_types'  => $this->rewardTypeOptions(),
             'reward_scopes' => $this->rewardScopeOptions(),
             'tier'          => Tier::toArray(),
-        ]);
+            'trash_count'   => BogoRule::query()->onlyTrashed()->count(),
+        ];
+
+        if ($trashed) {
+            $data['retention_days'] = Trash::retentionDays();
+        }
+
+        return $this->success($data);
     }
 
     /**
@@ -170,10 +206,53 @@ class BogoController extends Controller
             return $this->notFound(__('That deal no longer exists.', 'softminal-b2b-wholesale-for-woocommerce'));
         }
 
-        $rule->delete();
+        if (!$rule->delete()) {
+            return $this->error(__('The deal could not be deleted. Please try again.', 'softminal-b2b-wholesale-for-woocommerce'), 500);
+        }
+
         $this->flush();
 
-        return $this->success(null, __('Deal deleted.', 'softminal-b2b-wholesale-for-woocommerce'));
+        return $this->success(null, __('Deal moved to the Trash.', 'softminal-b2b-wholesale-for-woocommerce'));
+    }
+
+    public function restore(\WP_REST_Request $request, $params = [])
+    {
+        $rule = BogoRule::findWithTrashed((int) ($params['id'] ?? 0));
+
+        if (!$rule || !$rule->trashed()) {
+            return $this->notFound(__('That deal is not in the Trash.', 'softminal-b2b-wholesale-for-woocommerce'));
+        }
+
+        if (!$rule->restore()) {
+            return $this->error(__('This deal belongs to a group that is in the Trash. Restore the group first.', 'softminal-b2b-wholesale-for-woocommerce'), 409);
+        }
+
+        $this->flush();
+
+        return $this->success(
+            ['rule' => $this->present(BogoRule::find((int) $rule->id))],
+            __('Deal restored.', 'softminal-b2b-wholesale-for-woocommerce')
+        );
+    }
+
+    /**
+     * Permanently delete a deal that is already in the Trash.
+     */
+    public function forceDestroy(\WP_REST_Request $request, $params = [])
+    {
+        $rule = BogoRule::findWithTrashed((int) ($params['id'] ?? 0));
+
+        if (!$rule || !$rule->trashed()) {
+            return $this->notFound(__('That deal is not in the Trash.', 'softminal-b2b-wholesale-for-woocommerce'));
+        }
+
+        if (!$rule->forceDelete()) {
+            return $this->error(__('The deal could not be deleted. Please try again.', 'softminal-b2b-wholesale-for-woocommerce'), 500);
+        }
+
+        $this->flush();
+
+        return $this->success(null, __('Deal deleted permanently.', 'softminal-b2b-wholesale-for-woocommerce'));
     }
 
     /**
@@ -294,7 +373,21 @@ class BogoController extends Controller
             return __('That customer group no longer exists.', 'softminal-b2b-wholesale-for-woocommerce');
         }
 
-        return [
+        // Optional start/end dates, only touched when the request sends them.
+        $dates  = [];
+        $params = $request->get_params();
+
+        if (array_key_exists('starts_on', $params) || array_key_exists('ends_on', $params)) {
+            $schedule = Schedule::fromRequest($params['starts_on'] ?? null, $params['ends_on'] ?? null);
+
+            if (is_string($schedule)) {
+                return $schedule;
+            }
+
+            $dates = ['starts_on' => $schedule[0], 'ends_on' => $schedule[1]];
+        }
+
+        return $dates + [
             'title'         => sanitize_text_field((string) $request->get_param('title')),
             'buy_type'      => $buyType,
             'buy_id'        => $buyId,
@@ -437,6 +530,9 @@ class BogoController extends Controller
             'repeat_reward' => (bool) $rule->repeat_reward,
             'active'        => (bool) $rule->active,
             'priority'      => (int) $rule->priority,
+            'starts_on'     => $rule->starts_on ?: null,
+            'ends_on'       => $rule->ends_on ?: null,
+            'schedule'      => Schedule::state($rule),
             'summary'       => $this->summary($rule),
         ];
     }
@@ -447,7 +543,7 @@ class BogoController extends Controller
             $term = $buyId ? get_term($buyId, 'product_cat') : null;
 
             return ($term && !is_wp_error($term))
-                ? $term->name
+                ? html_entity_decode($term->name, ENT_QUOTES, 'UTF-8')
                 : __('(deleted category)', 'softminal-b2b-wholesale-for-woocommerce');
         }
 
@@ -475,7 +571,7 @@ class BogoController extends Controller
                 /* translators: 1: reward quantity, 2: money amount off */
                 __('%1$d at %2$s off', 'softminal-b2b-wholesale-for-woocommerce'),
                 (int) $rule->reward_qty,
-                wp_strip_all_tags(wc_price((float) $rule->reward_value))
+                html_entity_decode(wp_strip_all_tags(wc_price((float) $rule->reward_value)), ENT_QUOTES, 'UTF-8')
             );
         } else {
             $rewardText = sprintf(

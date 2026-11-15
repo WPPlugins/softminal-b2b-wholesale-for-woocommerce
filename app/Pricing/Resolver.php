@@ -6,6 +6,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use SoftminalB2B\Support\Schedule;
 use SoftminalB2B\Compat\Multilingual;
 use SoftminalB2B\Install;
 use SoftminalB2B\Models\PriceRule;
@@ -375,7 +376,7 @@ class Resolver
         // price (DB 1.10.0).
         $sql = "SELECT id, group_id, scope, object_id, type, value, min_qty, max_qty, priority
                 FROM `{$table}`
-                WHERE active = 1 AND deleted_at IS NULL
+                WHERE active = 1 AND deleted_at IS NULL AND " . Schedule::sqlClause() . "
                   AND (
                         (group_id = %d AND (
                             scope = 'global'
@@ -415,7 +416,7 @@ class Resolver
             return self::$ruleSetMemo[$key];
         }
 
-        $cacheKey = sprintf('smb2b_ruleset:%d:%d:%d', self::version(), (int) $groupId, $userId);
+        $cacheKey = sprintf('smb2b_ruleset:%d:%s:%d:%d', self::version(), Schedule::cacheDay(), (int) $groupId, $userId);
         $cached   = wp_cache_get($cacheKey, self::CACHE_GROUP);
 
         if (is_array($cached)) {
@@ -434,7 +435,7 @@ class Resolver
 
         $sql = "SELECT id, group_id, scope, object_id, type, value, min_qty, max_qty, priority
                 FROM `{$table}`
-                WHERE active = 1 AND deleted_at IS NULL
+                WHERE active = 1 AND deleted_at IS NULL AND " . Schedule::sqlClause() . "
                   AND (group_id = %d OR (scope = 'customer' AND object_id = %d))
                 LIMIT %d";
 
@@ -861,6 +862,17 @@ class Resolver
      * share a group/company segment keep sharing one cached price. Exposed so
      * the variation-prices hash can salt Woo's own cache identically.
      */
+    /**
+     * The cart-level stage: one discount for the whole cart, after every line
+     * has its resolved price (roadmap G3). Null when no cart discount applies.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function cartDiscount(\WC_Cart $cart, ?int $userId = null): ?array
+    {
+        return CartDiscount::forCart($cart, $userId ?? (get_current_user_id() ?: null));
+    }
+
     public static function userSalt(Context $context): int
     {
         $salt = self::hasCustomerRules($context->userId()) ? $context->userId() : 0;
@@ -981,8 +993,9 @@ class Resolver
     private static function cacheKey(int $productId, ?int $variationId, Context $context, int $qty, int $userSalt = 0): string
     {
         return sprintf(
-            'smb2b_price:%d:%d:%d:%d:%s:u%d:%d',
+            'smb2b_price:%d:%s:%d:%d:%d:%s:u%d:%d',
             self::version(),
+            Schedule::cacheDay(),
             (int) Tier::isPro(),
             $productId,
             (int) $variationId,

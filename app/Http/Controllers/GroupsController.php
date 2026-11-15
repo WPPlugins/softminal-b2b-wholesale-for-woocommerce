@@ -130,7 +130,11 @@ class GroupsController extends Controller
         }
 
         if ($request->get_param('settings') !== null) {
-            $attributes['settings'] = $this->sanitizeSettings((array) $request->get_param('settings'));
+            // Merge over what's stored: a client that doesn't know a setting
+            // (an older screen, an integration) must not wipe it.
+            $existing = Group::find($id);
+            $stored   = $existing && is_array($existing->settings) ? $existing->settings : [];
+            $attributes['settings'] = array_merge($stored, $this->sanitizeSettings((array) $request->get_param('settings')));
         }
 
         Group::update($id, $attributes);
@@ -304,10 +308,22 @@ class GroupsController extends Controller
      */
     private function sanitizeSettings(array $settings): array
     {
-        return [
+        $clean = [
             'disallow_coupons' => !empty($settings['disallow_coupons']),
             'description'      => sanitize_text_field((string) ($settings['description'] ?? '')),
         ];
+
+        // Per-group display (G5); only written when sent. '' = use the store's.
+        if (array_key_exists('tax_display', $settings)) {
+            $mode = sanitize_key((string) $settings['tax_display']);
+            $clean['tax_display'] = in_array($mode, ['incl', 'excl'], true) ? $mode : '';
+        }
+
+        if (array_key_exists('price_suffix', $settings)) {
+            $clean['price_suffix'] = substr(sanitize_text_field((string) $settings['price_suffix']), 0, 60);
+        }
+
+        return $clean;
     }
 
     /**

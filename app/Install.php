@@ -32,11 +32,14 @@ class Install
     {
         self::init();
 
+        $previous = (string) get_option(self::VERSION_OPTION, '');
+
         if (!self::createTables()) {
             wp_die(esc_html__('Could not install B2B Suite tables. Please check your error logs.', 'softminal-b2b-wholesale-for-woocommerce'));
         }
 
         self::seedDefaultForm();
+        self::runVersionSteps($previous);
 
         update_option(self::VERSION_OPTION, SMB2B_DB_VERSION);
 
@@ -53,7 +56,9 @@ class Install
      */
     public static function maybeUpgrade(): void
     {
-        if (get_option(self::VERSION_OPTION) === SMB2B_DB_VERSION) {
+        $previous = (string) get_option(self::VERSION_OPTION, '');
+
+        if ($previous === SMB2B_DB_VERSION) {
             return;
         }
 
@@ -62,7 +67,31 @@ class Install
         if (self::createTables()) {
             self::seedDefaultForm();
             self::repairMessageTimestamps();
+            self::runVersionSteps($previous);
             update_option(self::VERSION_OPTION, SMB2B_DB_VERSION);
+        }
+    }
+
+    /**
+     * One-time data steps for an existing install moving past a version.
+     * $previous is empty on a fresh install, where there is nothing to move.
+     */
+    private static function runVersionSteps(string $previous): void
+    {
+        if ($previous === '') {
+            return;
+        }
+
+        // DB 1.12.0 starts enforcing whole-order rules (minimum/maximum order
+        // value and item count). Until now they were stored but never applied
+        // (shown as "Not enforced"), so enforcing existing ones on update
+        // could suddenly block checkouts. Pause them instead; the merchant
+        // switches each one on when ready.
+        if (version_compare($previous, '1.12.0', '<')) {
+            $table = self::tableName('quantity_rules');
+            // $table is a plugin-owned identifier from tableName(), not user input.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+            self::$wpdb->query(self::$wpdb->prepare("UPDATE `{$table}` SET active = 0 WHERE scope = %s", 'global'));
         }
     }
 
@@ -135,6 +164,7 @@ class Install
             'price_rules',
             'quantity_rules',
             'bogo_rules',
+            'cart_discount_rules',
             'companies',
             'company_users',
             'invitations',
@@ -207,6 +237,8 @@ class Install
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
             deleted_at DATETIME NULL,
+            starts_on DATE NULL,
+            ends_on DATE NULL,
             PRIMARY KEY  (id),
             KEY resolution (group_id, scope, object_id, min_qty),
             KEY customer_lookup (scope, object_id),
@@ -226,15 +258,18 @@ class Install
             max_qty INT UNSIGNED NULL,
             step_qty INT UNSIGNED NULL,
             min_order_value DECIMAL(15,4) NULL,
+            max_order_value DECIMAL(15,4) NULL,
             active TINYINT(1) NOT NULL DEFAULT 1,
             owner_id BIGINT UNSIGNED NULL,
             owner_type VARCHAR(20) NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
+            deleted_at DATETIME NULL,
             PRIMARY KEY  (id),
             KEY lookup (group_id, scope, object_id),
             KEY object_id (object_id),
-            KEY owner (owner_type, owner_id)
+            KEY owner (owner_type, owner_id),
+            KEY deleted_at (deleted_at)
         ) {$charset};";
 
         // Added in DB 1.2.0. Buy-X-get-Y promotions (competitive gap feature).
@@ -261,9 +296,34 @@ class Install
             priority INT NOT NULL DEFAULT 0,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
+            deleted_at DATETIME NULL,
+            starts_on DATE NULL,
+            ends_on DATE NULL,
             PRIMARY KEY  (id),
             KEY lookup (active, buy_type, buy_id),
-            KEY group_id (group_id)
+            KEY group_id (group_id),
+            KEY deleted_at (deleted_at)
+        ) {$charset};";
+
+        // Added in DB 1.13.0 (roadmap G3): cart-level discounts. `basis` is
+        // what the tiers measure (subtotal, quantity or weight); `tiers` is a
+        // JSON list of {min, type, value}. group_id NULL = every B2B customer.
+        $sql[] = "CREATE TABLE {$p}cart_discount_rules (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            title VARCHAR(191) NOT NULL DEFAULT '',
+            group_id BIGINT UNSIGNED NULL,
+            basis VARCHAR(20) NOT NULL DEFAULT 'subtotal',
+            tiers LONGTEXT NULL,
+            active TINYINT(1) NOT NULL DEFAULT 1,
+            starts_on DATE NULL,
+            ends_on DATE NULL,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            deleted_at DATETIME NULL,
+            PRIMARY KEY  (id),
+            KEY group_id (group_id),
+            KEY active (active),
+            KEY deleted_at (deleted_at)
         ) {$charset};";
 
         $sql[] = "CREATE TABLE {$p}companies (

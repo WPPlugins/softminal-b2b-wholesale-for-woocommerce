@@ -6,6 +6,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use SoftminalB2B\Support\Schedule;
 use SoftminalB2B\Compat\Multilingual;
 use SoftminalB2B\Install;
 use SoftminalB2B\Models\Concerns\InvalidatesPricing;
@@ -48,6 +49,9 @@ class PriceRule extends Model
         'max_qty',
         'priority',
         'active',
+        // Optional start/end dates (DB 1.12.0), inclusive, site timezone.
+        'starts_on',
+        'ends_on',
         // Nullable rule ownership (DB 1.8.0) — the Dokan bridge stamps a vendor's
         // own rules in Phase 5 self-service; admin-owned rules leave them null.
         'owner_id',
@@ -170,7 +174,28 @@ class PriceRule extends Model
             return __('The maximum quantity must be higher than the minimum.', 'softminal-b2b-wholesale-for-woocommerce');
         }
 
-        return [
+        // Dates are optional and only touched when the input carries them, so
+        // an update that doesn't mention them (e.g. from AI Connect) keeps
+        // the rule's schedule.
+        $dates = [];
+
+        if (array_key_exists('starts_on', $input) || array_key_exists('ends_on', $input)) {
+            $schedule = Schedule::fromRequest($input['starts_on'] ?? null, $input['ends_on'] ?? null);
+
+            if (is_string($schedule)) {
+                return $schedule;
+            }
+
+            // A vendor's rules are read by the Dokan bridge, which doesn't
+            // know about dates; keep them unscheduled.
+            if ($scope === self::SCOPE_VENDOR && ($schedule[0] !== null || $schedule[1] !== null)) {
+                return __('Vendor rules can’t have start or end dates.', 'softminal-b2b-wholesale-for-woocommerce');
+            }
+
+            $dates = ['starts_on' => $schedule[0], 'ends_on' => $schedule[1]];
+        }
+
+        return $dates + [
             'group_id'  => $groupId,
             'scope'     => $scope,
             'object_id' => $scope === self::SCOPE_GLOBAL ? 0 : $objectId,

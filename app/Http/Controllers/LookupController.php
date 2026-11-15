@@ -105,7 +105,7 @@ class LookupController extends Controller
             foreach ($terms as $term) {
                 $results[] = [
                     'id'    => (int) $term->term_id,
-                    'name'  => $term->name,
+                    'name'  => html_entity_decode($term->name, ENT_QUOTES, 'UTF-8'),
                     'count' => (int) $term->count,
                 ];
             }

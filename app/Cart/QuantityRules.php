@@ -121,6 +121,7 @@ class QuantityRules
         // the id is selected; the model layer hydrates and caches the row.
         $sql = "SELECT id FROM `{$table}`
                 WHERE active = 1
+                  AND deleted_at IS NULL
                   AND scope = %s
                   AND object_id IN ({$placeholders})
                   AND (group_id = %d OR group_id IS NULL)

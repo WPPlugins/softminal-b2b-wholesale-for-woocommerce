@@ -60,6 +60,12 @@ class PriceFilters
         // classic both route through this.
         add_action('woocommerce_before_calculate_totals', [self::class, 'applyCartPrices'], self::PRIORITY, 1);
 
+        // Cart-level discount (G3): one negative fee from the resolver's cart
+        // stage. Fees run in both classic and Store API totals.
+        add_action('woocommerce_cart_calculate_fees', [self::class, 'applyCartDiscount'], self::PRIORITY, 1);
+        add_action('woocommerce_before_cart_table', [self::class, 'printNextTierNotice']);
+        add_filter('render_block_woocommerce/cart', [self::class, 'prependNextTierNotice'], 10, 1);
+
         // Coupons are applied after resolution, never inside it (FEATURES A6).
         add_filter('woocommerce_coupon_is_valid', [self::class, 'filterCouponIsValid'], self::PRIORITY, 2);
 
@@ -111,6 +117,7 @@ class PriceFilters
         add_action('deleted_post_meta', $onPriceMeta, 10, 3);
 
         add_action('smb2b_pricing_data_changed', $bump);
+        add_action('smb2b_pricing_data_changed', [\SoftminalB2B\Support\Schedule::class, 'flush']);
     }
 
     /**
@@ -221,7 +228,7 @@ class PriceFilters
         // Match the resolver's per-buyer salt: a customer-scoped rule can change
         // a variation's price, so its owner must not share Woo's cached price set
         // with other buyers in the same group/company segment.
-        $hash['smb2b'] = $context->cacheSegment() . ':u' . Resolver::userSalt($context) . ':v' . Resolver::version();
+        $hash['smb2b'] = $context->cacheSegment() . ':u' . Resolver::userSalt($context) . ':v' . Resolver::version() . ':d' . \SoftminalB2B\Support\Schedule::cacheDay();
 
         return $hash;
     }
@@ -230,6 +237,61 @@ class PriceFilters
      * Cart lines are the only place the real quantity is known, so quantity
      * bands are applied here rather than in the catalogue filters.
      */
+    /**
+     * @param mixed $cart
+     */
+    public static function applyCartDiscount($cart): void
+    {
+        if (self::shouldSkip() || !$cart instanceof \WC_Cart) {
+            return;
+        }
+
+        $discount = Resolver::cartDiscount($cart);
+
+        if ($discount && $discount['amount'] > 0) {
+            // Taxable, so WooCommerce reduces the tax in proportion.
+            $cart->add_fee($discount['label'], -1 * (float) $discount['amount'], true, '');
+        }
+    }
+
+    /** Classic cart: "Spend $X more to get 5% off your order." */
+    public static function printNextTierNotice(): void
+    {
+        $message = self::nextTierMessage();
+
+        if ($message !== '') {
+            wc_print_notice(esc_html($message), 'notice');
+        }
+    }
+
+    /**
+     * Block cart: the same line above the cart block, from the cart as the
+     * page loads.
+     *
+     * @param string $html
+     * @return string
+     */
+    public static function prependNextTierNotice($html)
+    {
+        $message = self::nextTierMessage();
+
+        if ($message === '' || !is_string($html)) {
+            return $html;
+        }
+
+        return '<div class="wc-block-components-notice-banner is-info smb2b-next-tier" role="status"><div class="wc-block-components-notice-banner__content">'
+            . esc_html($message) . '</div></div>' . $html;
+    }
+
+    private static function nextTierMessage(): string
+    {
+        if (self::shouldSkip() || !function_exists('WC') || !WC()->cart) {
+            return '';
+        }
+
+        return CartDiscount::nextTierMessage(WC()->cart, get_current_user_id() ?: null);
+    }
+
     public static function applyCartPrices($cart): void
     {
         if (self::shouldSkip() || !$cart instanceof \WC_Cart) {

@@ -149,6 +149,9 @@ class Menu {
 
             sync();
             window.addEventListener('hashchange', sync);
+            // The SPA router navigates with pushState, which does not fire
+            // `hashchange`; it announces each route change with this event.
+            window.addEventListener('smb2b:route-change', sync);
         })();
         </script>
         <?php

@@ -7,6 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 use SoftminalB2B\Services\Settings;
+use SoftminalB2B\Storefront\ViewAsCustomer;
 use SoftminalB2B\Models\RegistrationForm as RegistrationFormModel;
 use SoftminalB2B\Registration\Fields\FieldTypeRegistry;
 
@@ -247,16 +248,16 @@ class RegistrationForm
             return;
         }
 
-        Applicant::markPending((int) $userId, $business);
+        $usedForm = self::activeForm($formId);
+        Applicant::markPending((int) $userId, $business, $usedForm ? (int) $usedForm->id : 0);
 
         if (Settings::get('registration_auto_approve') === 'yes') {
             // Merchant chose to skip manual review: approve immediately onto the
-            // configured default group (retail if none). approve() fires
-            // `smb2b_registration_approved`, so the applicant gets the approval
-            // email with a set-password link instead of a "we'll review it" one.
-            $defaultGroup = (int) Settings::get('registration_default_group');
-
-            Applicant::approve((int) $userId, $defaultGroup > 0 ? $defaultGroup : null);
+            // form's own group, else the configured default group (retail if
+            // neither). approve() fires `smb2b_registration_approved`, so the
+            // applicant gets the approval email with a set-password link
+            // instead of a "we'll review it" one.
+            Applicant::approve((int) $userId, Applicant::groupForApproval((int) $userId));
         } else {
             // The applicant has no password yet; the welcome email carries a reset
             // link so approval and password setup are one step for them.
@@ -498,6 +499,15 @@ class RegistrationForm
         // logged-in / pending / closed notices so staff always see the fields.
         $previewing = !empty($atts['preview']);
 
+        // Store staff, and anyone using "View shop as: a guest", see the form
+        // itself (submit disabled) instead of the "already signed in" dead end.
+        $staffPreview = !$previewing && is_user_logged_in()
+            && (ViewAsCustomer::isGuestPreview() || current_user_can('manage_woocommerce'));
+
+        if ($staffPreview) {
+            $previewing = true;
+        }
+
         if (!$previewing && is_user_logged_in()) {
             $userId = get_current_user_id();
 
@@ -539,8 +549,13 @@ class RegistrationForm
 
         ob_start();
         include __DIR__ . '/views/form.php';
+        $html = (string) ob_get_clean();
 
-        return (string) ob_get_clean();
+        if ($staffPreview) {
+            $html = self::notice(__('Preview: this is what visitors see. Submitting is turned off while you are signed in.', 'softminal-b2b-wholesale-for-woocommerce'), 'info') . $html;
+        }
+
+        return $html;
     }
 
     /**

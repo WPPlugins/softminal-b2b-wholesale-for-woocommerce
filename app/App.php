@@ -14,6 +14,7 @@ use SoftminalB2B\Integrations\Registry;
 use SoftminalB2B\Framework\Http\Routing\Router;
 use SoftminalB2B\Menu;
 use SoftminalB2B\Cart\BogoRewards;
+use SoftminalB2B\Cart\OrderRules;
 use SoftminalB2B\Cart\QuantityRules;
 use SoftminalB2B\Pricing\PriceFilters;
 use SoftminalB2B\Registration\Emails;
@@ -78,6 +79,7 @@ class App
             PriceFilters::init();
             PriceVisibility::init();
             QuantityRules::init();
+            OrderRules::init();
             BogoRewards::init();
             ViewAsCustomer::init();
             RegistrationForm::init();
@@ -108,5 +110,6 @@ class App
         // Email deliverability guidance (Site Health) — the suite emails
         // invoices/approvals/quotes but never owns delivery.
         MailHealth::init();
+        \SoftminalB2B\Support\HealthCheck::init();
     }
 }

@@ -21,7 +21,7 @@ class DashboardStats
     private const REVENUE_CACHE_KEY = 'smb2b_dashboard_revenue_v3';
     private const REVENUE_CACHE_TTL = 15 * MINUTE_IN_SECONDS;
 
-    private const SALES_CACHE_PREFIX = 'smb2b_sales_';
+    private const SALES_CACHE_PREFIX = 'smb2b_sales_v2_';
     private const SALES_CACHE_TTL    = 5 * MINUTE_IN_SECONDS;
 
     /** Days in each comparison window. */
@@ -157,11 +157,12 @@ class DashboardStats
     }
 
     /**
-     * Daily B2B sales bars and top-spending B2B customers for an arbitrary date
-     * range — powers the two dashboard charts, each with its own range picker.
-     * Not cached: the range is user-driven, so it changes on every request.
+     * Everything the dashboard shows for one date range: the period summary
+     * (total, orders, average order, buying customers) compared with the
+     * equally long period just before it, daily bars for the chart, and the
+     * top-spending B2B customers. Cached briefly per range and member set.
      *
-     * @return array{currency_symbol: string, bars: array<int, array<string, mixed>>, top_buyers: array<int, array<string, mixed>>, has_data: bool}
+     * @return array<string, mixed>
      */
     public static function salesRange(string $start, string $end): array
     {
@@ -183,7 +184,13 @@ class DashboardStats
         $memberIds = Group::allMemberIds();
 
         if (empty($memberIds) || !function_exists('wc_get_orders')) {
-            return ['currency_symbol' => $symbol, 'bars' => [], 'top_buyers' => [], 'has_data' => false];
+            return [
+                'currency_symbol' => $symbol,
+                'bars'            => [],
+                'top_buyers'      => [],
+                'summary'         => self::summary(0.0, 0, 0, 0.0, 0),
+                'has_data'        => false,
+            ];
         }
 
         // Cache the whole result per (day-range × member set). The two dashboard
@@ -200,15 +207,6 @@ class DashboardStats
             return $cached;
         }
 
-        $orders = wc_get_orders([
-            'type'         => 'shop_order',
-            'status'       => ['wc-completed', 'wc-processing'],
-            'customer'     => array_map('strval', $memberIds),
-            'date_created' => $startTs . '...' . $endTs,
-            'limit'        => -1,
-            'return'       => 'objects',
-        ]);
-
         // One bucket per day across the range so gaps plot as zero. A short
         // range is labelled by weekday; a longer one by date, to stay legible.
         $startDay = wp_date('Y-m-d', $startTs);
@@ -216,12 +214,30 @@ class DashboardStats
         $span     = (int) floor(($endTs - $startTs) / DAY_IN_SECONDS) + 1;
         $labelFmt = $span <= 8 ? 'D' : 'M j';
 
+        // The comparison period is the same number of days, ending the day
+        // before this range starts. One query covers both.
+        $priorStartTs = $startTs - $span * DAY_IN_SECONDS;
+
+        $orders = wc_get_orders([
+            'type'         => 'shop_order',
+            'status'       => ['wc-completed', 'wc-processing'],
+            'customer'     => array_map('strval', $memberIds),
+            'date_created' => $priorStartTs . '...' . $endTs,
+            'limit'        => -1,
+            'return'       => 'objects',
+        ]);
+
         $daily = [];
         for ($ts = $startTs; wp_date('Y-m-d', $ts) <= $endDay; $ts += DAY_IN_SECONDS) {
             $daily[wp_date('Y-m-d', $ts)] = ['amount' => 0.0, 'orders' => 0, 'buyers' => []];
         }
 
-        $buyerSpend = [];
+        $buyerSpend  = [];
+        $buyerOrders = [];
+        $total       = 0.0;
+        $count       = 0;
+        $priorTotal  = 0.0;
+        $priorCount  = 0;
 
         foreach ($orders as $order) {
             $created = $order->get_date_created();
@@ -229,19 +245,29 @@ class DashboardStats
                 continue;
             }
 
-            $day = $created->date('Y-m-d');
+            $day         = $created->date('Y-m-d');
+            $orderTotal  = (float) $order->get_total();
+
+            if ($day < $startDay) {
+                $priorTotal += $orderTotal;
+                $priorCount++;
+                continue;
+            }
+
             if (!isset($daily[$day])) {
                 continue;
             }
 
-            $total      = (float) $order->get_total();
             $customerId = (int) $order->get_customer_id();
 
-            $daily[$day]['amount'] += $total;
+            $total += $orderTotal;
+            $count++;
+            $daily[$day]['amount'] += $orderTotal;
             $daily[$day]['orders']++;
             if ($customerId > 0) {
                 $daily[$day]['buyers'][$customerId] = true;
-                $buyerSpend[$customerId] = ($buyerSpend[$customerId] ?? 0.0) + $total;
+                $buyerSpend[$customerId]  = ($buyerSpend[$customerId] ?? 0.0) + $orderTotal;
+                $buyerOrders[$customerId] = ($buyerOrders[$customerId] ?? 0) + 1;
             }
         }
 
@@ -259,8 +285,9 @@ class DashboardStats
         $result = [
             'currency_symbol' => $symbol,
             'bars'            => $bars,
-            'top_buyers'      => self::topBuyers($buyerSpend),
-            'has_data'        => !empty($buyerSpend),
+            'top_buyers'      => self::topBuyers($buyerSpend, $buyerOrders),
+            'summary'         => self::summary($total, $count, count($buyerSpend), $priorTotal, $priorCount),
+            'has_data'        => $count > 0,
             'range_start'     => $startDay,
             'range_end'       => $endDay,
         ];
@@ -273,10 +300,11 @@ class DashboardStats
     /**
      * Top B2B customers by spend for a range, names resolved in one query.
      *
-     * @param array<int, float> $buyerSpend customer id => amount
+     * @param array<int, float> $buyerSpend  customer id => amount
+     * @param array<int, int>   $buyerOrders customer id => order count
      * @return array<int, array<string, mixed>>
      */
-    private static function topBuyers(array $buyerSpend): array
+    private static function topBuyers(array $buyerSpend, array $buyerOrders = []): array
     {
         if (empty($buyerSpend)) {
             return [];
@@ -288,7 +316,8 @@ class DashboardStats
 
         $rows = [];
         foreach ($top as $id => $amount) {
-            $user = $users[$id] ?? null;
+            $user  = $users[$id] ?? null;
+            $group = Group::forUser((int) $id);
             $rows[] = [
                 'id'        => $id,
                 'name'      => $user ? $user->display_name : sprintf(
@@ -296,12 +325,42 @@ class DashboardStats
                     __('Customer #%d', 'softminal-b2b-wholesale-for-woocommerce'),
                     $id
                 ),
+                'company'   => html_entity_decode((string) get_user_meta((int) $id, 'billing_company', true), ENT_QUOTES, 'UTF-8'),
+                'group'     => $group ? (string) $group->name : '',
+                'orders'    => (int) ($buyerOrders[$id] ?? 0),
                 'total'     => round($amount, 2),
                 'formatted' => self::money($amount),
             ];
         }
 
         return $rows;
+    }
+
+    /**
+     * A range's headline figures and how they compare with the period before.
+     * Change percentages are null when the earlier period had nothing to
+     * compare against.
+     *
+     * @return array<string, mixed>
+     */
+    private static function summary(float $total, int $orders, int $buyers, float $priorTotal, int $priorOrders): array
+    {
+        $aov      = $orders > 0 ? $total / $orders : 0.0;
+        $priorAov = $priorOrders > 0 ? $priorTotal / $priorOrders : 0.0;
+
+        return [
+            'total'             => round($total, 2),
+            'formatted'         => self::money($total),
+            'orders'            => $orders,
+            'aov'               => round($aov, 2),
+            'aov_formatted'     => self::money($aov),
+            'buyers'            => $buyers,
+            'prior_total'       => round($priorTotal, 2),
+            'prior_formatted'   => self::money($priorTotal),
+            'change_pct'        => $priorTotal > 0 ? (int) round((($total - $priorTotal) / $priorTotal) * 100) : null,
+            'orders_change_pct' => $priorOrders > 0 ? (int) round((($orders - $priorOrders) / $priorOrders) * 100) : null,
+            'aov_change_pct'    => $priorAov > 0 ? (int) round((($aov - $priorAov) / $priorAov) * 100) : null,
+        ];
     }
 
     /**
@@ -429,7 +488,8 @@ class DashboardStats
 
     /**
      * Past-due credit: the balance owed on accounts that carry at least one
-     * overdue charge. Charges are positive and payments negative, so an
+     * overdue invoice (an order whose charge is not yet paid off after its due
+     * date). Charges are positive and payments negative, so an
      * account's balance is simply SUM(amount). Null when there is no ledger.
      *
      * @return array<string, mixed>
@@ -445,19 +505,33 @@ class DashboardStats
 
         $today = wp_date('Y-m-d');
 
-        // Per account: running balance, and whether any charge is past its due date.
+        // Per account: running balance, and whether any invoice is still unpaid
+        // past its due date. "Overdue" is judged per order (charge net of its
+        // payments and refunds), the same rule Pro's Ledger::hasOverdue() uses
+        // for the Net terms screen and the checkout credit hold — so a charge
+        // that was paid in full never marks the account overdue, and the
+        // dashboard can never disagree with the Net terms list.
         // The table name is passed as a %i identifier placeholder (WP 6.2+), so
         // the whole statement is prepared — no interpolation.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         $rows = $wpdb->get_results(
             $wpdb->prepare(
-                "SELECT account_id,
-                        SUM(amount) AS balance,
-                        MAX(CASE WHEN type = 'debit' AND due_date IS NOT NULL AND due_date < %s THEN 1 ELSE 0 END) AS past_due
-                 FROM %i
-                 GROUP BY account_id",
-                $today,
-                $table
+                "SELECT b.account_id,
+                        b.balance,
+                        CASE WHEN o.account_id IS NULL THEN 0 ELSE 1 END AS past_due
+                 FROM (SELECT account_id, SUM(amount) AS balance FROM %i GROUP BY account_id) b
+                 LEFT JOIN (
+                     SELECT DISTINCT account_id FROM (
+                         SELECT account_id
+                         FROM %i
+                         WHERE order_id IS NOT NULL
+                         GROUP BY account_id, order_id
+                         HAVING SUM(amount) > 0.0001 AND MIN(due_date) < %s
+                     ) per_order
+                 ) o ON o.account_id = b.account_id",
+                $table,
+                $table,
+                $today
             ),
             ARRAY_A
         );

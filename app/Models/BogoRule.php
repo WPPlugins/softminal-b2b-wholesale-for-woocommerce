@@ -36,6 +36,24 @@ class BogoRule extends Model
     protected $table = 'bogo_rules';
     protected $timestamps = true;
 
+    /** Deleting a deal moves it to the Trash (DB 1.11.0); forceDelete() removes it. */
+    protected $softDeletes = true;
+
+    /**
+     * Refused while the deal's group is itself in the Trash: a live deal on a
+     * trashed group would apply to nobody. Restore the group instead.
+     */
+    public function restore()
+    {
+        $groupId = (int) $this->group_id;
+
+        if ($groupId > 0 && !Group::find($groupId) && Group::findWithTrashed($groupId)) {
+            return false;
+        }
+
+        return parent::restore();
+    }
+
     protected $fillable = [
         'title',
         'buy_type',
@@ -50,6 +68,9 @@ class BogoRule extends Model
         'repeat_reward',
         'active',
         'priority',
+        // Optional start/end dates (DB 1.12.0), inclusive, site timezone.
+        'starts_on',
+        'ends_on',
     ];
 
     protected $casts = [

@@ -7,6 +7,8 @@ if (!defined('ABSPATH')) {
 }
 
 use SoftminalB2B\Models\Group;
+use SoftminalB2B\Models\RegistrationForm as RegistrationFormModel;
+use SoftminalB2B\Services\Settings;
 
 /**
  * A B2B applicant: a real WordPress user carrying an approval status and the
@@ -24,6 +26,8 @@ class Applicant
     public const META_APPLIED  = 'smb2b_applied_at';
     public const META_DECIDED  = 'smb2b_decided_at';
     public const META_REASON   = 'smb2b_decision_reason';
+    /** The registration form the applicant used (absent for older applicants). */
+    public const META_FORM     = 'smb2b_registration_form';
 
     public const STATUS_PENDING  = 'pending';
     public const STATUS_APPROVED = 'approved';
@@ -106,15 +110,41 @@ class Applicant
     /**
      * @param array<string, string> $business
      */
-    public static function markPending(int $userId, array $business): void
+    public static function markPending(int $userId, array $business, int $formId = 0): void
     {
         update_user_meta($userId, self::META_STATUS, self::STATUS_PENDING);
         update_user_meta($userId, self::META_BUSINESS, $business);
+
+        if ($formId > 0) {
+            update_user_meta($userId, self::META_FORM, $formId);
+        }
+
         update_user_meta($userId, self::META_APPLIED, current_time('mysql'));
         delete_user_meta($userId, self::META_DECIDED);
         delete_user_meta($userId, self::META_REASON);
 
         self::flushStatusCounts();
+    }
+
+    /**
+     * The group an applicant should join on approval: the group set on the
+     * registration form they used, when it still exists, otherwise the store's
+     * default registration group (Settings). Null means retail pricing.
+     * Applicants from before forms recorded this get the store default, as
+     * they always did.
+     */
+    public static function groupForApproval(int $userId): ?int
+    {
+        $formId = (int) get_user_meta($userId, self::META_FORM, true);
+        $form   = $formId > 0 ? RegistrationFormModel::find($formId) : null;
+
+        if ($form && $form->group_id && Group::find((int) $form->group_id)) {
+            return (int) $form->group_id;
+        }
+
+        $default = (int) Settings::get('registration_default_group');
+
+        return $default > 0 && Group::find($default) ? $default : null;
     }
 
     /**
