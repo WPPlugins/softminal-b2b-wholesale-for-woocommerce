@@ -78,7 +78,9 @@ class Presenter
             'can_convert' => (bool) apply_filters('smb2b_conversation_can_convert', false, $conversation),
             // A quote-anchored thread is the quote's history — not deletable from
             // the inbox (delete the quote instead). Everything else can go.
-            'deletable' => trim((string) $conversation->anchor_type) !== 'quote',
+            // A quote anchor that doesn't belong to the thread's buyer is not
+            // that quote's history, so it stays deletable.
+            'deletable' => trim((string) $conversation->anchor_type) !== 'quote' || !Anchors::trusted($conversation),
         ];
     }
 
@@ -142,6 +144,12 @@ class Presenter
         $id   = (int) $conversation->anchor_id;
 
         if ($type === '' || $id <= 0) {
+            return null;
+        }
+
+        // A quote anchor is only shown (and enriched with the quote's status and
+        // total) when the quote belongs to this thread's buyer or their company.
+        if (!Anchors::trusted($conversation)) {
             return null;
         }
 

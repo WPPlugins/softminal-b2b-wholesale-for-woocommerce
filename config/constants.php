@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Plugin Basic Information
-define('SMB2B_VERSION', '1.5.0');
+define('SMB2B_VERSION', '1.5.1');
 define('SMB2B_DIR', plugin_dir_path(dirname(__FILE__)));
 define('SMB2B_URL', plugin_dir_url(dirname(__FILE__)));
 define('SMB2B_PLUGIN_BASE', plugin_basename(dirname(__FILE__)));
@@ -30,7 +30,7 @@ define('SMB2B_TABLE_PREFIX', 'smb2b_');
 // 1.8.0: owner_id/owner_type on price_rules + quantity_rules — nullable rule
 // ownership for the Dokan bridge's later vendor self-service (admin-owned rules
 // leave them NULL). Added now so Phase 5 needs no migration.
-define('SMB2B_DB_VERSION', '1.13.0');
+define('SMB2B_DB_VERSION', '1.13.2');
 
 define('SMB2B_API_VERSION', 'v1');
 define('SMB2B_API_NAMESPACE', 'smb2b/' . SMB2B_API_VERSION);

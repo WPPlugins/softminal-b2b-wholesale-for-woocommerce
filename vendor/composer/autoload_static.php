@@ -169,6 +169,7 @@ class ComposerStaticInit34ffcc353680c9c65fb30fc139f9536d
         'SoftminalB2B\\Integrations\\FluentCRM\\Triggers\\RegistrationSubmitted' => __DIR__ . '/../..' . '/app/Integrations/FluentCRM/Triggers/RegistrationSubmitted.php',
         'SoftminalB2B\\Integrations\\Registry' => __DIR__ . '/../..' . '/app/Integrations/Registry.php',
         'SoftminalB2B\\Menu' => __DIR__ . '/../..' . '/app/Menu.php',
+        'SoftminalB2B\\Messaging\\Anchors' => __DIR__ . '/../..' . '/app/Messaging/Anchors.php',
         'SoftminalB2B\\Messaging\\Emails' => __DIR__ . '/../..' . '/app/Messaging/Emails.php',
         'SoftminalB2B\\Messaging\\Presenter' => __DIR__ . '/../..' . '/app/Messaging/Presenter.php',
         'SoftminalB2B\\Models\\AbilityLog' => __DIR__ . '/../..' . '/app/Models/AbilityLog.php',

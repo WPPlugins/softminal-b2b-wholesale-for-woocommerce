@@ -73,9 +73,11 @@ class ListRegistrations extends Ability
             if (!$this->pii()) {
                 unset($row['email'], $row['business']);
             } else {
+                // Uploaded files are never handed out (the presenter has already
+                // dropped their stored path, so match on what remains).
                 $row['business'] = array_filter(
                     (array) $row['business'],
-                    static fn ($value) => !(is_array($value) && isset($value[0]['path']))
+                    static fn ($value) => !(is_array($value) && is_array($value[0] ?? null) && (isset($value[0]['path']) || isset($value[0]['mime'])))
                 );
             }
 

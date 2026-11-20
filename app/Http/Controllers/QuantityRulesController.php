@@ -307,6 +307,16 @@ class QuantityRulesController extends Controller
         }
 
         if ($scope === QuantityRule::SCOPE_GLOBAL) {
+            // A whole-order rule applies to every buyer on the store, whoever
+            // owns it, so only the marketplace admin may create one. This check
+            // must run here: the order-rule branch returns before the vendor
+            // check further down.
+            $vendorError = $this->vendorScopeError($scope, 0);
+
+            if ($vendorError !== null) {
+                return $vendorError;
+            }
+
             return $this->validateOrderRule($request, $ignoreId);
         }
 

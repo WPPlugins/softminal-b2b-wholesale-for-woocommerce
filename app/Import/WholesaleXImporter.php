@@ -141,18 +141,38 @@ class WholesaleXImporter extends SourceImporter
                 ? $rawRoles[$slug]['_restrictions']
                 : [];
 
-            $this->collectRoleTax($slug, $restrictions, $tax_exempt_groups);
+            $this->collectRoleTax($slug, $label, $restrictions, $tax_exempt_groups, $warnings);
             $this->collectRoleQuantity($slug, $restrictions, $quantity_rules, $warnings);
 
-            // Per-role shipping allow-list lives at the role's top level.
+            // Per-role shipping + payment allow-lists live at the role's top level.
+            $gating   = ['source_group_id' => $slug];
             $shipping = $rawRoles[$slug]['_shipping_methods'] ?? null;
-            if (is_array($shipping) && !empty($shipping)) {
-                $method_gating[] = [
-                    'source_group_id' => $slug,
-                    'shipping'        => array_values(array_unique(array_map('strval', array_filter($shipping)))),
-                ];
+            if (is_array($shipping) && !empty(array_filter($shipping))) {
+                $methodIds = $this->shippingMethodIds($shipping);
+
+                if (empty($methodIds)) {
+                    $warnings[] = sprintf(
+                        /* translators: %s: role name */
+                        __('WholesaleX limits the shipping methods for role "%s", but those methods no longer exist in your shipping zones, so no restriction was imported. Set it by hand under Settings → Payment & shipping.', 'softminal-b2b-wholesale-for-woocommerce'),
+                        $label
+                    );
+                } else {
+                    $gating['shipping'] = $methodIds;
+                }
+            }
+
+            $payments = $this->restrictedPaymentMethods($rawRoles[$slug] ?? [], $label, $warnings);
+            if ($payments !== null) {
+                $gating['payments'] = $payments;
+            }
+
+            if (count($gating) > 1) {
+                $method_gating[] = $gating;
             }
         }
+
+        // Role prices held on the product / category itself (not in a rule).
+        $this->collectProductPrices($roles, $rules);
 
         $this->collectUsers($roles, $users);
 
@@ -171,6 +191,219 @@ class WholesaleXImporter extends SourceImporter
         }
 
         return compact('groups', 'users', 'rules', 'quantity_rules', 'bogo_rules', 'tax_exempt_groups', 'method_gating', 'companies', 'quotes', 'warnings');
+    }
+
+    /**
+     * WholesaleX keeps the payment gateways a role may use in `_payment_methods`
+     * (the on/off switches in the role editor). Once the key exists it is an
+     * allow-list. It is only imported when it actually restricts the role —
+     * i.e. an enabled gateway is missing from it — so a role with every gateway
+     * switched on isn't frozen to today's list of gateways.
+     *
+     * @param array<string, mixed> $role
+     * @param array<int, string>   $warnings
+     * @return array<int, string>|null the allow-list, or null for "no restriction"
+     */
+    private function restrictedPaymentMethods(array $role, string $label, array &$warnings): ?array
+    {
+        if (!array_key_exists('_payment_methods', $role) || !is_array($role['_payment_methods'])) {
+            return null;
+        }
+
+        $allowed = array_values(array_unique(array_filter(array_map('strval', $role['_payment_methods']), 'strlen')));
+
+        if (empty($allowed)) {
+            $warnings[] = sprintf(
+                /* translators: %s: role name */
+                __('WholesaleX has every payment method switched off for role "%s". Importing that would leave the group unable to pay, so no restriction was imported — set it by hand under Settings → Payment & shipping.', 'softminal-b2b-wholesale-for-woocommerce'),
+                $label
+            );
+            return null;
+        }
+
+        $enabled = $this->enabledGatewayIds();
+
+        // Unknown (WooCommerce not loaded) → keep the list rather than drop it.
+        if (!empty($enabled) && empty(array_diff($enabled, $allowed))) {
+            return null;
+        }
+
+        return $allowed;
+    }
+
+    /**
+     * Ids of the payment gateways currently enabled in WooCommerce.
+     *
+     * @return array<int, string>
+     */
+    private function enabledGatewayIds(): array
+    {
+        if (!function_exists('WC') || !WC()->payment_gateways()) {
+            return [];
+        }
+
+        $ids = [];
+        foreach (WC()->payment_gateways()->payment_gateways() as $gateway) {
+            if (isset($gateway->enabled) && $gateway->enabled === 'yes') {
+                $ids[] = (string) $gateway->id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * WholesaleX stores a role's allowed shipping methods as shipping-zone
+     * *instance* ids ("3", "7"). Our gating matches a rate's base method id
+     * ("flat_rate"), so each instance is resolved to its method; copying the
+     * instance ids verbatim would match nothing and remove every rate.
+     *
+     * @param array<int, mixed> $instanceIds
+     * @return array<int, string>
+     */
+    private function shippingMethodIds(array $instanceIds): array
+    {
+        $out = [];
+
+        foreach (array_filter($instanceIds) as $value) {
+            $value = (string) $value;
+
+            // Tolerate a "method:instance" rate id.
+            if (strpos($value, ':') !== false) {
+                $out[] = (string) strtok($value, ':');
+                continue;
+            }
+
+            if (!ctype_digit($value) || !class_exists('\WC_Shipping_Zones')) {
+                continue;
+            }
+
+            $method = \WC_Shipping_Zones::get_shipping_method((int) $value);
+
+            if (is_object($method) && !empty($method->id)) {
+                $out[] = (string) $method->id;
+            }
+        }
+
+        return array_values(array_unique(array_filter($out)));
+    }
+
+    /**
+     * WholesaleX's per-product role pricing, held on the product/variation:
+     * `{role}_base_price` / `{role}_sale_price` (an absolute price → a fixed
+     * rule; the sale price wins when set) and `{role}_tiers` quantity tiers
+     * (rows of `_discount_type` amount|percentage|fixed_price, `_discount_amount`,
+     * `_min_quantity`). Categories carry the same `{role}_tiers` as term meta.
+     *
+     * @param array<string, string>            $roles importable role slugs
+     * @param array<int, array<string, mixed>> $rules
+     */
+    private function collectProductPrices(array $roles, array &$rules): void
+    {
+        global $wpdb;
+
+        foreach (array_keys($roles) as $slug) {
+            $slug = (string) $slug;
+
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $rows = $wpdb->get_results($wpdb->prepare(
+                "SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_key IN (%s, %s) AND meta_value <> ''",
+                $slug . '_base_price',
+                $slug . '_sale_price'
+            ));
+
+            $prices = [];
+            foreach ($rows as $row) {
+                $kind = substr((string) $row->meta_key, -11) === '_sale_price' ? 'sale' : 'base';
+                $prices[(int) $row->post_id][$kind] = (float) $row->meta_value;
+            }
+
+            foreach ($prices as $productId => $price) {
+                $fixed = ($price['sale'] ?? 0) > 0 ? $price['sale'] : ($price['base'] ?? 0);
+
+                if ($productId <= 0 || $fixed <= 0) {
+                    continue;
+                }
+
+                $rules[] = [
+                    'source_key'      => 'whxprod:' . $productId . ':fixed',
+                    'source_group_id' => $slug,
+                    'customer_id'     => null,
+                    'scope'           => PriceRule::SCOPE_PRODUCT,
+                    'object_id'       => (int) $productId,
+                    'type'            => PriceRule::TYPE_FIXED,
+                    'value'           => (float) $fixed,
+                    'min_qty'         => 1,
+                ];
+            }
+
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $productIds = $wpdb->get_col($wpdb->prepare(
+                "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s",
+                $slug . '_tiers'
+            ));
+
+            foreach ($productIds as $productId) {
+                $this->emitTiers('whxprod', $slug, PriceRule::SCOPE_PRODUCT, (int) $productId, get_post_meta((int) $productId, $slug . '_tiers', true), $rules);
+            }
+
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+            $termIds = $wpdb->get_col($wpdb->prepare(
+                "SELECT tm.term_id FROM {$wpdb->termmeta} tm
+                 INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = tm.term_id AND tt.taxonomy = 'product_cat'
+                 WHERE tm.meta_key = %s",
+                $slug . '_tiers'
+            ));
+
+            foreach ($termIds as $termId) {
+                $this->emitTiers('whxcat', $slug, PriceRule::SCOPE_CATEGORY, (int) $termId, get_term_meta((int) $termId, $slug . '_tiers', true), $rules);
+            }
+        }
+    }
+
+    /**
+     * One price rule per filled-in quantity tier row.
+     *
+     * @param mixed                            $tiers
+     * @param array<int, array<string, mixed>> $rules
+     */
+    private function emitTiers(string $prefix, string $slug, string $scope, int $objectId, $tiers, array &$rules): void
+    {
+        $types = [
+            'amount'      => PriceRule::TYPE_AMOUNT_OFF,
+            'percentage'  => PriceRule::TYPE_PERCENT,
+            'fixed_price' => PriceRule::TYPE_FIXED,
+            'fixed'       => PriceRule::TYPE_FIXED,
+        ];
+
+        if ($objectId <= 0 || !is_array($tiers)) {
+            return;
+        }
+
+        foreach ($tiers as $tier) {
+            if (!is_array($tier)) {
+                continue;
+            }
+
+            $type   = (string) ($tier['_discount_type'] ?? '');
+            $amount = (float) ($tier['_discount_amount'] ?? 0);
+            $minQty = (int) ($tier['_min_quantity'] ?? 0);
+
+            if (!isset($types[$type]) || $amount <= 0 || $minQty < 1) {
+                continue;
+            }
+
+            $rules[] = [
+                'source_key'      => $prefix . ':' . $objectId . ':q' . $minQty . ':' . $types[$type],
+                'source_group_id' => $slug,
+                'customer_id'     => null,
+                'scope'           => $scope,
+                'object_id'       => $objectId,
+                'type'            => $types[$type],
+                'value'           => $amount,
+                'min_qty'         => $minQty,
+            ];
+        }
     }
 
     /**
@@ -322,7 +555,9 @@ class WholesaleXImporter extends SourceImporter
     private function collectBogo(array $roles, array &$bogo, array &$warnings): void
     {
         foreach ($this->dynamicRules() as $index => $rule) {
-            if (($rule['_rule_type'] ?? '') !== 'buy_x_get_one' || empty($rule['_rule_status'])) {
+            // WholesaleX writes 'no' for a rule that was switched off — a
+            // non-empty string, so it must be tested as a flag, not for emptiness.
+            if (($rule['_rule_type'] ?? '') !== 'buy_x_get_one' || !$this->isYes($rule['_rule_status'] ?? '')) {
                 continue;
             }
 
@@ -471,27 +706,64 @@ class WholesaleXImporter extends SourceImporter
         return $restrictions[$flatKey] ?? null;
     }
 
+    /**
+     * Role tax exemption → our per-group tax-exempt setting. WholesaleX only
+     * exempts when the tax rule is switched on, set to "exempt", and applies to
+     * all products in every country; a group exemption here is unconditional,
+     * so a narrower rule is reported rather than widened.
+     *
+     * @param array<string, mixed> $restrictions
+     * @param array<int, string>   $taxExemptGroups
+     * @param array<int, string>   $warnings
+     */
+    private function collectRoleTax(string $slug, string $label, array $restrictions, array &$taxExemptGroups, array &$warnings): void
+    {
+        if (!$this->isYes($this->restriction($restrictions, '_tax_rule', 'tax_exempted', '_tax_exempted'))) {
+            return;
+        }
+
+        $data = is_array($restrictions['_tax_rule'] ?? null) ? $restrictions['_tax_rule'] : [];
+
+        // Mirrors WholesaleX: the flat `_tax_enabled` key wins, then the nested
+        // `enabled`, and a rule with neither counts as enabled.
+        if (array_key_exists('_tax_enabled', $restrictions)) {
+            $enabled = $this->isYes($restrictions['_tax_enabled']);
+        } elseif (array_key_exists('enabled', $data)) {
+            $enabled = $this->isYes($data['enabled']);
+        } else {
+            $enabled = true;
+        }
+
+        if (!$enabled) {
+            return;
+        }
+
+        $countries = $data['countries'] ?? $restrictions['_tax_exempted_country'] ?? $restrictions['_exempted_country'] ?? [];
+        $filter    = (string) ($data['filter'] ?? $restrictions['_tax_filter'] ?? '');
+
+        $allProducts  = in_array($filter, ['all', 'all_products'], true);
+        $allCountries = empty($this->itemValues($countries, 'string'));
+
+        if ($allProducts && $allCountries) {
+            $taxExemptGroups[] = $slug;
+            return;
+        }
+
+        $warnings[] = sprintf(
+            /* translators: %s: role name */
+            __('WholesaleX exempts role "%s" from tax only for certain products or countries. A group exemption here covers everything, so it was skipped — set it up by hand if the whole group should be exempt.', 'softminal-b2b-wholesale-for-woocommerce'),
+            $label
+        );
+    }
+
     private function isYes($value): bool
     {
         return in_array($value, ['yes', '1', 1, true], true);
     }
 
     /**
-     * Role tax exemption → our per-group tax-exempt setting.
-     *
-     * @param array<string, mixed> $restrictions
-     * @param array<int, string>   $taxExemptGroups
-     */
-    private function collectRoleTax(string $slug, array $restrictions, array &$taxExemptGroups): void
-    {
-        if ($this->isYes($this->restriction($restrictions, '_tax_rule', 'tax_exempted', '_tax_exempted'))) {
-            $taxExemptGroups[] = $slug;
-        }
-    }
-
-    /**
-     * Role min/max quantity and min order value → one global quantity rule for
-     * the role. Max order *value* has no equivalent (we cap quantity, not spend).
+     * Role min/max quantity and min/max order value → one whole-order rule for
+     * the role.
      *
      * @param array<string, mixed>             $restrictions
      * @param array<int, array<string, mixed>> $quantityRules
@@ -502,6 +774,7 @@ class WholesaleXImporter extends SourceImporter
         $minQty = null;
         $maxQty = null;
         $minVal = null;
+        $maxVal = null;
 
         if ($this->isYes($this->restriction($restrictions, '_checkout_restriction', 'quantity.enabled', '_enable_min_max_quantity'))) {
             $min = (int) $this->restriction($restrictions, '_checkout_restriction', 'quantity.min', '_min_quantity');
@@ -515,16 +788,10 @@ class WholesaleXImporter extends SourceImporter
             $minVal = $min > 0 ? $min : null;
 
             $max = (float) $this->restriction($restrictions, '_checkout_restriction', 'order_value.max', '_max_order_value');
-            if ($max > 0) {
-                $warnings[] = sprintf(
-                    /* translators: %s: role name */
-                    __('WholesaleX role "%s" caps the order *value*, which has no equivalent (we cap quantity, not spend) — skipped.', 'softminal-b2b-wholesale-for-woocommerce'),
-                    $slug
-                );
-            }
+            $maxVal = $max > 0 ? $max : null;
         }
 
-        if ($minQty === null && $maxQty === null && $minVal === null) {
+        if ($minQty === null && $maxQty === null && $minVal === null && $maxVal === null) {
             return;
         }
 
@@ -537,6 +804,7 @@ class WholesaleXImporter extends SourceImporter
             'max_qty'         => $maxQty,
             'step_qty'        => null,
             'min_order_value' => $minVal,
+            'max_order_value' => $maxVal,
         ];
     }
 
@@ -613,6 +881,32 @@ class WholesaleXImporter extends SourceImporter
             return;
         }
 
+        // Conditions (cart total / quantity / weight) and excluded products have
+        // no equivalent on a price rule here; importing the rule without them
+        // would discount orders and products WholesaleX never did.
+        if (!empty($rule['conditions']['tiers']) || !empty($this->itemValues($rule['exclude_products'] ?? []))) {
+            $warnings[] = sprintf(
+                /* translators: %s: rule name */
+                __('WholesaleX rule "%s" has cart conditions or excluded products, which a price rule here can’t express. Importing it would discount more than WholesaleX did, so it was skipped — recreate it by hand.', 'softminal-b2b-wholesale-for-woocommerce'),
+                $title
+            );
+            return;
+        }
+
+        // The rule's schedule carries over; one that has already ended is dead.
+        $schedule = is_array($rule['schedule'] ?? null) ? $rule['schedule'] : [];
+        $startsOn = $this->scheduleDate($schedule['start_date'] ?? '');
+        $endsOn   = $this->scheduleDate($schedule['end_date'] ?? '');
+
+        if ($endsOn !== null && $endsOn < wp_date('Y-m-d')) {
+            $warnings[] = sprintf(
+                /* translators: %s: rule name */
+                __('WholesaleX rule "%s" has already ended — skipped.', 'softminal-b2b-wholesale-for-woocommerce'),
+                $title
+            );
+            return;
+        }
+
         $targets = $this->targets($rule, $title, $warnings);
         if (empty($targets)) {
             return;
@@ -625,13 +919,39 @@ class WholesaleXImporter extends SourceImporter
 
         // A rule's adjustments = the "regular" tier (qty 1) plus any quantity
         // tiers. Each becomes a price rule per target × recipient.
-        foreach ($this->adjustments($rule) as $adj) {
+        $adjustments = $this->adjustments($rule);
+
+        if (empty($adjustments)) {
+            $warnings[] = sprintf(
+                /* translators: %s: rule name */
+                __('WholesaleX rule "%s" has no discount amount set — skipped.', 'softminal-b2b-wholesale-for-woocommerce'),
+                $title
+            );
+            return;
+        }
+
+        foreach ($adjustments as $adj) {
+            $adj['starts_on'] = $startsOn;
+            $adj['ends_on']   = $endsOn;
+
             foreach ($targets as $target) {
                 foreach ($recipients as $recipient) {
                     $this->emit($ruleId, $target, $recipient, $adj, $rules);
                 }
             }
         }
+    }
+
+    /**
+     * A WholesaleX schedule date (stored Y-m-d, site timezone) or null.
+     *
+     * @param mixed $value
+     */
+    private function scheduleDate($value): ?string
+    {
+        $value = is_scalar($value) ? substr(trim((string) $value), 0, 10) : '';
+
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : null;
     }
 
     /**
@@ -738,7 +1058,10 @@ class WholesaleXImporter extends SourceImporter
     {
         $out = [];
 
-        $regular = is_array($rule['regular'] ?? null) ? $rule['regular'] : [];
+        // A wholesale_pricing rule keeps its amount under `regular`; a
+        // product_discount rule keeps it under `product_discount`.
+        $block   = ($rule['rule_type'] ?? '') === 'product_discount' ? 'product_discount' : 'regular';
+        $regular = is_array($rule[$block] ?? null) ? $rule[$block] : [];
         if (($regular['amount'] ?? '') !== '') {
             $out[] = [
                 'type'    => $this->mapType((string) ($regular['amount_type'] ?? 'percentage')),
@@ -803,6 +1126,8 @@ class WholesaleXImporter extends SourceImporter
                 'type'            => $adj['type'],
                 'value'           => $adj['value'],
                 'min_qty'         => $adj['min_qty'],
+                'starts_on'       => $adj['starts_on'] ?? null,
+                'ends_on'         => $adj['ends_on'] ?? null,
             ];
             return;
         }
@@ -816,6 +1141,8 @@ class WholesaleXImporter extends SourceImporter
             'type'            => $adj['type'],
             'value'           => $adj['value'],
             'min_qty'         => $adj['min_qty'],
+            'starts_on'       => $adj['starts_on'] ?? null,
+            'ends_on'         => $adj['ends_on'] ?? null,
         ];
     }
 

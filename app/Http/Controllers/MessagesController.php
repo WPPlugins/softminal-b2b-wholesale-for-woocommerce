@@ -6,6 +6,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use SoftminalB2B\Messaging\Anchors;
 use SoftminalB2B\Messaging\Emails;
 use SoftminalB2B\Messaging\Presenter;
 use SoftminalB2B\Models\Conversation;
@@ -124,7 +125,9 @@ class MessagesController extends Controller
         // the reply and send its own single, debounced notification, so a reply
         // sent from the Inbox never diverges from one sent in the quote drawer
         // and the buyer is not emailed twice. A handler returns true once taken.
-        if (apply_filters('smb2b_conversation_reply_handled', false, $conversation, $userId, Message::AUTHOR_SHOP, $body)) {
+        // Same guard as the buyer side: a quote anchor that isn't the thread
+        // buyer's must not route a reply into that quote's negotiation.
+        if (Anchors::trusted($conversation) && apply_filters('smb2b_conversation_reply_handled', false, $conversation, $userId, Message::AUTHOR_SHOP, $body)) {
             $conversation = Conversation::find((int) $conversation->id);
 
             return $this->success(
@@ -205,7 +208,7 @@ class MessagesController extends Controller
             return $this->notFound();
         }
 
-        if ((string) $conversation->anchor_type === 'quote') {
+        if ((string) $conversation->anchor_type === 'quote' && Anchors::trusted($conversation)) {
             return $this->error(__('This conversation belongs to a quote. Delete the quote instead.', 'softminal-b2b-wholesale-for-woocommerce'), 422);
         }
 

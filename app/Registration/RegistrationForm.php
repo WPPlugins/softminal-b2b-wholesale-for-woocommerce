@@ -38,6 +38,12 @@ class RegistrationForm
 
     private static bool $submitted = false;
 
+    /** Relative paths of the uploads stored during the current submission. */
+    private static array $storedFiles = [];
+
+    /** A password typed into a builder Password field, held only until the account is created. */
+    private static string $chosenPassword = '';
+
     public static function init(): void
     {
         if (self::$registered) {
@@ -200,12 +206,27 @@ class RegistrationForm
 
         // Account fields are schema fields now, keyed user_email / first_name /
         // last_name (so they post as smb2b_user_email etc.).
-        $email = isset($_POST['smb2b_user_email']) ? sanitize_email(wp_unslash($_POST['smb2b_user_email'])) : '';
-        $first = isset($_POST['smb2b_first_name']) ? sanitize_text_field(wp_unslash($_POST['smb2b_first_name'])) : '';
-        $last  = isset($_POST['smb2b_last_name']) ? sanitize_text_field(wp_unslash($_POST['smb2b_last_name'])) : '';
+        // Scalar-only: an array here (`smb2b_user_email[]=x`) must not reach the
+        // sanitizers, which expect strings.
+        $email = isset($_POST['smb2b_user_email']) && is_scalar($_POST['smb2b_user_email']) ? sanitize_email(wp_unslash((string) $_POST['smb2b_user_email'])) : '';
+        $first = isset($_POST['smb2b_first_name']) && is_scalar($_POST['smb2b_first_name']) ? sanitize_text_field(wp_unslash((string) $_POST['smb2b_first_name'])) : '';
+        $last  = isset($_POST['smb2b_last_name']) && is_scalar($_POST['smb2b_last_name']) ? sanitize_text_field(wp_unslash((string) $_POST['smb2b_last_name'])) : '';
 
+        // The form decides the group on approval, the required fields and the
+        // CAPTCHA, so the posted id is only accepted for a form that is switched
+        // on AND was actually rendered to this visitor (its signature is only
+        // ever printed inside that form). Otherwise a visitor could pick a
+        // deactivated or privately-placed form by changing the hidden id.
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
         $formId = isset($_POST['smb2b_form_id']) ? absint($_POST['smb2b_form_id']) : 0;
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce verified above.
+        $formSig = isset($_POST['smb2b_form_sig']) && is_scalar($_POST['smb2b_form_sig']) ? sanitize_text_field(wp_unslash((string) $_POST['smb2b_form_sig'])) : '';
+
+        if (!self::isSubmittableForm($formId, $formSig)) {
+            self::$errors[] = __('That form has expired. Please try again.', 'softminal-b2b-wholesale-for-woocommerce');
+            return;
+        }
+
         $schema = FormSchema::ensureAccountFields(self::activeForm($formId) ? (array) self::activeForm($formId)->form_schema : []);
 
         // Email is mandatory — it creates the account.
@@ -228,22 +249,34 @@ class RegistrationForm
             self::$errors[] = __('Please complete the CAPTCHA and try again.', 'softminal-b2b-wholesale-for-woocommerce');
         }
 
-        $business = self::collectBusinessFields($formId);
+        // Uploads are only written to disk once everything checked so far has
+        // passed; a submission that is already failing (taken email, CAPTCHA)
+        // is validated but stores nothing.
+        self::$storedFiles    = [];
+        self::$chosenPassword = '';
+        $business             = self::collectBusinessFields($formId, empty(self::$errors));
 
         if (!empty(self::$errors)) {
+            self::discardStoredFiles();
             return;
         }
 
         $userId = wp_insert_user([
             'user_login' => self::uniqueLogin($email),
             'user_email' => $email,
-            'user_pass'  => wp_generate_password(20),
+            // A password the applicant chose on the form becomes the account
+            // password (and is never kept anywhere else); otherwise a random
+            // one, replaced through the set-password link in the welcome email.
+            'user_pass'  => self::$chosenPassword !== '' ? self::$chosenPassword : wp_generate_password(20),
             'first_name' => $first,
             'last_name'  => $last,
             'role'       => 'customer',
         ]);
 
+        self::$chosenPassword = '';
+
         if (is_wp_error($userId)) {
+            self::discardStoredFiles();
             self::$errors[] = $userId->get_error_message();
             return;
         }
@@ -325,7 +358,7 @@ class RegistrationForm
      *
      * @return array<string, mixed> the smb2b_business map to persist
      */
-    private static function collectBusinessFields(int $formId): array
+    private static function collectBusinessFields(int $formId, bool $storeFiles = true): array
     {
         $form   = self::activeForm($formId);
         $schema = FormSchema::ensureAccountFields($form ? (array) $form->form_schema : []);
@@ -373,7 +406,7 @@ class RegistrationForm
             }
 
             if ($type === 'file') {
-                $stored = self::storeFileField($field, $key);
+                $stored = self::storeFileField($field, $key, $storeFiles);
                 if ($stored !== null) {
                     $business[$key] = $stored;
                 }
@@ -385,9 +418,20 @@ class RegistrationForm
 
             if ($error !== null) {
                 self::$errors[] = $error;
-            } else {
-                $business[$key] = $value;
+                continue;
             }
+
+            // A password is the account's credential, not business data: it is
+            // handed to wp_insert_user() and never written to user meta, where
+            // it would sit in plain text and show in the admin and exports.
+            if ($type === 'password') {
+                if ((string) $value !== '') {
+                    self::$chosenPassword = (string) $value;
+                }
+                continue;
+            }
+
+            $business[$key] = $value;
         }
 
         return $business;
@@ -401,7 +445,7 @@ class RegistrationForm
      * @param array<string, mixed> $field
      * @return array<int, array{path:string,name:string,mime:string}>|null
      */
-    private static function storeFileField(array $field, string $key): ?array
+    private static function storeFileField(array $field, string $key, bool $store = true): ?array
     {
         $rules    = isset($field['file']) && is_array($field['file']) ? $field['file'] : [];
         $required = !empty($field['required']);
@@ -423,6 +467,11 @@ class RegistrationForm
             $entries = array_slice($entries, 0, 1);
         }
 
+        // The submission is already failing: nothing may be written to disk.
+        if (!$store) {
+            return null;
+        }
+
         $stored = [];
         foreach ($entries as $entry) {
             $result = FileStorage::store($entry, $rules);
@@ -431,6 +480,10 @@ class RegistrationForm
                 continue;
             }
             $stored[] = $result;
+
+            if (!empty($result['path'])) {
+                self::$storedFiles[] = (string) $result['path'];
+            }
         }
 
         return $stored === [] ? null : $stored;
@@ -562,6 +615,46 @@ class RegistrationForm
      * The form to render/validate: an explicit id (block/shortcode attribute) or
      * the store's default. Returns null only if nothing is seeded yet.
      */
+    /**
+     * A per-form value printed only inside that form's markup. It is constant
+     * (safe on cached pages) and can't be computed without the site's salts, so
+     * holding it proves the form was shown to the visitor.
+     */
+    public static function formSignature(int $formId): string
+    {
+        return wp_hash('smb2b_register_form|' . $formId, 'nonce');
+    }
+
+    /**
+     * Whether a posted form id may be submitted against: 0 (the store default)
+     * always; otherwise the form must exist, be switched on, and carry the
+     * signature printed in its own markup.
+     */
+    private static function isSubmittableForm(int $formId, string $signature): bool
+    {
+        if ($formId <= 0) {
+            return true;
+        }
+
+        $form = RegistrationFormModel::find($formId);
+
+        return $form
+            && !empty($form->active)
+            && hash_equals(self::formSignature($formId), $signature);
+    }
+
+    /**
+     * Remove the uploads of a submission that did not become an account.
+     */
+    private static function discardStoredFiles(): void
+    {
+        foreach (self::$storedFiles as $relative) {
+            FileStorage::delete($relative);
+        }
+
+        self::$storedFiles = [];
+    }
+
     public static function activeForm(int $formId = 0): ?RegistrationFormModel
     {
         if ($formId > 0) {

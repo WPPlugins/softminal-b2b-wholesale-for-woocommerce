@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Softminal B2B Suite for WooCommerce 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/softminal-b2b-"
 "wholesale-for-woocommerce\n"
-"POT-Creation-Date: 2026-11-14T11:30:48+00:00\n"
+"POT-Creation-Date: 2026-11-20T02:11:40+00:00\n"
 "PO-Revision-Date: 2026-10-30 00:00+0000\n"
 "Last-Translator: Softminal (AI-assisted)\n"
 "Language-Team: ja\n"
@@ -1396,8 +1396,8 @@ msgstr "ギフトはシンプル商品である必要があります。"
 #: app/Http/Controllers/GroupsController.php:158
 #: app/Http/Controllers/GroupsController.php:268
 #: app/Http/Controllers/PricingController.php:63
-#: app/Http/Controllers/QuantityRulesController.php:355
-#: app/Http/Controllers/QuantityRulesController.php:422
+#: app/Http/Controllers/QuantityRulesController.php:365
+#: app/Http/Controllers/QuantityRulesController.php:432
 #: app/Http/Controllers/RegistrationsController.php:56
 msgid "That customer group no longer exists."
 msgstr "その顧客グループは存在しません。"
@@ -1442,7 +1442,7 @@ msgid "The cheapest qualifying item"
 msgstr "対象となる最安値の商品"
 
 #: app/Http/Controllers/BogoController.php:488
-#: app/Http/Controllers/QuantityRulesController.php:511
+#: app/Http/Controllers/QuantityRulesController.php:521
 #: app/Services/TranslationStrings.php:573
 #: app/Services/TranslationStrings.php:1190
 #: app/Services/TranslationStrings.php:1630
@@ -1454,12 +1454,12 @@ msgid "Deleted group"
 msgstr "削除されたグループ"
 
 #: app/Http/Controllers/BogoController.php:547
-#: app/Http/Controllers/QuantityRulesController.php:576
+#: app/Http/Controllers/QuantityRulesController.php:586
 msgid "(deleted category)"
 msgstr "（削除されたカテゴリー）"
 
 #: app/Http/Controllers/BogoController.php:552
-#: app/Http/Controllers/QuantityRulesController.php:582
+#: app/Http/Controllers/QuantityRulesController.php:592
 #: app/Pricing/PriceRulePresenter.php:210
 msgid "(deleted product)"
 msgstr "（削除された商品）"
@@ -1503,22 +1503,22 @@ msgstr "最安値の商品%s"
 msgid "Buy %1$d of %2$s, get %3$s"
 msgstr "%2$sを%1$d点購入で%3$sを進呈"
 
-#: app/Http/Controllers/BuyerMessagesController.php:105
+#: app/Http/Controllers/BuyerMessagesController.php:106
 msgid "Write your message before sending."
 msgstr "送信する前にメッセージを入力してください。"
 
-#: app/Http/Controllers/BuyerMessagesController.php:111
+#: app/Http/Controllers/BuyerMessagesController.php:112
 msgid "You have reached the maximum number of conversations."
 msgstr "やり取りの上限数に達しました。"
 
-#: app/Http/Controllers/BuyerMessagesController.php:133
-#: app/Http/Controllers/BuyerMessagesController.php:169
-#: app/Http/Controllers/BuyerMessagesController.php:181
+#: app/Http/Controllers/BuyerMessagesController.php:136
+#: app/Http/Controllers/BuyerMessagesController.php:174
+#: app/Http/Controllers/BuyerMessagesController.php:186
 msgid "Message sent."
 msgstr "メッセージを送信しました。"
 
-#: app/Http/Controllers/BuyerMessagesController.php:151
-#: app/Http/Controllers/MessagesController.php:110
+#: app/Http/Controllers/BuyerMessagesController.php:154
+#: app/Http/Controllers/MessagesController.php:111
 msgid "Write a message before sending."
 msgstr "送信する前にメッセージを入力してください。"
 
@@ -1732,32 +1732,32 @@ msgid "%d customer moved back to retail pricing."
 msgid_plural "%d customers moved back to retail pricing."
 msgstr[0] "%d人の顧客を小売価格に戻しました。"
 
-#: app/Http/Controllers/MessagesController.php:132
-#: app/Http/Controllers/MessagesController.php:150
+#: app/Http/Controllers/MessagesController.php:135
+#: app/Http/Controllers/MessagesController.php:153
 msgid "Reply sent."
 msgstr "返信を送信しました。"
 
-#: app/Http/Controllers/MessagesController.php:174
+#: app/Http/Controllers/MessagesController.php:177
 msgid "The store marked this conversation resolved."
 msgstr "ストアがこのやり取りを解決済みにしました。"
 
-#: app/Http/Controllers/MessagesController.php:175
+#: app/Http/Controllers/MessagesController.php:178
 msgid "The store reopened this conversation."
 msgstr "ストアがこのやり取りを再開しました。"
 
-#: app/Http/Controllers/MessagesController.php:189
+#: app/Http/Controllers/MessagesController.php:192
 msgid "Marked resolved."
 msgstr "解決済みにしました。"
 
-#: app/Http/Controllers/MessagesController.php:190
+#: app/Http/Controllers/MessagesController.php:193
 msgid "Reopened."
 msgstr "再開しました。"
 
-#: app/Http/Controllers/MessagesController.php:209
+#: app/Http/Controllers/MessagesController.php:212
 msgid "This conversation belongs to a quote. Delete the quote instead."
 msgstr "このやり取りは見積に属しています。代わりに見積を削除してください。"
 
-#: app/Http/Controllers/MessagesController.php:217
+#: app/Http/Controllers/MessagesController.php:220
 #: app/Services/TranslationStrings.php:1986
 msgid "Conversation deleted."
 msgstr "やり取りを削除しました。"
@@ -1986,7 +1986,7 @@ msgstr "数量ルールを復元しました。"
 msgid "Quantity rule deleted permanently."
 msgstr "数量ルールを完全に削除しました。"
 
-#: app/Http/Controllers/QuantityRulesController.php:315
+#: app/Http/Controllers/QuantityRulesController.php:325
 msgid ""
 "Category quantity rules are part of Pro. The free version sets quantity "
 "rules per product."
@@ -1994,7 +1994,7 @@ msgstr ""
 "カテゴリー数量ルールはProの機能です。無料版では商品ごとに数量ルールを設定しま"
 "す。"
 
-#: app/Http/Controllers/QuantityRulesController.php:318
+#: app/Http/Controllers/QuantityRulesController.php:328
 msgid ""
 "Order-wide minimums are part of Pro. The free version sets quantity rules "
 "per product."
@@ -2002,44 +2002,44 @@ msgstr ""
 "注文全体の最低数量はProの機能です。無料版では商品ごとに数量ルールを設定しま"
 "す。"
 
-#: app/Http/Controllers/QuantityRulesController.php:325
+#: app/Http/Controllers/QuantityRulesController.php:335
 msgid "Choose which product this rule applies to."
 msgstr "このルールを適用する商品を選択してください。"
 
-#: app/Http/Controllers/QuantityRulesController.php:331
+#: app/Http/Controllers/QuantityRulesController.php:341
 msgid "Choose which category this rule applies to."
 msgstr "このルールを適用するカテゴリーを選択してください。"
 
-#: app/Http/Controllers/QuantityRulesController.php:338
+#: app/Http/Controllers/QuantityRulesController.php:348
 msgid "Choose which vendor this rule applies to."
 msgstr "このルールを適用するベンダーを選択してください。"
 
-#: app/Http/Controllers/QuantityRulesController.php:363
+#: app/Http/Controllers/QuantityRulesController.php:373
 msgid "Set at least one of minimum, maximum or pack size."
 msgstr "最小、最大、パックサイズのいずれかを設定してください。"
 
-#: app/Http/Controllers/QuantityRulesController.php:367
+#: app/Http/Controllers/QuantityRulesController.php:377
 msgid "The minimum must be at least 1."
 msgstr "最小値は1以上である必要があります。"
 
-#: app/Http/Controllers/QuantityRulesController.php:371
+#: app/Http/Controllers/QuantityRulesController.php:381
 msgid "The maximum must be at least 1."
 msgstr "最大値は1以上である必要があります。"
 
-#: app/Http/Controllers/QuantityRulesController.php:375
+#: app/Http/Controllers/QuantityRulesController.php:385
 msgid "The maximum must be higher than the minimum."
 msgstr "最大値は最小値より大きくする必要があります。"
 
-#: app/Http/Controllers/QuantityRulesController.php:379
+#: app/Http/Controllers/QuantityRulesController.php:389
 msgid "The pack size must be at least 1."
 msgstr "パックサイズは1以上である必要があります。"
 
-#: app/Http/Controllers/QuantityRulesController.php:385
+#: app/Http/Controllers/QuantityRulesController.php:395
 msgid ""
 "That pack size leaves no valid quantity between the minimum and maximum."
 msgstr "そのパックサイズでは、最小値と最大値の間に有効な数量がありません。"
 
-#: app/Http/Controllers/QuantityRulesController.php:426
+#: app/Http/Controllers/QuantityRulesController.php:436
 msgid ""
 "Order rules for one group are part of Pro. The free version sets one order "
 "rule for all customers."
@@ -2047,7 +2047,7 @@ msgstr ""
 "グループ別の注文ルールはProの機能です。無料版ではすべての顧客に1つの注文ルー"
 "ルを設定します。"
 
-#: app/Http/Controllers/QuantityRulesController.php:435
+#: app/Http/Controllers/QuantityRulesController.php:445
 msgid ""
 "Set at least one of minimum order value, maximum order value, minimum items "
 "or maximum items."
@@ -2055,29 +2055,29 @@ msgstr ""
 "最低注文金額、最大注文金額、最少点数、最大点数のうち少なくとも1つを設定してく"
 "ださい。"
 
-#: app/Http/Controllers/QuantityRulesController.php:439
+#: app/Http/Controllers/QuantityRulesController.php:449
 msgid "Order values must be more than zero."
 msgstr "注文金額は0より大きくしてください。"
 
-#: app/Http/Controllers/QuantityRulesController.php:443
+#: app/Http/Controllers/QuantityRulesController.php:453
 msgid "The maximum order value must be higher than the minimum."
 msgstr "最大注文金額は最低注文金額より大きくしてください。"
 
-#: app/Http/Controllers/QuantityRulesController.php:447
+#: app/Http/Controllers/QuantityRulesController.php:457
 msgid "Item counts must be at least 1."
 msgstr "点数は1以上にしてください。"
 
-#: app/Http/Controllers/QuantityRulesController.php:451
+#: app/Http/Controllers/QuantityRulesController.php:461
 msgid "The maximum number of items must be higher than the minimum."
 msgstr "最大点数は最少点数より大きくしてください。"
 
-#: app/Http/Controllers/QuantityRulesController.php:459
+#: app/Http/Controllers/QuantityRulesController.php:469
 msgid ""
 "There is already an order rule for these customers. Edit that rule instead."
 msgstr ""
 "これらの顧客にはすでに注文ルールがあります。そのルールを編集してください。"
 
-#: app/Http/Controllers/QuantityRulesController.php:586
+#: app/Http/Controllers/QuantityRulesController.php:596
 msgid "Whole order"
 msgstr "注文全体"
 
@@ -2160,11 +2160,15 @@ msgid "%d application rejected."
 msgid_plural "%d applications rejected."
 msgstr[0] "%d件の申請を却下しました。"
 
-#: app/Http/Controllers/SettingsController.php:53
+#: app/Http/Controllers/SettingsController.php:63
+msgid "You are not allowed to change those settings."
+msgstr "これらの設定を変更する権限がありません。"
+
+#: app/Http/Controllers/SettingsController.php:64
 msgid "Nothing to save."
 msgstr "保存する対象がありません。"
 
-#: app/Http/Controllers/SettingsController.php:64
+#: app/Http/Controllers/SettingsController.php:75
 #: app/Services/TranslationStrings.php:1468
 #: app/Services/TranslationStrings.php:1488
 #: app/Services/TranslationStrings.php:1600
@@ -2232,12 +2236,12 @@ msgstr "そのSKUの商品がありません"
 msgid "not available to buy"
 msgstr "購入できません"
 
-#: app/Import/B2BKingImporter.php:34
+#: app/Import/B2BKingImporter.php:50
 msgid "B2BKing"
 msgstr "B2BKing"
 
 #. translators: %d: number of offers
-#: app/Import/B2BKingImporter.php:192
+#: app/Import/B2BKingImporter.php:287
 #, php-format
 msgid ""
 "%d B2BKing offer targets a whole group rather than named customers. A quote "
@@ -2252,7 +2256,22 @@ msgstr[0] ""
 "ここでの見積は1人の顧客に属するため、スキップされました。必要な顧客に再発行し"
 "てください。"
 
-#: app/Import/B2BKingImporter.php:280
+#. translators: %d: number of offers
+#: app/Import/B2BKingImporter.php:300
+#, php-format
+msgid ""
+"%d B2BKing offer lists its items as free text rather than store products. A "
+"quote line here needs a product, so it was skipped — recreate it by hand."
+msgid_plural ""
+"%d B2BKing offers list their items as free text rather than store products. "
+"A quote line here needs a product, so they were skipped — recreate them by "
+"hand."
+msgstr[0] ""
+"%d 件のB2BKingオファーは、商品ではなく自由入力のテキストで明細を記載していま"
+"す。ここの見積明細には商品が必要なため、スキップしました。手動で作り直してく"
+"ださい。"
+
+#: app/Import/B2BKingImporter.php:430
 msgid ""
 "B2BKing restricts shipping methods for one or more groups. B2B Suite gates "
 "shipping too, but the method ids differ, so set the shipping allow-lists by "
@@ -2263,7 +2282,7 @@ msgstr ""
 "動で設定してください。"
 
 #. translators: %d: number of customers
-#: app/Import/B2BKingImporter.php:391
+#: app/Import/B2BKingImporter.php:543
 #, php-format
 msgid ""
 "%d customer has a credit limit but is not a company account. B2B Suite runs "
@@ -2279,7 +2298,7 @@ msgstr[0] ""
 "たは無視してください）。"
 
 #. translators: %d: rule id
-#: app/Import/B2BKingImporter.php:432
+#: app/Import/B2BKingImporter.php:584
 #, php-format
 msgid ""
 "B2BKing free-shipping rule #%d wasn’t imported. Recreate it with "
@@ -2290,7 +2309,7 @@ msgstr ""
 "無料方法で作成し直し、設定 → 支払いと配送でこのグループに制限してください。"
 
 #. translators: 1: rule id, 2: rule type
-#: app/Import/B2BKingImporter.php:447
+#: app/Import/B2BKingImporter.php:599
 #, php-format
 msgid ""
 "B2BKing rule #%1$d is a \"%2$s\" rule, which has no equivalent yet — skipped."
@@ -2299,7 +2318,29 @@ msgstr ""
 "ました。"
 
 #. translators: %d: rule id
-#: app/Import/B2BKingImporter.php:516
+#: app/Import/B2BKingImporter.php:619
+#, php-format
+msgid ""
+"B2BKing rule #%d only applies under conditions (cart total, category "
+"quantity, …) that a price rule here can’t express. Importing it would "
+"discount every order, so it was skipped — recreate it by hand."
+msgstr ""
+"B2BKingのルール #%d は、ここの価格ルールでは表現できない条件（カート合計、カ"
+"テゴリー内の数量など）でのみ適用されます。インポートするとすべての注文が割引"
+"されてしまうため、スキップしました。手動で作り直してください。"
+
+#. translators: %d: rule id
+#: app/Import/B2BKingImporter.php:637
+#, php-format
+msgid ""
+"B2BKing rule #%d gives a discount to logged-out visitors. Price rules here "
+"are for customer groups, so it was skipped."
+msgstr ""
+"B2BKingのルール #%d はログアウト中の訪問者に割引を適用します。ここの価格ルー"
+"ルは顧客グループ向けのため、スキップしました。"
+
+#. translators: %d: rule id
+#: app/Import/B2BKingImporter.php:697
 #, php-format
 msgid ""
 "B2BKing rule #%d targets a single user and a specific product/category; a "
@@ -2309,7 +2350,7 @@ msgstr ""
 "こでの顧客単位のルールはストア全体に適用されるため、スキップされました。"
 
 #. translators: 1: rule id, 2: who token
-#: app/Import/B2BKingImporter.php:525
+#: app/Import/B2BKingImporter.php:706
 #, php-format
 msgid "B2BKing rule #%1$d targets \"%2$s\", which is not mapped — skipped."
 msgstr ""
@@ -2317,7 +2358,7 @@ msgstr ""
 "スキップされました。"
 
 #. translators: 1: rule id, 2: who token
-#: app/Import/B2BKingImporter.php:568
+#: app/Import/B2BKingImporter.php:798
 #, php-format
 msgid ""
 "B2BKing quantity rule #%1$d targets \"%2$s\", which a quantity rule here "
@@ -2327,17 +2368,53 @@ msgstr ""
 "その範囲を指定できないため、スキップされました。"
 
 #. translators: %d: rule id
-#: app/Import/B2BKingImporter.php:615
+#: app/Import/B2BKingImporter.php:817
 #, php-format
 msgid ""
-"B2BKing rule #%d caps the order *value*, which has no equivalent (we cap "
-"quantity, not spend) — skipped."
+"B2BKing rule #%d requires every product to be bought in multiples. A pack "
+"size here is set per product or category, so it was skipped — add it to the "
+"products that need it."
 msgstr ""
-"B2BKingルール#%dは注文*金額*に上限を設けていますが、対応するものがない（当プ"
-"ラグインは金額ではなく数量に上限を設けます）ため、スキップされました。"
+"B2BKingのルール #%d は、すべての商品を倍数単位で購入することを求めます。ここ"
+"ではパック数を商品またはカテゴリーごとに設定するため、スキップしました。必要"
+"な商品に追加してください。"
 
 #. translators: %d: rule id
-#: app/Import/B2BKingImporter.php:645
+#: app/Import/B2BKingImporter.php:838
+#, php-format
+msgid ""
+"B2BKing rule #%d limits the total quantity or value ordered from a category "
+"(or the value of one product). A quantity rule here limits each product’s "
+"quantity, so it was skipped — set it up by hand."
+msgstr ""
+"B2BKingのルール #%d は、カテゴリー全体の注文数量または金額（または1商品の金"
+"額）を制限します。ここの数量ルールは商品ごとの数量を制限するため、スキップし"
+"ました。手動で設定してください。"
+
+#. translators: %d: rule id
+#: app/Import/B2BKingImporter.php:895
+#, php-format
+msgid ""
+"B2BKing rule #%d applies to a selection (everything except a list, product "
+"tags, or pasted ids) that a rule here can’t target — skipped. Recreate it by "
+"hand."
+msgstr ""
+"B2BKingのルール #%d は、ここのルールでは対象にできない選択範囲（リスト以外の"
+"すべて、商品タグ、貼り付けたID）に適用されるため、スキップしました。手動で作"
+"り直してください。"
+
+#. translators: %d: rule id
+#: app/Import/B2BKingImporter.php:949
+#, php-format
+msgid ""
+"B2BKing tax rule #%d only changes how prices are displayed (tax is still "
+"charged), so no exemption was imported for it."
+msgstr ""
+"B2BKingの税ルール #%d は価格の表示方法を変えるだけで（税金は引き続き課されま"
+"す）、免税設定はインポートしていません。"
+
+#. translators: %d: rule id
+#: app/Import/B2BKingImporter.php:960
 #, php-format
 msgid ""
 "B2BKing tax-exemption rule #%d is limited to specific products/categories; "
@@ -2346,8 +2423,32 @@ msgstr ""
 "B2BKingの免税ルール#%dは特定の商品／カテゴリーに限定されています。B2B Suiteは"
 "顧客グループ全体を免税にするため、スキップされました。"
 
+#. translators: %d: rule id
+#: app/Import/B2BKingImporter.php:973
+#, php-format
+msgid ""
+"B2BKing tax-exemption rule #%d only applies to customers with a validated "
+"VAT number. Exempting the whole group would drop tax for everyone in it, so "
+"it was skipped — turn on VIES reverse charge under Settings → Tax instead."
+msgstr ""
+"B2BKingの免税ルール #%d は、VAT番号が検証済みの顧客にのみ適用されます。グルー"
+"プ全体を免税にすると全員の税金がなくなるため、スキップしました。代わりに、設"
+"定 → 税でVIESリバースチャージを有効にしてください。"
+
+#. translators: %d: rule id
+#: app/Import/B2BKingImporter.php:982
+#, php-format
+msgid ""
+"B2BKing tax-exemption rule #%d only applies in some countries. A group "
+"exemption here applies everywhere, so it was skipped — set it up by hand if "
+"the whole group should be exempt."
+msgstr ""
+"B2BKingの免税ルール #%d は一部の国でのみ適用されます。ここのグループ免税はす"
+"べての国に適用されるため、スキップしました。グループ全体を免税にする場合は手"
+"動で設定してください。"
+
 #. translators: 1: rule id, 2: who token
-#: app/Import/B2BKingImporter.php:660
+#: app/Import/B2BKingImporter.php:996
 #, php-format
 msgid ""
 "B2BKing tax-exemption rule #%1$d applies to \"%2$s\"; B2B Suite exempts "
@@ -2357,7 +2458,7 @@ msgstr ""
 "税にするため、スキップされました。"
 
 #. translators: 1: rule id, 2: who token
-#: app/Import/B2BKingImporter.php:684
+#: app/Import/B2BKingImporter.php:1037
 #, php-format
 msgid ""
 "B2BKing hides prices for \"%2$s\" (rule #%1$d); B2B Suite hides prices from "
@@ -2368,7 +2469,7 @@ msgstr ""
 "動で設定してください。"
 
 #. translators: %d: number of per-customer product prices
-#: app/Import/B2BKingImporter.php:910
+#: app/Import/B2BKingImporter.php:1294
 #, php-format
 msgid ""
 "%d per-customer product price was found. B2B Suite prices per customer group "
@@ -2469,11 +2570,11 @@ msgstr ""
 "「applies_to」は global、product、category、tag、customer のいずれかにしてく"
 "ださい。"
 
-#: app/Import/SourceImporter.php:775
+#: app/Import/SourceImporter.php:813
 msgid "Opening balance imported from the previous plugin"
 msgstr "以前のプラグインからインポートした期首残高"
 
-#: app/Import/SourceImporter.php:807
+#: app/Import/SourceImporter.php:845
 msgid ""
 "Your whole catalogue is now private — visible only to approved B2B customers "
 "— matching the source plugin’s B2B-only mode. If that isn’t intended, turn "
@@ -2483,7 +2584,7 @@ msgstr ""
 "B2B顧客のみ表示）になりました。意図していない場合は、設定 → アクセスで無効に"
 "してください。"
 
-#: app/Import/SourceImporter.php:817
+#: app/Import/SourceImporter.php:855
 msgid ""
 "Prices are now hidden from logged-out visitors, matching the source plugin. "
 "Adjust this under Settings if you’d rather show them."
@@ -2491,11 +2592,11 @@ msgstr ""
 "移行元プラグインに合わせて、ログアウト中の訪問者には価格が非表示になりまし"
 "た。表示したい場合は設定で調整してください。"
 
-#: app/Import/WholesaleSuiteImporter.php:34
+#: app/Import/WholesaleSuiteImporter.php:35
 msgid "Wholesale Suite (WooCommerce Wholesale Prices)"
 msgstr "Wholesale Suite（WooCommerce Wholesale Prices）"
 
-#: app/Import/WholesaleSuiteImporter.php:145
+#: app/Import/WholesaleSuiteImporter.php:161
 msgid "No wholesale roles were found to import."
 msgstr "インポートする卸売ロールが見つかりませんでした。"
 
@@ -2503,12 +2604,36 @@ msgstr "インポートする卸売ロールが見つかりませんでした。
 msgid "WholesaleX"
 msgstr "WholesaleX"
 
-#: app/Import/WholesaleXImporter.php:170
+#. translators: %s: role name
+#: app/Import/WholesaleXImporter.php:156
+#, php-format
+msgid ""
+"WholesaleX limits the shipping methods for role \"%s\", but those methods no "
+"longer exist in your shipping zones, so no restriction was imported. Set it "
+"by hand under Settings → Payment & shipping."
+msgstr ""
+"WholesaleXはロール「%s」の配送方法を制限していますが、その配送方法は配送ゾー"
+"ンにもう存在しないため、制限はインポートしていません。設定 → 支払いと配送で手"
+"動で設定してください。"
+
+#: app/Import/WholesaleXImporter.php:190
 msgid "No WholesaleX customer roles were found to import."
 msgstr "インポートするWholesaleXの顧客ロールが見つかりませんでした。"
 
+#. translators: %s: role name
+#: app/Import/WholesaleXImporter.php:218
+#, php-format
+msgid ""
+"WholesaleX has every payment method switched off for role \"%s\". Importing "
+"that would leave the group unable to pay, so no restriction was imported — "
+"set it by hand under Settings → Payment & shipping."
+msgstr ""
+"WholesaleXではロール「%s」のすべての支払い方法がオフになっています。インポー"
+"トするとそのグループが支払いできなくなるため、制限はインポートしていません。"
+"設定 → 支払いと配送で手動で設定してください。"
+
 #. translators: 1: rule name, 2: filter
-#: app/Import/WholesaleXImporter.php:394
+#: app/Import/WholesaleXImporter.php:629
 #, php-format
 msgid ""
 "WholesaleX BOGO \"%1$s\" targets by \"%2$s\", which a BOGO rule here can’t "
@@ -2519,7 +2644,7 @@ msgstr ""
 "た。"
 
 #. translators: 1: rule name, 2: audience
-#: app/Import/WholesaleXImporter.php:434
+#: app/Import/WholesaleXImporter.php:669
 #, php-format
 msgid ""
 "WholesaleX BOGO \"%1$s\" is for \"%2$s\", which is not mapped (BOGO applies "
@@ -2529,18 +2654,19 @@ msgstr ""
 "顧客グループ単位で適用）ため、スキップされました。"
 
 #. translators: %s: role name
-#: app/Import/WholesaleXImporter.php:521
+#: app/Import/WholesaleXImporter.php:754
 #, php-format
 msgid ""
-"WholesaleX role \"%s\" caps the order *value*, which has no equivalent (we "
-"cap quantity, not spend) — skipped."
+"WholesaleX exempts role \"%s\" from tax only for certain products or "
+"countries. A group exemption here covers everything, so it was skipped — set "
+"it up by hand if the whole group should be exempt."
 msgstr ""
-"WholesaleXのロール「%s」は注文*金額*に上限を設けていますが、対応するものがな"
-"い（当プラグインは金額ではなく数量に上限を設けます）ため、スキップされまし"
-"た。"
+"WholesaleXはロール「%s」を特定の商品または国に限って免税にしています。ここの"
+"グループ免税はすべてが対象になるため、スキップしました。グループ全体を免税に"
+"する場合は手動で設定してください。"
 
 #. translators: 1: rule name, 2: rule type
-#: app/Import/WholesaleXImporter.php:599
+#: app/Import/WholesaleXImporter.php:867
 #, php-format
 msgid ""
 "WholesaleX rule \"%1$s\" is a \"%2$s\" rule, which has no equivalent yet — "
@@ -2550,13 +2676,38 @@ msgstr ""
 "プされました。"
 
 #. translators: %s: rule name
-#: app/Import/WholesaleXImporter.php:610
+#: app/Import/WholesaleXImporter.php:878
 #, php-format
 msgid "WholesaleX rule \"%s\" is inactive — skipped."
 msgstr "WholesaleXルール「%s」は無効なため、スキップされました。"
 
+#. translators: %s: rule name
+#: app/Import/WholesaleXImporter.php:890
+#, php-format
+msgid ""
+"WholesaleX rule \"%s\" has cart conditions or excluded products, which a "
+"price rule here can’t express. Importing it would discount more than "
+"WholesaleX did, so it was skipped — recreate it by hand."
+msgstr ""
+"WholesaleXのルール「%s」には、ここの価格ルールでは表現できないカート条件また"
+"は除外商品があります。インポートするとWholesaleXより多く割引されてしまうた"
+"め、スキップしました。手動で作り直してください。"
+
+#. translators: %s: rule name
+#: app/Import/WholesaleXImporter.php:904
+#, php-format
+msgid "WholesaleX rule \"%s\" has already ended — skipped."
+msgstr "WholesaleXのルール「%s」はすでに終了しているため、スキップしました。"
+
+#. translators: %s: rule name
+#: app/Import/WholesaleXImporter.php:927
+#, php-format
+msgid "WholesaleX rule \"%s\" has no discount amount set — skipped."
+msgstr ""
+"WholesaleXのルール「%s」には割引額が設定されていないため、スキップしました。"
+
 #. translators: 1: rule name, 2: filter type
-#: app/Import/WholesaleXImporter.php:668
+#: app/Import/WholesaleXImporter.php:988
 #, php-format
 msgid ""
 "WholesaleX rule \"%1$s\" targets by %2$s, which is not supported yet — "
@@ -2566,7 +2717,7 @@ msgstr ""
 "ないためスキップされました。"
 
 #. translators: %s: rule name
-#: app/Import/WholesaleXImporter.php:706
+#: app/Import/WholesaleXImporter.php:1026
 #, php-format
 msgid ""
 "WholesaleX rule \"%s\" targets only roles that were not imported — skipped."
@@ -2575,7 +2726,7 @@ msgstr ""
 "め、スキップされました。"
 
 #. translators: 1: rule name, 2: filter type
-#: app/Import/WholesaleXImporter.php:723
+#: app/Import/WholesaleXImporter.php:1043
 #, php-format
 msgid ""
 "WholesaleX rule \"%1$s\" is for \"%2$s\", which is not mapped — skipped."
@@ -2583,13 +2734,13 @@ msgstr ""
 "WholesaleXルール「%1$s」は「%2$s」向けですが、マッピングされていないためス"
 "キップされました。"
 
-#: app/Install.php:38
+#: app/Install.php:40
 msgid "Could not install B2B Suite tables. Please check your error logs."
 msgstr ""
 "B2B Suiteのテーブルをインストールできませんでした。エラーログを確認してくださ"
 "い。"
 
-#: app/Install.php:581
+#: app/Install.php:707
 msgid "Default registration"
 msgstr "デフォルトの登録"
 
@@ -3347,7 +3498,7 @@ msgstr "設定"
 msgid "A customer"
 msgstr "顧客"
 
-#: app/Messaging/Emails.php:33 app/Messaging/Presenter.php:105
+#: app/Messaging/Emails.php:33 app/Messaging/Presenter.php:107
 msgid "General enquiry"
 msgstr "一般的なお問い合わせ"
 
@@ -3396,30 +3547,30 @@ msgstr "%sについて返信しました："
 msgid "View and reply"
 msgstr "表示して返信"
 
-#: app/Messaging/Presenter.php:113 app/Services/TranslationStrings.php:1641
+#: app/Messaging/Presenter.php:115 app/Services/TranslationStrings.php:1641
 msgid "Store"
 msgstr "ストア"
 
-#: app/Messaging/Presenter.php:129 app/Services/TranslationStrings.php:700
+#: app/Messaging/Presenter.php:131 app/Services/TranslationStrings.php:700
 #: app/Services/TranslationStrings.php:807
 #: app/Services/TranslationStrings.php:1003
 msgid "Customer"
 msgstr "顧客"
 
 #. translators: %d: product id
-#: app/Messaging/Presenter.php:172
+#: app/Messaging/Presenter.php:180
 #, php-format
 msgid "Product #%d"
 msgstr "商品#%d"
 
 #. translators: %d: order number
-#: app/Messaging/Presenter.php:177
+#: app/Messaging/Presenter.php:185
 #, php-format
 msgid "Order #%d"
 msgstr "注文#%d"
 
 #. translators: %d: quote number
-#: app/Messaging/Presenter.php:182
+#: app/Messaging/Presenter.php:190
 #, php-format
 msgid "Quote #%d"
 msgstr "見積#%d"
@@ -3708,19 +3859,19 @@ msgid "Please confirm you agree before continuing."
 msgstr "続行する前に同意を確認してください。"
 
 #: app/Registration/Fields/EmailField.php:36
-#: app/Registration/RegistrationForm.php:213
+#: app/Registration/RegistrationForm.php:234
 msgid "Please enter a valid email address."
 msgstr "有効なメールアドレスを入力してください。"
 
 #. translators: %s: field label
 #: app/Registration/Fields/FileField.php:62
-#: app/Registration/RegistrationForm.php:417
+#: app/Registration/RegistrationForm.php:461
 msgid "a file"
 msgstr "ファイル"
 
 #. translators: %s: field label
 #: app/Registration/Fields/FileField.php:65
-#: app/Registration/RegistrationForm.php:417
+#: app/Registration/RegistrationForm.php:461
 #, php-format
 msgid "Please upload %s."
 msgstr "%sをアップロードしてください。"
@@ -3760,17 +3911,17 @@ msgstr "有効なURLを入力してください。"
 msgid "Please enter a valid VAT / tax ID."
 msgstr "有効なVAT／納税者番号を入力してください。"
 
-#: app/Registration/FileStorage.php:100
+#: app/Registration/FileStorage.php:102
 msgid "The file could not be uploaded."
 msgstr "ファイルをアップロードできませんでした。"
 
 #. translators: %d: max size in MB
-#: app/Registration/FileStorage.php:106
+#: app/Registration/FileStorage.php:108
 #, php-format
 msgid "That file is too large (max %d MB)."
 msgstr "ファイルが大きすぎます（最大%d MB）。"
 
-#: app/Registration/FileStorage.php:133
+#: app/Registration/FileStorage.php:135
 msgid "That file type is not allowed."
 msgstr "そのファイル形式は許可されていません。"
 
@@ -3817,64 +3968,65 @@ msgstr "不明な条件演算子：%s"
 msgid "B2B registration"
 msgstr "B2B登録"
 
-#: app/Registration/RegistrationForm.php:92
+#: app/Registration/RegistrationForm.php:98
 msgid "You do not have permission to preview this form."
 msgstr "このフォームをプレビューする権限がありません。"
 
-#: app/Registration/RegistrationForm.php:128
+#: app/Registration/RegistrationForm.php:134
 #: app/Services/TranslationStrings.php:1656
 msgid "B2B registration form"
 msgstr "B2B登録フォーム"
 
-#: app/Registration/RegistrationForm.php:131
+#: app/Registration/RegistrationForm.php:137
 msgid "The signup form you built, for new trade customers."
 msgstr "新しい取引先顧客向けに作成した登録フォーム。"
 
-#: app/Registration/RegistrationForm.php:181
+#: app/Registration/RegistrationForm.php:187
+#: app/Registration/RegistrationForm.php:226
 msgid "That form has expired. Please try again."
 msgstr "フォームの有効期限が切れました。もう一度お試しください。"
 
-#: app/Registration/RegistrationForm.php:186
-#: app/Registration/RegistrationForm.php:533
+#: app/Registration/RegistrationForm.php:192
+#: app/Registration/RegistrationForm.php:586
 msgid "Trade account applications are closed at the moment."
 msgstr "現在、取引先アカウントの申請は受け付けていません。"
 
-#: app/Registration/RegistrationForm.php:191
-#: app/Registration/RegistrationForm.php:521
+#: app/Registration/RegistrationForm.php:197
+#: app/Registration/RegistrationForm.php:574
 msgid "You are already signed in."
 msgstr "すでにサインインしています。"
 
-#: app/Registration/RegistrationForm.php:197
+#: app/Registration/RegistrationForm.php:203
 msgid "We could not process that form. Please try again."
 msgstr "フォームを処理できませんでした。もう一度お試しください。"
 
-#: app/Registration/RegistrationForm.php:215
+#: app/Registration/RegistrationForm.php:236
 msgid "An account already exists with that email address."
 msgstr "そのメールアドレスのアカウントはすでに存在します。"
 
-#: app/Registration/RegistrationForm.php:222
+#: app/Registration/RegistrationForm.php:243
 msgid "Please enter your first name."
 msgstr "名を入力してください。"
 
-#: app/Registration/RegistrationForm.php:228
+#: app/Registration/RegistrationForm.php:249
 msgid "Please complete the CAPTCHA and try again."
 msgstr "CAPTCHAを完了してもう一度お試しください。"
 
-#: app/Registration/RegistrationForm.php:516
+#: app/Registration/RegistrationForm.php:569
 msgid ""
 "Your trade account application is with us and we will email you when it is "
 "reviewed."
 msgstr ""
 "取引先アカウントの申請を受け付けました。審査完了後にメールでお知らせします。"
 
-#: app/Registration/RegistrationForm.php:527
+#: app/Registration/RegistrationForm.php:580
 msgid ""
 "Thanks — your application is in. We will email you once it has been reviewed."
 msgstr ""
 "ありがとうございます。申請を受け付けました。審査完了後にメールでお知らせしま"
 "す。"
 
-#: app/Registration/RegistrationForm.php:555
+#: app/Registration/RegistrationForm.php:608
 msgid ""
 "Preview: this is what visitors see. Submitting is turned off while you are "
 "signed in."

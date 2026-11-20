@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0+.
 msgid ""
 msgstr ""
-"Project-Id-Version: Softminal B2B Suite for WooCommerce – Wholesale Prices, B2B Store & Bulk Orders 1.5.0\n"
+"Project-Id-Version: Softminal B2B Suite for WooCommerce – Wholesale Prices, B2B Store & Bulk Orders 1.5.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/softminal-b2b-wholesale-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-14T11:30:48+00:00\n"
+"POT-Creation-Date: 2026-11-20T02:11:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: softminal-b2b-wholesale-for-woocommerce\n"
@@ -1090,8 +1090,8 @@ msgstr ""
 #: app/Http/Controllers/GroupsController.php:158
 #: app/Http/Controllers/GroupsController.php:268
 #: app/Http/Controllers/PricingController.php:63
-#: app/Http/Controllers/QuantityRulesController.php:355
-#: app/Http/Controllers/QuantityRulesController.php:422
+#: app/Http/Controllers/QuantityRulesController.php:365
+#: app/Http/Controllers/QuantityRulesController.php:432
 #: app/Http/Controllers/RegistrationsController.php:56
 msgid "That customer group no longer exists."
 msgstr ""
@@ -1136,7 +1136,7 @@ msgid "The cheapest qualifying item"
 msgstr ""
 
 #: app/Http/Controllers/BogoController.php:488
-#: app/Http/Controllers/QuantityRulesController.php:511
+#: app/Http/Controllers/QuantityRulesController.php:521
 #: app/Services/TranslationStrings.php:573
 #: app/Services/TranslationStrings.php:1190
 #: app/Services/TranslationStrings.php:1630
@@ -1148,12 +1148,12 @@ msgid "Deleted group"
 msgstr ""
 
 #: app/Http/Controllers/BogoController.php:547
-#: app/Http/Controllers/QuantityRulesController.php:576
+#: app/Http/Controllers/QuantityRulesController.php:586
 msgid "(deleted category)"
 msgstr ""
 
 #: app/Http/Controllers/BogoController.php:552
-#: app/Http/Controllers/QuantityRulesController.php:582
+#: app/Http/Controllers/QuantityRulesController.php:592
 #: app/Pricing/PriceRulePresenter.php:210
 msgid "(deleted product)"
 msgstr ""
@@ -1198,22 +1198,22 @@ msgstr ""
 msgid "Buy %1$d of %2$s, get %3$s"
 msgstr ""
 
-#: app/Http/Controllers/BuyerMessagesController.php:105
+#: app/Http/Controllers/BuyerMessagesController.php:106
 msgid "Write your message before sending."
 msgstr ""
 
-#: app/Http/Controllers/BuyerMessagesController.php:111
+#: app/Http/Controllers/BuyerMessagesController.php:112
 msgid "You have reached the maximum number of conversations."
 msgstr ""
 
-#: app/Http/Controllers/BuyerMessagesController.php:133
-#: app/Http/Controllers/BuyerMessagesController.php:169
-#: app/Http/Controllers/BuyerMessagesController.php:181
+#: app/Http/Controllers/BuyerMessagesController.php:136
+#: app/Http/Controllers/BuyerMessagesController.php:174
+#: app/Http/Controllers/BuyerMessagesController.php:186
 msgid "Message sent."
 msgstr ""
 
-#: app/Http/Controllers/BuyerMessagesController.php:151
-#: app/Http/Controllers/MessagesController.php:110
+#: app/Http/Controllers/BuyerMessagesController.php:154
+#: app/Http/Controllers/MessagesController.php:111
 msgid "Write a message before sending."
 msgstr ""
 
@@ -1412,32 +1412,32 @@ msgid_plural "%d customers moved back to retail pricing."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/Http/Controllers/MessagesController.php:132
-#: app/Http/Controllers/MessagesController.php:150
+#: app/Http/Controllers/MessagesController.php:135
+#: app/Http/Controllers/MessagesController.php:153
 msgid "Reply sent."
 msgstr ""
 
-#: app/Http/Controllers/MessagesController.php:174
+#: app/Http/Controllers/MessagesController.php:177
 msgid "The store marked this conversation resolved."
 msgstr ""
 
-#: app/Http/Controllers/MessagesController.php:175
+#: app/Http/Controllers/MessagesController.php:178
 msgid "The store reopened this conversation."
 msgstr ""
 
-#: app/Http/Controllers/MessagesController.php:189
+#: app/Http/Controllers/MessagesController.php:192
 msgid "Marked resolved."
 msgstr ""
 
-#: app/Http/Controllers/MessagesController.php:190
+#: app/Http/Controllers/MessagesController.php:193
 msgid "Reopened."
 msgstr ""
 
-#: app/Http/Controllers/MessagesController.php:209
+#: app/Http/Controllers/MessagesController.php:212
 msgid "This conversation belongs to a quote. Delete the quote instead."
 msgstr ""
 
-#: app/Http/Controllers/MessagesController.php:217
+#: app/Http/Controllers/MessagesController.php:220
 #: app/Services/TranslationStrings.php:1986
 msgid "Conversation deleted."
 msgstr ""
@@ -1654,79 +1654,79 @@ msgstr ""
 msgid "Quantity rule deleted permanently."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:315
+#: app/Http/Controllers/QuantityRulesController.php:325
 msgid "Category quantity rules are part of Pro. The free version sets quantity rules per product."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:318
+#: app/Http/Controllers/QuantityRulesController.php:328
 msgid "Order-wide minimums are part of Pro. The free version sets quantity rules per product."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:325
+#: app/Http/Controllers/QuantityRulesController.php:335
 msgid "Choose which product this rule applies to."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:331
+#: app/Http/Controllers/QuantityRulesController.php:341
 msgid "Choose which category this rule applies to."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:338
+#: app/Http/Controllers/QuantityRulesController.php:348
 msgid "Choose which vendor this rule applies to."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:363
+#: app/Http/Controllers/QuantityRulesController.php:373
 msgid "Set at least one of minimum, maximum or pack size."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:367
+#: app/Http/Controllers/QuantityRulesController.php:377
 msgid "The minimum must be at least 1."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:371
+#: app/Http/Controllers/QuantityRulesController.php:381
 msgid "The maximum must be at least 1."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:375
+#: app/Http/Controllers/QuantityRulesController.php:385
 msgid "The maximum must be higher than the minimum."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:379
+#: app/Http/Controllers/QuantityRulesController.php:389
 msgid "The pack size must be at least 1."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:385
+#: app/Http/Controllers/QuantityRulesController.php:395
 msgid "That pack size leaves no valid quantity between the minimum and maximum."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:426
+#: app/Http/Controllers/QuantityRulesController.php:436
 msgid "Order rules for one group are part of Pro. The free version sets one order rule for all customers."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:435
+#: app/Http/Controllers/QuantityRulesController.php:445
 msgid "Set at least one of minimum order value, maximum order value, minimum items or maximum items."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:439
+#: app/Http/Controllers/QuantityRulesController.php:449
 msgid "Order values must be more than zero."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:443
+#: app/Http/Controllers/QuantityRulesController.php:453
 msgid "The maximum order value must be higher than the minimum."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:447
+#: app/Http/Controllers/QuantityRulesController.php:457
 msgid "Item counts must be at least 1."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:451
+#: app/Http/Controllers/QuantityRulesController.php:461
 msgid "The maximum number of items must be higher than the minimum."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:459
+#: app/Http/Controllers/QuantityRulesController.php:469
 msgid "There is already an order rule for these customers. Edit that rule instead."
 msgstr ""
 
-#: app/Http/Controllers/QuantityRulesController.php:586
+#: app/Http/Controllers/QuantityRulesController.php:596
 msgid "Whole order"
 msgstr ""
 
@@ -1807,11 +1807,15 @@ msgid_plural "%d applications rejected."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/Http/Controllers/SettingsController.php:53
-msgid "Nothing to save."
+#: app/Http/Controllers/SettingsController.php:63
+msgid "You are not allowed to change those settings."
 msgstr ""
 
 #: app/Http/Controllers/SettingsController.php:64
+msgid "Nothing to save."
+msgstr ""
+
+#: app/Http/Controllers/SettingsController.php:75
 #: app/Services/TranslationStrings.php:1468
 #: app/Services/TranslationStrings.php:1488
 #: app/Services/TranslationStrings.php:1600
@@ -1875,24 +1879,32 @@ msgstr ""
 msgid "not available to buy"
 msgstr ""
 
-#: app/Import/B2BKingImporter.php:34
+#: app/Import/B2BKingImporter.php:50
 msgid "B2BKing"
 msgstr ""
 
 #. translators: %d: number of offers
-#: app/Import/B2BKingImporter.php:192
+#: app/Import/B2BKingImporter.php:287
 #, php-format
 msgid "%d B2BKing offer targets a whole group rather than named customers. A quote here belongs to one customer, so it was skipped — re-issue it to the customers who need it."
 msgid_plural "%d B2BKing offers target whole groups rather than named customers. A quote here belongs to one customer, so they were skipped — re-issue them to the customers who need them."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/Import/B2BKingImporter.php:280
+#. translators: %d: number of offers
+#: app/Import/B2BKingImporter.php:300
+#, php-format
+msgid "%d B2BKing offer lists its items as free text rather than store products. A quote line here needs a product, so it was skipped — recreate it by hand."
+msgid_plural "%d B2BKing offers list their items as free text rather than store products. A quote line here needs a product, so they were skipped — recreate them by hand."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/Import/B2BKingImporter.php:430
 msgid "B2BKing restricts shipping methods for one or more groups. B2B Suite gates shipping too, but the method ids differ, so set the shipping allow-lists by hand under Settings → Payment & shipping."
 msgstr ""
 
 #. translators: %d: number of customers
-#: app/Import/B2BKingImporter.php:391
+#: app/Import/B2BKingImporter.php:543
 #, php-format
 msgid "%d customer has a credit limit but is not a company account. B2B Suite runs credit per company, so create a company for them (or ignore) to carry the limit over."
 msgid_plural "%d customers have credit limits but are not company accounts. B2B Suite runs credit per company, so create companies for them (or ignore) to carry the limits over."
@@ -1900,61 +1912,103 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: rule id
-#: app/Import/B2BKingImporter.php:432
+#: app/Import/B2BKingImporter.php:584
 #, php-format
 msgid "B2BKing free-shipping rule #%d wasn’t imported. Recreate it with WooCommerce’s built-in Free Shipping method and restrict it to this group under Settings → Payment & shipping."
 msgstr ""
 
 #. translators: 1: rule id, 2: rule type
-#: app/Import/B2BKingImporter.php:447
+#: app/Import/B2BKingImporter.php:599
 #, php-format
 msgid "B2BKing rule #%1$d is a \"%2$s\" rule, which has no equivalent yet — skipped."
 msgstr ""
 
 #. translators: %d: rule id
-#: app/Import/B2BKingImporter.php:516
+#: app/Import/B2BKingImporter.php:619
+#, php-format
+msgid "B2BKing rule #%d only applies under conditions (cart total, category quantity, …) that a price rule here can’t express. Importing it would discount every order, so it was skipped — recreate it by hand."
+msgstr ""
+
+#. translators: %d: rule id
+#: app/Import/B2BKingImporter.php:637
+#, php-format
+msgid "B2BKing rule #%d gives a discount to logged-out visitors. Price rules here are for customer groups, so it was skipped."
+msgstr ""
+
+#. translators: %d: rule id
+#: app/Import/B2BKingImporter.php:697
 #, php-format
 msgid "B2BKing rule #%d targets a single user and a specific product/category; a per-customer rule here applies store-wide, so it was skipped."
 msgstr ""
 
 #. translators: 1: rule id, 2: who token
-#: app/Import/B2BKingImporter.php:525
+#: app/Import/B2BKingImporter.php:706
 #, php-format
 msgid "B2BKing rule #%1$d targets \"%2$s\", which is not mapped — skipped."
 msgstr ""
 
 #. translators: 1: rule id, 2: who token
-#: app/Import/B2BKingImporter.php:568
+#: app/Import/B2BKingImporter.php:798
 #, php-format
 msgid "B2BKing quantity rule #%1$d targets \"%2$s\", which a quantity rule here can’t scope to — skipped."
 msgstr ""
 
 #. translators: %d: rule id
-#: app/Import/B2BKingImporter.php:615
+#: app/Import/B2BKingImporter.php:817
 #, php-format
-msgid "B2BKing rule #%d caps the order *value*, which has no equivalent (we cap quantity, not spend) — skipped."
+msgid "B2BKing rule #%d requires every product to be bought in multiples. A pack size here is set per product or category, so it was skipped — add it to the products that need it."
 msgstr ""
 
 #. translators: %d: rule id
-#: app/Import/B2BKingImporter.php:645
+#: app/Import/B2BKingImporter.php:838
+#, php-format
+msgid "B2BKing rule #%d limits the total quantity or value ordered from a category (or the value of one product). A quantity rule here limits each product’s quantity, so it was skipped — set it up by hand."
+msgstr ""
+
+#. translators: %d: rule id
+#: app/Import/B2BKingImporter.php:895
+#, php-format
+msgid "B2BKing rule #%d applies to a selection (everything except a list, product tags, or pasted ids) that a rule here can’t target — skipped. Recreate it by hand."
+msgstr ""
+
+#. translators: %d: rule id
+#: app/Import/B2BKingImporter.php:949
+#, php-format
+msgid "B2BKing tax rule #%d only changes how prices are displayed (tax is still charged), so no exemption was imported for it."
+msgstr ""
+
+#. translators: %d: rule id
+#: app/Import/B2BKingImporter.php:960
 #, php-format
 msgid "B2BKing tax-exemption rule #%d is limited to specific products/categories; B2B Suite exempts a whole customer group, so it was skipped."
 msgstr ""
 
+#. translators: %d: rule id
+#: app/Import/B2BKingImporter.php:973
+#, php-format
+msgid "B2BKing tax-exemption rule #%d only applies to customers with a validated VAT number. Exempting the whole group would drop tax for everyone in it, so it was skipped — turn on VIES reverse charge under Settings → Tax instead."
+msgstr ""
+
+#. translators: %d: rule id
+#: app/Import/B2BKingImporter.php:982
+#, php-format
+msgid "B2BKing tax-exemption rule #%d only applies in some countries. A group exemption here applies everywhere, so it was skipped — set it up by hand if the whole group should be exempt."
+msgstr ""
+
 #. translators: 1: rule id, 2: who token
-#: app/Import/B2BKingImporter.php:660
+#: app/Import/B2BKingImporter.php:996
 #, php-format
 msgid "B2BKing tax-exemption rule #%1$d applies to \"%2$s\"; B2B Suite exempts whole groups, so it was skipped."
 msgstr ""
 
 #. translators: 1: rule id, 2: who token
-#: app/Import/B2BKingImporter.php:684
+#: app/Import/B2BKingImporter.php:1037
 #, php-format
 msgid "B2BKing hides prices for \"%2$s\" (rule #%1$d); B2B Suite hides prices from logged-out visitors — set per-group price hiding by hand if needed."
 msgstr ""
 
 #. translators: %d: number of per-customer product prices
-#: app/Import/B2BKingImporter.php:910
+#: app/Import/B2BKingImporter.php:1294
 #, php-format
 msgid "%d per-customer product price was found. B2B Suite prices per customer group (store-wide), not per product for one customer, so it was skipped — set these up by hand if needed."
 msgid_plural "%d per-customer product prices were found. B2B Suite prices per customer group (store-wide), not per product for one customer, so they were skipped — set these up by hand if needed."
@@ -2033,23 +2087,23 @@ msgstr ""
 msgid "“applies_to” must be global, product, category, tag or customer."
 msgstr ""
 
-#: app/Import/SourceImporter.php:775
+#: app/Import/SourceImporter.php:813
 msgid "Opening balance imported from the previous plugin"
 msgstr ""
 
-#: app/Import/SourceImporter.php:807
+#: app/Import/SourceImporter.php:845
 msgid "Your whole catalogue is now private — visible only to approved B2B customers — matching the source plugin’s B2B-only mode. If that isn’t intended, turn it off under Settings → Access."
 msgstr ""
 
-#: app/Import/SourceImporter.php:817
+#: app/Import/SourceImporter.php:855
 msgid "Prices are now hidden from logged-out visitors, matching the source plugin. Adjust this under Settings if you’d rather show them."
 msgstr ""
 
-#: app/Import/WholesaleSuiteImporter.php:34
+#: app/Import/WholesaleSuiteImporter.php:35
 msgid "Wholesale Suite (WooCommerce Wholesale Prices)"
 msgstr ""
 
-#: app/Import/WholesaleSuiteImporter.php:145
+#: app/Import/WholesaleSuiteImporter.php:161
 msgid "No wholesale roles were found to import."
 msgstr ""
 
@@ -2057,63 +2111,93 @@ msgstr ""
 msgid "WholesaleX"
 msgstr ""
 
-#: app/Import/WholesaleXImporter.php:170
+#. translators: %s: role name
+#: app/Import/WholesaleXImporter.php:156
+#, php-format
+msgid "WholesaleX limits the shipping methods for role \"%s\", but those methods no longer exist in your shipping zones, so no restriction was imported. Set it by hand under Settings → Payment & shipping."
+msgstr ""
+
+#: app/Import/WholesaleXImporter.php:190
 msgid "No WholesaleX customer roles were found to import."
 msgstr ""
 
+#. translators: %s: role name
+#: app/Import/WholesaleXImporter.php:218
+#, php-format
+msgid "WholesaleX has every payment method switched off for role \"%s\". Importing that would leave the group unable to pay, so no restriction was imported — set it by hand under Settings → Payment & shipping."
+msgstr ""
+
 #. translators: 1: rule name, 2: filter
-#: app/Import/WholesaleXImporter.php:394
+#: app/Import/WholesaleXImporter.php:629
 #, php-format
 msgid "WholesaleX BOGO \"%1$s\" targets by \"%2$s\", which a BOGO rule here can’t use (it needs a specific product or category) — skipped."
 msgstr ""
 
 #. translators: 1: rule name, 2: audience
-#: app/Import/WholesaleXImporter.php:434
+#: app/Import/WholesaleXImporter.php:669
 #, php-format
 msgid "WholesaleX BOGO \"%1$s\" is for \"%2$s\", which is not mapped (BOGO applies per customer group) — skipped."
 msgstr ""
 
 #. translators: %s: role name
-#: app/Import/WholesaleXImporter.php:521
+#: app/Import/WholesaleXImporter.php:754
 #, php-format
-msgid "WholesaleX role \"%s\" caps the order *value*, which has no equivalent (we cap quantity, not spend) — skipped."
+msgid "WholesaleX exempts role \"%s\" from tax only for certain products or countries. A group exemption here covers everything, so it was skipped — set it up by hand if the whole group should be exempt."
 msgstr ""
 
 #. translators: 1: rule name, 2: rule type
-#: app/Import/WholesaleXImporter.php:599
+#: app/Import/WholesaleXImporter.php:867
 #, php-format
 msgid "WholesaleX rule \"%1$s\" is a \"%2$s\" rule, which has no equivalent yet — skipped."
 msgstr ""
 
 #. translators: %s: rule name
-#: app/Import/WholesaleXImporter.php:610
+#: app/Import/WholesaleXImporter.php:878
 #, php-format
 msgid "WholesaleX rule \"%s\" is inactive — skipped."
 msgstr ""
 
+#. translators: %s: rule name
+#: app/Import/WholesaleXImporter.php:890
+#, php-format
+msgid "WholesaleX rule \"%s\" has cart conditions or excluded products, which a price rule here can’t express. Importing it would discount more than WholesaleX did, so it was skipped — recreate it by hand."
+msgstr ""
+
+#. translators: %s: rule name
+#: app/Import/WholesaleXImporter.php:904
+#, php-format
+msgid "WholesaleX rule \"%s\" has already ended — skipped."
+msgstr ""
+
+#. translators: %s: rule name
+#: app/Import/WholesaleXImporter.php:927
+#, php-format
+msgid "WholesaleX rule \"%s\" has no discount amount set — skipped."
+msgstr ""
+
 #. translators: 1: rule name, 2: filter type
-#: app/Import/WholesaleXImporter.php:668
+#: app/Import/WholesaleXImporter.php:988
 #, php-format
 msgid "WholesaleX rule \"%1$s\" targets by %2$s, which is not supported yet — skipped."
 msgstr ""
 
 #. translators: %s: rule name
-#: app/Import/WholesaleXImporter.php:706
+#: app/Import/WholesaleXImporter.php:1026
 #, php-format
 msgid "WholesaleX rule \"%s\" targets only roles that were not imported — skipped."
 msgstr ""
 
 #. translators: 1: rule name, 2: filter type
-#: app/Import/WholesaleXImporter.php:723
+#: app/Import/WholesaleXImporter.php:1043
 #, php-format
 msgid "WholesaleX rule \"%1$s\" is for \"%2$s\", which is not mapped — skipped."
 msgstr ""
 
-#: app/Install.php:38
+#: app/Install.php:40
 msgid "Could not install B2B Suite tables. Please check your error logs."
 msgstr ""
 
-#: app/Install.php:581
+#: app/Install.php:707
 msgid "Default registration"
 msgstr ""
 
@@ -2822,7 +2906,7 @@ msgid "A customer"
 msgstr ""
 
 #: app/Messaging/Emails.php:33
-#: app/Messaging/Presenter.php:105
+#: app/Messaging/Presenter.php:107
 msgid "General enquiry"
 msgstr ""
 
@@ -2873,12 +2957,12 @@ msgstr ""
 msgid "View and reply"
 msgstr ""
 
-#: app/Messaging/Presenter.php:113
+#: app/Messaging/Presenter.php:115
 #: app/Services/TranslationStrings.php:1641
 msgid "Store"
 msgstr ""
 
-#: app/Messaging/Presenter.php:129
+#: app/Messaging/Presenter.php:131
 #: app/Services/TranslationStrings.php:700
 #: app/Services/TranslationStrings.php:807
 #: app/Services/TranslationStrings.php:1003
@@ -2886,19 +2970,19 @@ msgid "Customer"
 msgstr ""
 
 #. translators: %d: product id
-#: app/Messaging/Presenter.php:172
+#: app/Messaging/Presenter.php:180
 #, php-format
 msgid "Product #%d"
 msgstr ""
 
 #. translators: %d: order number
-#: app/Messaging/Presenter.php:177
+#: app/Messaging/Presenter.php:185
 #, php-format
 msgid "Order #%d"
 msgstr ""
 
 #. translators: %d: quote number
-#: app/Messaging/Presenter.php:182
+#: app/Messaging/Presenter.php:190
 #, php-format
 msgid "Quote #%d"
 msgstr ""
@@ -3168,19 +3252,19 @@ msgid "Please confirm you agree before continuing."
 msgstr ""
 
 #: app/Registration/Fields/EmailField.php:36
-#: app/Registration/RegistrationForm.php:213
+#: app/Registration/RegistrationForm.php:234
 msgid "Please enter a valid email address."
 msgstr ""
 
 #. translators: %s: field label
 #: app/Registration/Fields/FileField.php:62
-#: app/Registration/RegistrationForm.php:417
+#: app/Registration/RegistrationForm.php:461
 msgid "a file"
 msgstr ""
 
 #. translators: %s: field label
 #: app/Registration/Fields/FileField.php:65
-#: app/Registration/RegistrationForm.php:417
+#: app/Registration/RegistrationForm.php:461
 #, php-format
 msgid "Please upload %s."
 msgstr ""
@@ -3220,17 +3304,17 @@ msgstr ""
 msgid "Please enter a valid VAT / tax ID."
 msgstr ""
 
-#: app/Registration/FileStorage.php:100
+#: app/Registration/FileStorage.php:102
 msgid "The file could not be uploaded."
 msgstr ""
 
 #. translators: %d: max size in MB
-#: app/Registration/FileStorage.php:106
+#: app/Registration/FileStorage.php:108
 #, php-format
 msgid "That file is too large (max %d MB)."
 msgstr ""
 
-#: app/Registration/FileStorage.php:133
+#: app/Registration/FileStorage.php:135
 msgid "That file type is not allowed."
 msgstr ""
 
@@ -3279,58 +3363,59 @@ msgstr ""
 msgid "B2B registration"
 msgstr ""
 
-#: app/Registration/RegistrationForm.php:92
+#: app/Registration/RegistrationForm.php:98
 msgid "You do not have permission to preview this form."
 msgstr ""
 
-#: app/Registration/RegistrationForm.php:128
+#: app/Registration/RegistrationForm.php:134
 #: app/Services/TranslationStrings.php:1656
 msgid "B2B registration form"
 msgstr ""
 
-#: app/Registration/RegistrationForm.php:131
+#: app/Registration/RegistrationForm.php:137
 msgid "The signup form you built, for new trade customers."
 msgstr ""
 
-#: app/Registration/RegistrationForm.php:181
+#: app/Registration/RegistrationForm.php:187
+#: app/Registration/RegistrationForm.php:226
 msgid "That form has expired. Please try again."
 msgstr ""
 
-#: app/Registration/RegistrationForm.php:186
-#: app/Registration/RegistrationForm.php:533
+#: app/Registration/RegistrationForm.php:192
+#: app/Registration/RegistrationForm.php:586
 msgid "Trade account applications are closed at the moment."
 msgstr ""
 
-#: app/Registration/RegistrationForm.php:191
-#: app/Registration/RegistrationForm.php:521
+#: app/Registration/RegistrationForm.php:197
+#: app/Registration/RegistrationForm.php:574
 msgid "You are already signed in."
 msgstr ""
 
-#: app/Registration/RegistrationForm.php:197
+#: app/Registration/RegistrationForm.php:203
 msgid "We could not process that form. Please try again."
 msgstr ""
 
-#: app/Registration/RegistrationForm.php:215
+#: app/Registration/RegistrationForm.php:236
 msgid "An account already exists with that email address."
 msgstr ""
 
-#: app/Registration/RegistrationForm.php:222
+#: app/Registration/RegistrationForm.php:243
 msgid "Please enter your first name."
 msgstr ""
 
-#: app/Registration/RegistrationForm.php:228
+#: app/Registration/RegistrationForm.php:249
 msgid "Please complete the CAPTCHA and try again."
 msgstr ""
 
-#: app/Registration/RegistrationForm.php:516
+#: app/Registration/RegistrationForm.php:569
 msgid "Your trade account application is with us and we will email you when it is reviewed."
 msgstr ""
 
-#: app/Registration/RegistrationForm.php:527
+#: app/Registration/RegistrationForm.php:580
 msgid "Thanks — your application is in. We will email you once it has been reviewed."
 msgstr ""
 
-#: app/Registration/RegistrationForm.php:555
+#: app/Registration/RegistrationForm.php:608
 msgid "Preview: this is what visitors see. Submitting is turned off while you are signed in."
 msgstr ""
 

@@ -62,7 +62,7 @@ class RegistrationPresenter
             'name'           => $user->display_name,
             'email'          => $user->user_email,
             'status'         => Applicant::statusOf((int) $user->ID),
-            'business'       => $business,
+            'business'       => self::withoutFilePaths($business),
             'business_items' => self::businessItems((int) $user->ID, $business, $labelMap),
             'applied_at'     => (string) get_user_meta($user->ID, Applicant::META_APPLIED, true),
             'decided_at'     => (string) get_user_meta($user->ID, Applicant::META_DECIDED, true),
@@ -134,6 +134,33 @@ class RegistrationPresenter
         }
 
         return $items;
+    }
+
+    /**
+     * The applicant's answers as sent to the browser, with each uploaded file
+     * reduced to its original name and type. The stored path stays on the
+     * server: on a host that ignores `.htaccess` it is the only thing between
+     * a document and anyone who knows it, and the admin downloads files by
+     * applicant + field + index, never by path.
+     *
+     * @param array<string, mixed> $business
+     * @return array<string, mixed>
+     */
+    private static function withoutFilePaths(array $business): array
+    {
+        foreach ($business as $key => $value) {
+            if (!self::isFileValue($value)) {
+                continue;
+            }
+
+            foreach ($value as $i => $file) {
+                if (is_array($file)) {
+                    unset($business[$key][$i]['path']);
+                }
+            }
+        }
+
+        return $business;
     }
 
     /** A file value is a list of {path,name,mime} entries. */

@@ -73,6 +73,7 @@ $captchaProvider = isset($captchaProvider) ? (string) $captchaProvider : 'none';
 
 	<input type="hidden" name="<?php echo esc_attr(RegistrationForm::timestampName()); ?>" value="<?php echo esc_attr((string) time()); ?>">
 	<input type="hidden" name="smb2b_form_id" value="<?php echo esc_attr((string) $formDbId); ?>">
+	<input type="hidden" name="smb2b_form_sig" value="<?php echo esc_attr(RegistrationForm::formSignature((int) $formDbId)); ?>">
 	<?php echo RegistrationForm::nonceField(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_nonce_field returns escaped markup. ?>
 
 	<?php if ($captchaProvider !== 'none') {

@@ -20,6 +20,8 @@ class Install
     private const VERSION_OPTION = 'smb2b_db_version';
     private const SEED_OPTION    = 'smb2b_registration_seeded';
     private const MSG_REPAIR_OPTION = 'smb2b_messages_created_at_repaired';
+    private const PASSWORD_SCRUB_OPTION = 'smb2b_registration_passwords_scrubbed';
+    private const FILE_RENAME_OPTION = 'smb2b_registration_files_renamed';
 
     private static function init(): void
     {
@@ -67,6 +69,8 @@ class Install
         if (self::createTables()) {
             self::seedDefaultForm();
             self::repairMessageTimestamps();
+            self::scrubStoredPasswords();
+            self::renameStoredRegistrationFiles();
             self::runVersionSteps($previous);
             update_option(self::VERSION_OPTION, SMB2B_DB_VERSION);
         }
@@ -93,6 +97,128 @@ class Install
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
             self::$wpdb->query(self::$wpdb->prepare("UPDATE `{$table}` SET active = 0 WHERE scope = %s", 'global'));
         }
+    }
+
+    /**
+     * One-time clean-up (DB 1.13.1). A "Password" field on a registration form
+     * used to be saved with the applicant's other answers in `smb2b_business`
+     * user meta — in plain text, visible in the admin and the data export —
+     * instead of becoming the account password. New submissions no longer store
+     * it; this removes the copies already saved.
+     *
+     * A key counts as a password when a current form declares it with the
+     * password field type, or when it is the key the builder gives such a field
+     * (`password`, `confirm_password`, optionally numbered), which also covers
+     * forms that have since been edited or deleted. Guarded by an option so the
+     * scan runs once.
+     */
+    private static function scrubStoredPasswords(): void
+    {
+        if (get_option(self::PASSWORD_SCRUB_OPTION)) {
+            return;
+        }
+
+        $keys = [];
+
+        foreach (\SoftminalB2B\Models\RegistrationForm::all() as $form) {
+            foreach (\SoftminalB2B\Registration\FormSchema::fieldsOf((array) $form->form_schema) as $field) {
+                if (($field['type'] ?? '') === 'password' && !empty($field['key'])) {
+                    $keys[(string) $field['key']] = true;
+                }
+            }
+        }
+
+        $userIds = get_users([
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one-time clean-up on upgrade.
+            'meta_key' => \SoftminalB2B\Registration\Applicant::META_BUSINESS,
+            'fields'   => 'ID',
+        ]);
+
+        foreach ($userIds as $userId) {
+            $business = get_user_meta((int) $userId, \SoftminalB2B\Registration\Applicant::META_BUSINESS, true);
+
+            if (!is_array($business)) {
+                continue;
+            }
+
+            $changed = false;
+
+            foreach (array_keys($business) as $key) {
+                if (isset($keys[(string) $key]) || preg_match('/^(confirm_)?password(_\d+)?$/', (string) $key)) {
+                    unset($business[$key]);
+                    $changed = true;
+                }
+            }
+
+            if ($changed) {
+                update_user_meta((int) $userId, \SoftminalB2B\Registration\Applicant::META_BUSINESS, $business);
+            }
+        }
+
+        // Marked done only once the scan has finished, so a run that was cut
+        // short is retried on the next upgrade check.
+        update_option(self::PASSWORD_SCRUB_OPTION, 1, false);
+    }
+
+    /**
+     * One-time step (DB 1.13.2). Files applicants uploaded with their
+     * registration used to be stored under a short random prefix plus their own
+     * file name. On servers that ignore `.htaccess` (nginx) the folder is
+     * web-reachable, so the name is the only thing keeping a file private.
+     * New uploads get a 160-bit random name; this gives existing files one too
+     * and updates the path saved with each application. Guarded by an option
+     * and marked done only after the scan, so an interrupted run is retried.
+     */
+    private static function renameStoredRegistrationFiles(): void
+    {
+        if (get_option(self::FILE_RENAME_OPTION)) {
+            return;
+        }
+
+        $metaKey = \SoftminalB2B\Registration\Applicant::META_BUSINESS;
+
+        $userIds = get_users([
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one-time step on upgrade.
+            'meta_key' => $metaKey,
+            'fields'   => 'ID',
+        ]);
+
+        foreach ($userIds as $userId) {
+            $business = get_user_meta((int) $userId, $metaKey, true);
+
+            if (!is_array($business)) {
+                continue;
+            }
+
+            $changed = false;
+
+            foreach ($business as $key => $value) {
+                if (!is_array($value)) {
+                    continue;
+                }
+
+                foreach ($value as $i => $file) {
+                    $path = is_array($file) && isset($file['path']) && is_string($file['path']) ? $file['path'] : '';
+
+                    if ($path === '' || \SoftminalB2B\Registration\FileStorage::hasRandomName($path)) {
+                        continue;
+                    }
+
+                    $renamed = \SoftminalB2B\Registration\FileStorage::rename($path);
+
+                    if ($renamed !== null) {
+                        $business[$key][$i]['path'] = $renamed;
+                        $changed = true;
+                    }
+                }
+            }
+
+            if ($changed) {
+                update_user_meta((int) $userId, $metaKey, $business);
+            }
+        }
+
+        update_option(self::FILE_RENAME_OPTION, 1, false);
     }
 
     /**

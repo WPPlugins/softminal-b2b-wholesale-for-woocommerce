@@ -18,8 +18,10 @@ if (!defined('ABSPATH')) {
  * NGINX NOTE: the .htaccess only protects Apache. On nginx, add a matching deny
  * for the directory, e.g.:
  *   location ~* /wp-content/uploads/smb2b-registration-private/ { deny all; }
- * Even without it the filename is randomised (unguessable) and the file is not a
- * media attachment, but the deny rule is the belt-and-braces server config.
+ * Without it nginx WILL serve a stored file to anyone holding its exact URL, so
+ * the stored name is 160 random bits (see uniqueName) and is never sent to a
+ * browser: that, not the deny rule, is what keeps a file private everywhere.
+ * Site Health (UploadHealth) tells the merchant when the folder is reachable.
  */
 class FileStorage
 {
@@ -164,12 +166,57 @@ class FileStorage
     }
 
     /**
-     * Unique filename callback: a random prefix keeps the stored path
-     * unguessable even when the deny rule is missing.
+     * Unique filename callback. The stored name is 160 random bits plus the
+     * (already validated) extension, and nothing of the applicant's own file
+     * name — which is kept in the application record instead.
+     *
+     * This is the protection that holds everywhere: the `.htaccess` deny rule
+     * only works on Apache, so on nginx a stored file is served to anyone who
+     * has its exact URL. A name this long can't be guessed or enumerated, and
+     * it is never sent to a browser (downloads go through the admin-only REST
+     * route), so in practice only the server knows it.
      */
     public static function uniqueName(string $dir, string $name, string $ext): string
     {
-        return wp_generate_password(8, false) . '-' . sanitize_file_name($name);
+        return self::randomName($ext);
+    }
+
+    private static function randomName(string $ext): string
+    {
+        $ext = strtolower(preg_replace('/[^A-Za-z0-9.]/', '', $ext));
+        $ext = $ext !== '' && $ext[0] !== '.' ? '.' . $ext : $ext;
+
+        return bin2hex(random_bytes(20)) . $ext;
+    }
+
+    /** Whether a stored relative path already uses the long random name. */
+    public static function hasRandomName(string $relative): bool
+    {
+        return (bool) preg_match('/^[a-f0-9]{40}(\.[a-z0-9]+)?$/', basename($relative));
+    }
+
+    /**
+     * Give an already-stored file a long random name (files saved by older
+     * versions had a short prefix plus the applicant's file name). Returns the
+     * new relative path, or null when the file is missing or can't be renamed.
+     */
+    public static function rename(string $relative): ?string
+    {
+        $path = self::pathFor($relative);
+
+        if ($path === null || !is_file($path)) {
+            return null;
+        }
+
+        $ext  = pathinfo($path, PATHINFO_EXTENSION);
+        $name = self::randomName($ext !== '' ? '.' . $ext : '');
+
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
+        if (!@rename($path, trailingslashit(dirname($path)) . $name)) {
+            return null;
+        }
+
+        return self::DIR . '/' . $name;
     }
 
     /**

@@ -6,6 +6,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use SoftminalB2B\Abilities\Access;
+use SoftminalB2B\Abilities\Store\UpdateSettings;
 use SoftminalB2B\Registration\RegistrationForm;
 use SoftminalB2B\Services\Settings;
 use SoftminalB2B\Support\Tier;
@@ -40,8 +42,15 @@ class SettingsController extends Controller
         $editable = Settings::editable();
         $saved    = [];
 
+        $refused  = false;
+
         foreach ($incoming as $key => $value) {
             if (!isset($editable[$key])) {
+                continue;
+            }
+
+            if (!$this->mayChange((string) $key)) {
+                $refused = true;
                 continue;
             }
 
@@ -50,7 +59,9 @@ class SettingsController extends Controller
         }
 
         if (empty($saved)) {
-            return $this->error(__('Nothing to save.', 'softminal-b2b-wholesale-for-woocommerce'), 422);
+            return $refused
+                ? $this->error(__('You are not allowed to change those settings.', 'softminal-b2b-wholesale-for-woocommerce'), 403)
+                : $this->error(__('Nothing to save.', 'softminal-b2b-wholesale-for-woocommerce'), 422);
         }
 
         $settings = [];
@@ -63,5 +74,31 @@ class SettingsController extends Controller
             ['settings' => $settings],
             __('Settings saved.', 'softminal-b2b-wholesale-for-woocommerce')
         );
+    }
+
+    /**
+     * Whether the caller may change one setting through this endpoint.
+     *
+     * The AI Connect switches decide what an AI assistant may do, and the
+     * uninstall flags decide whether data is wiped, so both need a site
+     * administrator — the same level that sets AI Connect up. And the AI agent
+     * account itself (which can reach this endpoint when the merchant gives it
+     * WooCommerce access) is held to exactly the settings its own
+     * `update-settings` ability may write, so it can never widen its own
+     * permissions by calling REST directly.
+     */
+    private function mayChange(string $key): bool
+    {
+        $user = wp_get_current_user();
+
+        if ($user && in_array(Access::ROLE, (array) $user->roles, true)) {
+            return array_key_exists($key, UpdateSettings::writable());
+        }
+
+        if (str_starts_with($key, 'abilities_') || in_array($key, ['remove_data_on_uninstall', 'remove_financial_data'], true)) {
+            return current_user_can('manage_options');
+        }
+
+        return true;
     }
 }

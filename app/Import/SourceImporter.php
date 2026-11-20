@@ -37,6 +37,8 @@ use SoftminalB2B\Services\Settings;
  *          'type'             => string,        // PriceRule type
  *          'value'            => float,
  *          'min_qty'          => int,
+ *          'starts_on'        => ?string,       // optional schedule, Y-m-d
+ *          'ends_on'          => ?string,
  *       ], ... ],
  *     'warnings' => [ string, ... ],
  *   ]
@@ -45,8 +47,19 @@ abstract class SourceImporter
 {
     private const MAP_OPTION = 'import_map';
 
+    /**
+     * How many new id-map entries may sit in memory before they are written.
+     * Writing the whole map on every row made a large import quadratic; never
+     * writing until the end would lose it all if the request died mid-import
+     * (and the next run would then duplicate everything).
+     */
+    private const MAP_FLUSH_EVERY = 200;
+
     /** @var array<string, array<string, array<string, int>>>|null */
     private static $map = null;
+
+    /** Entries remembered since the map was last written. */
+    private static int $mapPending = 0;
 
     abstract public function slug(): string;
 
@@ -117,16 +130,22 @@ abstract class SourceImporter
             $report->warn((string) $warning);
         }
 
-        $groupIdBySource = $this->applyGroups((array) ($data['groups'] ?? []), $commit, $report);
-        $this->applyUsers((array) ($data['users'] ?? []), $groupIdBySource, $commit, $report);
-        $this->applyRules((array) ($data['rules'] ?? []), $groupIdBySource, $commit, $report);
-        $this->applyQuantityRules((array) ($data['quantity_rules'] ?? []), $groupIdBySource, $commit, $report);
-        $this->applyBogoRules((array) ($data['bogo_rules'] ?? []), $groupIdBySource, $commit, $report);
-        $this->applyTaxExemptGroups((array) ($data['tax_exempt_groups'] ?? []), $groupIdBySource, $commit, $report);
-        $this->applyVisibility((array) ($data['visibility'] ?? []), $groupIdBySource, $commit, $report);
-        $this->applyMethodGating((array) ($data['method_gating'] ?? []), $groupIdBySource, $commit, $report);
-        $this->applyCompanies((array) ($data['companies'] ?? []), $groupIdBySource, $commit, $report);
-        $this->applyQuotes((array) ($data['quotes'] ?? []), $commit, $report);
+        try {
+            $groupIdBySource = $this->applyGroups((array) ($data['groups'] ?? []), $commit, $report);
+            $this->applyUsers((array) ($data['users'] ?? []), $groupIdBySource, $commit, $report);
+            $this->applyRules((array) ($data['rules'] ?? []), $groupIdBySource, $commit, $report);
+            $this->applyQuantityRules((array) ($data['quantity_rules'] ?? []), $groupIdBySource, $commit, $report);
+            $this->applyBogoRules((array) ($data['bogo_rules'] ?? []), $groupIdBySource, $commit, $report);
+            $this->applyTaxExemptGroups((array) ($data['tax_exempt_groups'] ?? []), $groupIdBySource, $commit, $report);
+            $this->applyVisibility((array) ($data['visibility'] ?? []), $groupIdBySource, $commit, $report);
+            $this->applyMethodGating((array) ($data['method_gating'] ?? []), $groupIdBySource, $commit, $report);
+            $this->applyCompanies((array) ($data['companies'] ?? []), $groupIdBySource, $commit, $report);
+            $this->applyQuotes((array) ($data['quotes'] ?? []), $commit, $report);
+        } finally {
+            // Whatever was imported before an error is still recorded, so the
+            // next run updates it instead of creating it again.
+            self::persistMap();
+        }
 
         return $report;
     }
@@ -184,6 +203,14 @@ abstract class SourceImporter
                 continue;
             }
 
+            // A customer is placed once. After that the merchant owns their
+            // group and status here, so a re-run must not move them back to
+            // where the source plugin had them.
+            if ($this->mappedId('users', (string) $userId)) {
+                $report->skipped('users');
+                continue;
+            }
+
             if (!$commit) {
                 $report->created('users');
                 continue;
@@ -198,6 +225,7 @@ abstract class SourceImporter
                 : Applicant::STATUS_APPROVED;
             update_user_meta($userId, Applicant::META_STATUS, $status);
 
+            $this->remember('users', (string) $userId, $userId);
             $report->created('users');
         }
     }
@@ -251,6 +279,11 @@ abstract class SourceImporter
                 $model->type     = (string) $rule['type'];
                 $model->value    = (float) $rule['value'];
                 $model->min_qty  = max(1, (int) $rule['min_qty']);
+                // A source schedule (optional) is re-synced with the rule.
+                if (array_key_exists('starts_on', $rule) || array_key_exists('ends_on', $rule)) {
+                    $model->starts_on = ($rule['starts_on'] ?? null) ?: null;
+                    $model->ends_on   = ($rule['ends_on'] ?? null) ?: null;
+                }
                 $model->save();
             }
             $report->updated('rules');
@@ -270,6 +303,8 @@ abstract class SourceImporter
             'value'     => (float) $rule['value'],
             'min_qty'   => max(1, (int) ($rule['min_qty'] ?? 1)),
             'active'    => 1,
+            'starts_on' => ($rule['starts_on'] ?? null) ?: null,
+            'ends_on'   => ($rule['ends_on'] ?? null) ?: null,
         ]);
 
         $this->remember('rules', $mapKey, (int) $model->id);
@@ -286,7 +321,8 @@ abstract class SourceImporter
      * Normalised quantity-rule shape:
      *   [ 'source_key'=>string, 'source_group_id'=>string|'*'|null,
      *     'scope'=>string, 'object_id'=>int,
-     *     'min_qty'=>?int, 'max_qty'=>?int, 'step_qty'=>?int, 'min_order_value'=>?float ]
+     *     'min_qty'=>?int, 'max_qty'=>?int, 'step_qty'=>?int,
+     *     'min_order_value'=>?float, 'max_order_value'=>?float ]
      *
      * @param array<int, array<string, mixed>> $rules
      * @param array<string, int>               $groupIdBySource
@@ -338,6 +374,7 @@ abstract class SourceImporter
                 $model->max_qty         = $intOrNull($rule['max_qty'] ?? null);
                 $model->step_qty        = $intOrNull($rule['step_qty'] ?? null);
                 $model->min_order_value = $floatOrNull($rule['min_order_value'] ?? null);
+                $model->max_order_value = $floatOrNull($rule['max_order_value'] ?? null);
                 $model->save();
             }
             $report->updated('quantity_rules');
@@ -357,6 +394,7 @@ abstract class SourceImporter
             'max_qty'         => $intOrNull($rule['max_qty'] ?? null),
             'step_qty'        => $intOrNull($rule['step_qty'] ?? null),
             'min_order_value' => $floatOrNull($rule['min_order_value'] ?? null),
+            'max_order_value' => $floatOrNull($rule['max_order_value'] ?? null),
             'active'          => 1,
         ]);
 
@@ -895,7 +933,23 @@ abstract class SourceImporter
         $map = self::map();
         $map[$this->slug()][$entity][$sourceId] = $ourId;
         self::$map = $map;
-        Settings::set(self::MAP_OPTION, $map);
+
+        if (++self::$mapPending >= self::MAP_FLUSH_EVERY) {
+            self::persistMap();
+        }
+    }
+
+    /**
+     * Write remembered ids to the option, if any are waiting.
+     */
+    private static function persistMap(): void
+    {
+        if (self::$mapPending === 0 || self::$map === null) {
+            return;
+        }
+
+        self::$mapPending = 0;
+        Settings::set(self::MAP_OPTION, self::$map);
     }
 
     /**
@@ -913,6 +967,7 @@ abstract class SourceImporter
 
     public static function flushMap(): void
     {
-        self::$map = null;
+        self::$map        = null;
+        self::$mapPending = 0;
     }
 }

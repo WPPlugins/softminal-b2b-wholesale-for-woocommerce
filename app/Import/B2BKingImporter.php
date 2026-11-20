@@ -24,6 +24,22 @@ use SoftminalB2B\Models\PriceRule;
  */
 class B2BKingImporter extends SourceImporter
 {
+    /**
+     * "Who" tokens meaning every logged-in / B2B customer. B2BKing Pro writes
+     * `all_registered` ("All logged-in users"); older versions wrote
+     * `everyone_registered`. Each fans out to every imported group.
+     */
+    private const EVERYONE = ['all_registered', 'everyone_registered', 'everyone_registered_b2b'];
+
+    /**
+     * Whole-order minimums / maximums gathered while reading the rules, keyed by
+     * source group id. Only one whole-order rule applies per group here, so
+     * B2BKing's separate cart-total rules are merged into one row per group.
+     *
+     * @var array<string, array<string, float|int|null>>
+     */
+    private array $orderRules = [];
+
     public function slug(): string
     {
         return 'b2bking';
@@ -45,7 +61,7 @@ class B2BKingImporter extends SourceImporter
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         return (int) $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = %s AND post_status <> 'trash'",
+            "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish'",
             $type
         ));
     }
@@ -68,10 +84,15 @@ class B2BKingImporter extends SourceImporter
         $quotes           = [];
         $warnings         = [];
 
+        $this->orderRules = [];
+
         // --- Groups (b2bking_group CPT) -------------------------------------
+        // B2BKing itself only ever reads published groups, rules and offers: a
+        // draft is a disabled one (and an auto-draft is an abandoned "Add new"
+        // screen), so importing anything else would switch on what was off.
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $groupPosts = $wpdb->get_results(
-            "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = 'b2bking_group' AND post_status <> 'trash'"
+            "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = 'b2bking_group' AND post_status = 'publish'"
         );
 
         foreach ($groupPosts as $g) {
@@ -91,7 +112,9 @@ class B2BKingImporter extends SourceImporter
         foreach ($memberIds as $userId) {
             $sourceGroup = (string) get_user_meta((int) $userId, 'b2bking_customergroup', true);
 
-            if ($sourceGroup === '' || $sourceGroup === 'b2c') {
+            // 'no' is what B2BKing writes for a customer moved to B2C — they
+            // are retail shoppers, not members of a group.
+            if (in_array($sourceGroup, ['', 'b2c', 'no'], true)) {
                 continue;
             }
 
@@ -104,29 +127,60 @@ class B2BKingImporter extends SourceImporter
             ];
         }
 
+        // Applicants still waiting for approval have no group yet, so the group
+        // lookup above never sees them. Carry them over as pending.
+        $this->collectPendingApplicants($users);
+
         // --- Rules (b2bking_rule CPT) ---------------------------------------
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $rulePosts = $wpdb->get_col(
-            "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'b2bking_rule' AND post_status <> 'trash'"
+            "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'b2bking_rule' AND post_status = 'publish'"
         );
 
+        $groupSourceIds = array_map(static fn ($g) => (string) $g['source_id'], $groups);
+
         foreach ($rulePosts as $ruleId) {
-            $this->collectRule((int) $ruleId, $rules, $quantity_rules, $tax_exempt_groups, $visibility, $warnings);
+            $this->collectRule((int) $ruleId, $groupSourceIds, $rules, $quantity_rules, $tax_exempt_groups, $visibility, $warnings);
+        }
+
+        // One merged whole-order rule per group (cart-total minimums / maximums).
+        foreach ($this->orderRules as $gid => $fields) {
+            $quantity_rules[] = array_merge([
+                'source_key'      => 'qorder',
+                'source_group_id' => (string) $gid,
+                'scope'           => \SoftminalB2B\Models\QuantityRule::SCOPE_GLOBAL,
+                'object_id'       => 0,
+                'min_qty'         => null,
+                'max_qty'         => null,
+                'step_qty'        => null,
+                'min_order_value' => null,
+                'max_order_value' => null,
+            ], $fields);
         }
 
         // --- Per-group product prices + tiers (product meta, not rule CPT) ----
         // A whole second pricing source B2BKing keeps directly on the product:
         // fixed per-group price + quantity price tiers.
-        $groupSourceIds = array_map(static fn ($g) => (string) $g['source_id'], $groups);
         $this->collectProductPrices($groupSourceIds, $rules, $warnings);
 
-        // --- Product-level min/max/step (applies to all customers) -----------
-        $this->collectProductQuantities($quantity_rules);
+        // --- Product-level min/max/step (held per group on the product) ------
+        $this->collectProductQuantities($groupSourceIds, $quantity_rules);
 
         // --- Catalog visibility ---------------------------------------------
-        // Whole-store B2B mode → full private catalogue.
-        if (get_option('b2bking_plugin_status_setting') === 'b2b') {
-            $visibility['full_private'] = true;
+        // What logged-out visitors may see is B2BKing's "guest access
+        // restriction" setting (hide prices by default). Its *plugin status*
+        // ('b2b' vs 'hybrid') is something else — whether B2B features apply to
+        // every user or only to B2B users — and is 'b2b' on a fresh install, so
+        // it must never be read as "private catalogue".
+        switch ((string) get_option('b2bking_guest_access_restriction_setting', 'hide_prices')) {
+            case 'hide_website':
+            case 'hide_website_completely':
+                $visibility['full_private'] = true;
+                break;
+            case 'hide_prices':
+            case 'replace_prices_quote':
+                $visibility['hide_prices_guests'] = true;
+                break;
         }
         $this->collectCategoryVisibility($groupSourceIds, $visibility);
 
@@ -143,10 +197,46 @@ class B2BKingImporter extends SourceImporter
     }
 
     /**
+     * B2BKing marks a registration awaiting approval with
+     * `b2bking_account_approved = 'no'` and only assigns the group on approval.
+     *
+     * @param array<int, array<string, mixed>> $users
+     */
+    private function collectPendingApplicants(array &$users): void
+    {
+        $seen = [];
+        foreach ($users as $user) {
+            $seen[(int) $user['user_id']] = true;
+        }
+
+        $pendingIds = get_users([
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one-time migration read.
+            'meta_key'   => 'b2bking_account_approved',
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- one-time migration read.
+            'meta_value' => 'no',
+            'fields'     => 'ID',
+        ]);
+
+        foreach ($pendingIds as $userId) {
+            if (isset($seen[(int) $userId])) {
+                continue;
+            }
+
+            $users[] = [
+                'user_id'         => (int) $userId,
+                'source_group_id' => '',
+                'status'          => 'pending',
+            ];
+        }
+    }
+
+    /**
      * B2BKing "offers" (merchant-created quotes) → our quotes, one per targeted
      * customer. Line items live in `b2bking_offer_details` as
-     * "productId;price;qty|productId;price;qty". Group-only offers (no specific
-     * users) and the RFQ conversation threads are not migrated.
+     * "item;quantity;price|item;quantity;price", where the item is `product_{id}`
+     * (picked with the product selector) or free text. The targeted customers
+     * are a comma-separated list of usernames. Group-only offers (no named
+     * customers) and the RFQ conversation threads are not migrated.
      *
      * @param array<int, array<string, mixed>> $quotes
      * @param array<int, string>               $warnings
@@ -157,19 +247,24 @@ class B2BKingImporter extends SourceImporter
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $offerIds = $wpdb->get_col(
-            "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'b2bking_offer' AND post_status <> 'trash'"
+            "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'b2bking_offer' AND post_status = 'publish'"
         );
 
         $groupOnly = 0;
+        $textOnly  = 0;
 
         foreach ($offerIds as $offerId) {
-            $items = $this->parseOfferItems((string) get_post_meta((int) $offerId, 'b2bking_offer_details', true));
+            $details = (string) get_post_meta((int) $offerId, 'b2bking_offer_details', true);
+            $items   = $this->parseOfferItems($details);
+
             if (empty($items)) {
+                if (trim($details) !== '') {
+                    $textOnly++;
+                }
                 continue;
             }
 
-            $userList = (string) get_post_meta((int) $offerId, 'b2bking_category_users_textarea', true);
-            $userIds  = array_values(array_unique(array_filter(array_map('intval', explode(',', $userList)))));
+            $userIds = $this->offerUserIds((string) get_post_meta((int) $offerId, 'b2bking_category_users_textarea', true));
 
             if (empty($userIds)) {
                 $groupOnly++;
@@ -198,11 +293,46 @@ class B2BKingImporter extends SourceImporter
                 $groupOnly
             );
         }
+
+        if ($textOnly > 0) {
+            $warnings[] = sprintf(
+                /* translators: %d: number of offers */
+                _n(
+                    '%d B2BKing offer lists its items as free text rather than store products. A quote line here needs a product, so it was skipped — recreate it by hand.',
+                    '%d B2BKing offers list their items as free text rather than store products. A quote line here needs a product, so they were skipped — recreate them by hand.',
+                    $textOnly,
+                    'softminal-b2b-wholesale-for-woocommerce'
+                ),
+                $textOnly
+            );
+        }
     }
 
     /**
-     * Parse B2BKing's "productId;price;qty|..." offer line items. Items keyed by
-     * product name (non-numeric) can't be resolved reliably, so they're dropped.
+     * B2BKing stores the customers an offer is for as usernames (the visible
+     * text of its user picker), not ids.
+     *
+     * @return array<int, int>
+     */
+    private function offerUserIds(string $userList): array
+    {
+        $ids = [];
+
+        foreach (array_filter(array_map('trim', explode(',', $userList))) as $login) {
+            $user = get_user_by('login', $login);
+
+            if ($user) {
+                $ids[] = (int) $user->ID;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /**
+     * Parse B2BKing's "item;quantity;price|..." offer line items. Only items
+     * picked from the catalogue (`product_{id}`) can become quote lines; free-text
+     * items have no product to attach to, so they are dropped.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -211,17 +341,37 @@ class B2BKingImporter extends SourceImporter
         $items = [];
 
         foreach (array_filter(explode('|', $details)) as $line) {
-            $parts   = explode(';', $line);
-            $product = trim((string) ($parts[0] ?? ''));
+            $parts = explode(';', $line);
+            $item  = trim((string) ($parts[0] ?? ''));
 
-            if ($product === '' || !ctype_digit($product)) {
+            if (!preg_match('/^product_(\d+)$/', $item, $m)) {
                 continue;
             }
 
+            $postId = (int) $m[1];
+            $type   = get_post_type($postId);
+
+            if ($type === 'product_variation') {
+                $productId   = (int) wp_get_post_parent_id($postId);
+                $variationId = $postId;
+            } elseif ($type === 'product') {
+                $productId   = $postId;
+                $variationId = null;
+            } else {
+                continue;
+            }
+
+            if ($productId <= 0) {
+                continue;
+            }
+
+            $price = trim((string) ($parts[2] ?? ''));
+
             $items[] = [
-                'product_id'    => (int) $product,
-                'quantity'      => max(1, (int) ($parts[2] ?? 1)),
-                'offered_price' => isset($parts[1]) && $parts[1] !== '' ? (float) $parts[1] : null,
+                'product_id'    => $productId,
+                'variation_id'  => $variationId,
+                'quantity'      => max(1, (int) ($parts[1] ?? 1)),
+                'offered_price' => $price !== '' ? (float) $price : null,
             ];
         }
 
@@ -326,7 +476,9 @@ class B2BKingImporter extends SourceImporter
                 'source_key'      => 'bkco:' . $parentId,
                 'name'            => (string) $name,
                 'source_group_id' => ($group !== '' && $group !== 'b2c') ? $group : null,
-                'vat_number'      => (string) get_user_meta($parentId, 'b2bking_user_vat', true) ?: null,
+                // B2BKing keeps the VAT number in a merchant-defined custom
+                // registration field, so there is no fixed key to read it from.
+                'vat_number'      => null,
                 'members'         => $companyMembers,
                 // Net terms / credit: our credit is per company, so it rides the
                 // company owner's B2BKing credit limit + consumed balance.
@@ -403,13 +555,13 @@ class B2BKingImporter extends SourceImporter
      * @param array<int, array<string, mixed>> $rules
      * @param array<int, string>               $warnings
      */
-    private function collectRule(int $ruleId, array &$rules, array &$quantityRules, array &$taxExemptGroups, array &$visibility, array &$warnings): void
+    private function collectRule(int $ruleId, array $groupSourceIds, array &$rules, array &$quantityRules, array &$taxExemptGroups, array &$visibility, array &$warnings): void
     {
         $what = (string) get_post_meta($ruleId, 'b2bking_rule_what', true);
 
         // Order quantity constraints map to our quantity_rules table.
         if (in_array($what, ['minimum_order', 'maximum_order', 'required_multiple'], true)) {
-            $this->collectQuantityRule($ruleId, $what, $quantityRules, $warnings);
+            $this->collectQuantityRule($ruleId, $what, $groupSourceIds, $quantityRules, $warnings);
             return;
         }
 
@@ -452,12 +604,41 @@ class B2BKingImporter extends SourceImporter
         }
 
         $value   = (float) get_post_meta($ruleId, 'b2bking_rule_howmuch', true);
-        $minQty  = max(1, (int) get_post_meta($ruleId, 'b2bking_rule_quantity_value', true) ?: 1);
         $whoList = $this->tokens($ruleId, 'b2bking_rule_who', 'b2bking_rule_who_multiple_options');
         $applies = $this->tokens($ruleId, 'b2bking_rule_applies', 'b2bking_rule_applies_multiple_options');
 
+        // A rule can carry conditions ("only when the cart total is over 500").
+        // The one shape a price rule here can express is a minimum quantity of
+        // the product itself; anything else would turn a conditional discount
+        // into an unconditional one, so the rule is reported instead.
+        $minQty = $this->minQtyFromConditions($ruleId, $applies);
+
+        if ($minQty === null) {
+            $warnings[] = sprintf(
+                /* translators: %d: rule id */
+                __('B2BKing rule #%d only applies under conditions (cart total, category quantity, …) that a price rule here can’t express. Importing it would discount every order, so it was skipped — recreate it by hand.', 'softminal-b2b-wholesale-for-woocommerce'),
+                $ruleId
+            );
+            return;
+        }
+
+        if ($this->warnUnmappedTargets($ruleId, $applies, $warnings)) {
+            return;
+        }
+
         foreach ($whoList as $who) {
             [$whoKind, $whoId] = $this->parseToken($who);
+
+            // Guests (`user_0`) have no account, so there is no customer to
+            // attach a price rule to.
+            if ($who === 'user_0') {
+                $warnings[] = sprintf(
+                    /* translators: %d: rule id */
+                    __('B2BKing rule #%d gives a discount to logged-out visitors. Price rules here are for customer groups, so it was skipped.', 'softminal-b2b-wholesale-for-woocommerce'),
+                    $ruleId
+                );
+                continue;
+            }
 
             foreach ($applies as $target) {
                 [$scope, $objectId] = $this->parseApplies($target);
@@ -482,7 +663,7 @@ class B2BKingImporter extends SourceImporter
                 }
 
                 // "Everyone registered" fans out to every imported group.
-                if (in_array($who, ['everyone_registered', 'everyone_registered_b2b'], true)) {
+                if (in_array($who, self::EVERYONE, true)) {
                     $rules[] = [
                         'source_key'      => 'rule:' . $ruleId . ':' . $target,
                         'source_group_id' => '*',
@@ -531,15 +712,63 @@ class B2BKingImporter extends SourceImporter
     }
 
     /**
+     * The minimum quantity a rule's conditions amount to: 1 when it has none,
+     * N+1 for a lone "product quantity greater than N" on product targets, and
+     * null when the conditions can't be expressed as a quantity break.
+     *
+     * Conditions are stored as "name;operator;number|name;operator;number".
+     *
+     * @param array<int, string> $applies
+     */
+    private function minQtyFromConditions(int $ruleId, array $applies): ?int
+    {
+        $conditions = [];
+
+        foreach (explode('|', (string) get_post_meta($ruleId, 'b2bking_rule_conditions', true)) as $condition) {
+            $parts = array_map('trim', explode(';', $condition));
+
+            // A row with no number was never filled in; B2BKing ignores it too.
+            if (count($parts) < 3 || $parts[0] === '' || $parts[2] === '') {
+                continue;
+            }
+
+            $conditions[] = $parts;
+        }
+
+        if (empty($conditions)) {
+            return 1;
+        }
+
+        if (count($conditions) > 1) {
+            return null;
+        }
+
+        [$name, $operator, $number] = $conditions[0];
+
+        if ($name !== 'product_quantity' || $operator !== 'greater' || !is_numeric($number)) {
+            return null;
+        }
+
+        foreach ($applies as $target) {
+            if (strpos($target, 'product_') !== 0) {
+                return null;
+            }
+        }
+
+        return max(1, (int) $number + 1);
+    }
+
+    /**
      * A B2BKing minimum_order / maximum_order / required_multiple rule → one of
      * our quantity rules per who × applies target.
      *
      * @param array<int, array<string, mixed>> $quantityRules
      * @param array<int, string>               $warnings
      */
-    private function collectQuantityRule(int $ruleId, string $what, array &$quantityRules, array &$warnings): void
+    private function collectQuantityRule(int $ruleId, string $what, array $groupSourceIds, array &$quantityRules, array &$warnings): void
     {
-        $howmuch = (int) get_post_meta($ruleId, 'b2bking_rule_howmuch', true);
+        // Kept as a float: an order-value minimum can carry decimals (99.50).
+        $howmuch = (float) get_post_meta($ruleId, 'b2bking_rule_howmuch', true);
         // 'quantity' = measured in pieces, 'value' = measured in currency.
         $measure = (string) get_post_meta($ruleId, 'b2bking_rule_quantity_value', true);
 
@@ -550,17 +779,18 @@ class B2BKingImporter extends SourceImporter
         $whoList = $this->tokens($ruleId, 'b2bking_rule_who', 'b2bking_rule_who_multiple_options');
         $applies = $this->tokens($ruleId, 'b2bking_rule_applies', 'b2bking_rule_applies_multiple_options');
 
-        $fields = $this->quantityFields($what, $howmuch, $measure, $ruleId, $warnings);
-        if ($fields === null) {
+        if ($this->warnUnmappedTargets($ruleId, $applies, $warnings)) {
             return;
         }
+
+        $fields = $this->quantityFields($what, $howmuch, $measure);
 
         foreach ($whoList as $who) {
             [$whoKind, $whoId] = $this->parseToken($who);
 
             if ($whoKind === 'group') {
                 $sourceGroup = $whoId;
-            } elseif (in_array($who, ['everyone_registered', 'everyone_registered_b2b'], true)) {
+            } elseif (in_array($who, self::EVERYONE, true)) {
                 $sourceGroup = '*';
             } else {
                 $warnings[] = sprintf(
@@ -579,6 +809,38 @@ class B2BKingImporter extends SourceImporter
                     continue;
                 }
 
+                // Cart total → the group's single whole-order rule.
+                if ($scope === PriceRule::SCOPE_GLOBAL) {
+                    if ($what === 'required_multiple') {
+                        $warnings[] = sprintf(
+                            /* translators: %d: rule id */
+                            __('B2BKing rule #%d requires every product to be bought in multiples. A pack size here is set per product or category, so it was skipped — add it to the products that need it.', 'softminal-b2b-wholesale-for-woocommerce'),
+                            $ruleId
+                        );
+                        continue;
+                    }
+
+                    foreach ($sourceGroup === '*' ? $groupSourceIds : [$sourceGroup] as $gid) {
+                        $this->mergeOrderRule((string) $gid, $fields);
+                    }
+                    continue;
+                }
+
+                // B2BKing counts a category minimum / maximum across the whole
+                // category, and a value limit across the line; a product or
+                // category rule here limits each product's quantity instead.
+                $perProductQuantity = $what === 'required_multiple'
+                    || ($scope === PriceRule::SCOPE_PRODUCT && $measure !== 'value');
+
+                if (!$perProductQuantity) {
+                    $warnings[] = sprintf(
+                        /* translators: %d: rule id */
+                        __('B2BKing rule #%d limits the total quantity or value ordered from a category (or the value of one product). A quantity rule here limits each product’s quantity, so it was skipped — set it up by hand.', 'softminal-b2b-wholesale-for-woocommerce'),
+                        $ruleId
+                    );
+                    continue;
+                }
+
                 $quantityRules[] = array_merge([
                     'source_key'      => 'qrule:' . $ruleId . ':' . $target,
                     'source_group_id' => $sourceGroup,
@@ -594,34 +856,73 @@ class B2BKingImporter extends SourceImporter
     }
 
     /**
-     * Map a quantity rule type + amount to our quantity-rule columns, or null
-     * (with a warning) when it has no representation.
+     * Fold one cart-total rule into the group's whole-order rule. Where several
+     * rules set the same limit B2BKing keeps the loosest (smallest minimum,
+     * largest maximum), so the merge does too.
      *
-     * @param array<int, string> $warnings
-     * @return array<string, mixed>|null
+     * @param array<string, float|int> $fields
      */
-    private function quantityFields(string $what, int $howmuch, string $measure, int $ruleId, array &$warnings): ?array
+    private function mergeOrderRule(string $gid, array $fields): void
+    {
+        foreach ($fields as $key => $value) {
+            $current = $this->orderRules[$gid][$key] ?? null;
+
+            if ($current === null) {
+                $this->orderRules[$gid][$key] = $value;
+                continue;
+            }
+
+            $this->orderRules[$gid][$key] = strpos($key, 'min_') === 0 ? min($current, $value) : max($current, $value);
+        }
+    }
+
+    /**
+     * Report a rule whose "applies to" is something a rule here can't target
+     * (everything except a list, a pasted id list, product tags). Returns true
+     * when the rule should be skipped.
+     *
+     * @param array<int, string> $applies
+     * @param array<int, string> $warnings
+     */
+    private function warnUnmappedTargets(int $ruleId, array $applies, array &$warnings): bool
+    {
+        foreach ($applies as $target) {
+            [$scope] = $this->parseApplies($target);
+
+            if ($scope === null) {
+                $warnings[] = sprintf(
+                    /* translators: %d: rule id */
+                    __('B2BKing rule #%d applies to a selection (everything except a list, product tags, or pasted ids) that a rule here can’t target — skipped. Recreate it by hand.', 'softminal-b2b-wholesale-for-woocommerce'),
+                    $ruleId
+                );
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Map a quantity rule type + amount to our quantity-rule columns.
+     *
+     * @return array<string, float|int>
+     */
+    private function quantityFields(string $what, float $howmuch, string $measure): array
     {
         if ($what === 'minimum_order') {
             return $measure === 'value'
-                ? ['min_order_value' => (float) $howmuch]
-                : ['min_qty' => $howmuch];
+                ? ['min_order_value' => $howmuch]
+                : ['min_qty' => (int) $howmuch];
         }
 
         if ($what === 'maximum_order') {
-            if ($measure === 'value') {
-                $warnings[] = sprintf(
-                    /* translators: %d: rule id */
-                    __('B2BKing rule #%d caps the order *value*, which has no equivalent (we cap quantity, not spend) — skipped.', 'softminal-b2b-wholesale-for-woocommerce'),
-                    $ruleId
-                );
-                return null;
-            }
-            return ['max_qty' => $howmuch];
+            return $measure === 'value'
+                ? ['max_order_value' => $howmuch]
+                : ['max_qty' => (int) $howmuch];
         }
 
         // required_multiple → pack/step size.
-        return ['step_qty' => $howmuch];
+        return ['step_qty' => (int) $howmuch];
     }
 
     /**
@@ -637,7 +938,21 @@ class B2BKingImporter extends SourceImporter
         $whoList = $this->tokens($ruleId, 'b2bking_rule_who', 'b2bking_rule_who_multiple_options');
         $applies = $this->tokens($ruleId, 'b2bking_rule_applies', 'b2bking_rule_applies_multiple_options');
 
-        foreach ($applies as $target) {
+        // A user exemption has no "applies to" (B2BKing hides the field, so any
+        // value left in it is stale) and can be set to only *display* prices
+        // without tax while still charging it — that is not an exemption.
+        $isUserRule = (string) get_post_meta($ruleId, 'b2bking_rule_what', true) === 'tax_exemption_user';
+
+        if ($isUserRule && (string) get_post_meta($ruleId, 'b2bking_rule_showtax', true) === 'display_only') {
+            $warnings[] = sprintf(
+                /* translators: %d: rule id */
+                __('B2BKing tax rule #%d only changes how prices are displayed (tax is still charged), so no exemption was imported for it.', 'softminal-b2b-wholesale-for-woocommerce'),
+                $ruleId
+            );
+            return;
+        }
+
+        foreach ($isUserRule ? [] : $applies as $target) {
             [$scope] = $this->parseApplies($target);
             if ($scope !== null && $scope !== PriceRule::SCOPE_GLOBAL) {
                 $warnings[] = sprintf(
@@ -647,6 +962,27 @@ class B2BKingImporter extends SourceImporter
                 );
                 return;
             }
+        }
+
+        // B2BKing only exempts buyers in the rule's countries, and can require a
+        // validated VAT number. A group exemption here is unconditional, so it
+        // is only a faithful copy when the rule had neither restriction.
+        if ((string) get_post_meta($ruleId, 'b2bking_rule_requires', true) === 'validated_vat') {
+            $warnings[] = sprintf(
+                /* translators: %d: rule id */
+                __('B2BKing tax-exemption rule #%d only applies to customers with a validated VAT number. Exempting the whole group would drop tax for everyone in it, so it was skipped — turn on VIES reverse charge under Settings → Tax instead.', 'softminal-b2b-wholesale-for-woocommerce'),
+                $ruleId
+            );
+            return;
+        }
+
+        if (!$this->coversEverySellingCountry((string) get_post_meta($ruleId, 'b2bking_rule_countries', true))) {
+            $warnings[] = sprintf(
+                /* translators: %d: rule id */
+                __('B2BKing tax-exemption rule #%d only applies in some countries. A group exemption here applies everywhere, so it was skipped — set it up by hand if the whole group should be exempt.', 'softminal-b2b-wholesale-for-woocommerce'),
+                $ruleId
+            );
+            return;
         }
 
         foreach ($whoList as $who) {
@@ -663,6 +999,23 @@ class B2BKingImporter extends SourceImporter
                 );
             }
         }
+    }
+
+    /**
+     * Whether a rule's comma-separated country list includes every country the
+     * store sells to — i.e. the country restriction restricts nothing.
+     */
+    private function coversEverySellingCountry(string $countryList): bool
+    {
+        $listed = array_filter(array_map('trim', explode(',', strtoupper($countryList))));
+
+        if (empty($listed) || !function_exists('WC') || !WC()->countries) {
+            return false;
+        }
+
+        $selling = array_keys((array) WC()->countries->get_allowed_countries());
+
+        return !empty($selling) && empty(array_diff($selling, $listed));
     }
 
     /**
@@ -691,7 +1044,8 @@ class B2BKingImporter extends SourceImporter
 
     /**
      * B2BKing stores per-group category visibility as term meta on product_cat:
-     * `b2bking_group_{gid} = '0'` means the category is hidden from that group.
+     * `b2bking_group_{gid} = '0'` means the category is hidden from that group
+     * (only while B2BKing's own visibility feature is switched on).
      * Collect those into our group→hidden-categories map.
      *
      * @param array<int, string>   $groupSourceIds imported group ids
@@ -700,6 +1054,13 @@ class B2BKingImporter extends SourceImporter
     private function collectCategoryVisibility(array $groupSourceIds, array &$visibility): void
     {
         if (empty($groupSourceIds)) {
+            return;
+        }
+
+        // B2BKing only applies category visibility when its "all products
+        // visible to all users" setting is switched off (it is on by default).
+        // With it on, leftover term meta hides nothing, so neither should we.
+        if ((int) get_option('b2bking_all_products_visible_all_users_setting', 1) === 1) {
             return;
         }
 
@@ -841,47 +1202,70 @@ class B2BKingImporter extends SourceImporter
     }
 
     /**
-     * B2BKing's product-level min / max / step (`b2bking_product_min_value` /
-     * `_max_value` / `_step_value`) applies to every customer, not a group. Each
-     * product with any of them becomes one all-customers product quantity rule.
+     * B2BKing's product-level min / max / step is held per group on the product
+     * or variation: `b2bking_quantity_product_min_{gid}` / `_max_{gid}` /
+     * `_step_{gid}`. Each product+group carrying any of them becomes one product
+     * quantity rule for that group. The feature sits behind a B2BKing setting
+     * that is off by default; while off, B2BKing ignores the values, so we do too.
      *
+     * @param array<int, string>               $groupSourceIds imported group ids
      * @param array<int, array<string, mixed>> $quantityRules
      */
-    private function collectProductQuantities(array &$quantityRules): void
+    private function collectProductQuantities(array $groupSourceIds, array &$quantityRules): void
     {
+        if (empty($groupSourceIds) || (int) get_option('b2bking_disable_product_level_minmaxstep_setting', 1) === 1) {
+            return;
+        }
+
         global $wpdb;
+
+        $wanted = array_flip(array_map('strval', $groupSourceIds));
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $rows = $wpdb->get_results(
             "SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta}
-             WHERE meta_key IN ('b2bking_product_min_value', 'b2bking_product_max_value', 'b2bking_product_step_value')
+             WHERE (meta_key LIKE 'b2bking_quantity_product_min_%'
+                OR meta_key LIKE 'b2bking_quantity_product_max_%'
+                OR meta_key LIKE 'b2bking_quantity_product_step_%')
                AND meta_value <> ''"
         );
 
-        $byProduct = [];
+        $byProductGroup = [];
         foreach ($rows as $row) {
-            $byProduct[(int) $row->post_id][(string) $row->meta_key] = (int) $row->meta_value;
-        }
+            if (!preg_match('/^b2bking_quantity_product_(min|max|step)_(.+)$/', (string) $row->meta_key, $m)) {
+                continue;
+            }
+            [$kind, $gid] = [$m[1], $m[2]];
 
-        foreach ($byProduct as $productId => $data) {
-            $min  = (int) ($data['b2bking_product_min_value'] ?? 0);
-            $max  = (int) ($data['b2bking_product_max_value'] ?? 0);
-            $step = (int) ($data['b2bking_product_step_value'] ?? 0);
-
-            if ($min < 1 && $max < 1 && $step < 1) {
+            // The `_b2c` variant is for retail shoppers, who have no group here.
+            if (!isset($wanted[$gid])) {
                 continue;
             }
 
-            $quantityRules[] = [
-                'source_key'      => 'pqty:' . $productId,
-                'source_group_id' => null, // all customers
-                'scope'           => \SoftminalB2B\Models\QuantityRule::SCOPE_PRODUCT,
-                'object_id'       => (int) $productId,
-                'min_qty'         => $min > 0 ? $min : null,
-                'max_qty'         => $max > 0 ? $max : null,
-                'step_qty'        => $step > 0 ? $step : null,
-                'min_order_value' => null,
-            ];
+            $byProductGroup[(int) $row->post_id][$gid][$kind] = (int) $row->meta_value;
+        }
+
+        foreach ($byProductGroup as $productId => $groups) {
+            foreach ($groups as $gid => $data) {
+                $min  = (int) ($data['min'] ?? 0);
+                $max  = (int) ($data['max'] ?? 0);
+                $step = (int) ($data['step'] ?? 0);
+
+                if ($min < 1 && $max < 1 && $step < 1) {
+                    continue;
+                }
+
+                $quantityRules[] = [
+                    'source_key'      => 'pqty:' . $productId,
+                    'source_group_id' => (string) $gid,
+                    'scope'           => \SoftminalB2B\Models\QuantityRule::SCOPE_PRODUCT,
+                    'object_id'       => (int) $productId,
+                    'min_qty'         => $min > 0 ? $min : null,
+                    'max_qty'         => $max > 0 ? $max : null,
+                    'step_qty'        => $step > 0 ? $step : null,
+                    'min_order_value' => null,
+                ];
+            }
         }
     }
 

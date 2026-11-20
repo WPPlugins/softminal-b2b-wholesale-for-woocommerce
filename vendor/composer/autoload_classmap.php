@@ -140,6 +140,7 @@ return array(
     'SoftminalB2B\\Integrations\\FluentCRM\\Triggers\\RegistrationSubmitted' => $baseDir . '/app/Integrations/FluentCRM/Triggers/RegistrationSubmitted.php',
     'SoftminalB2B\\Integrations\\Registry' => $baseDir . '/app/Integrations/Registry.php',
     'SoftminalB2B\\Menu' => $baseDir . '/app/Menu.php',
+    'SoftminalB2B\\Messaging\\Anchors' => $baseDir . '/app/Messaging/Anchors.php',
     'SoftminalB2B\\Messaging\\Emails' => $baseDir . '/app/Messaging/Emails.php',
     'SoftminalB2B\\Messaging\\Presenter' => $baseDir . '/app/Messaging/Presenter.php',
     'SoftminalB2B\\Models\\AbilityLog' => $baseDir . '/app/Models/AbilityLog.php',

@@ -6,6 +6,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+use SoftminalB2B\Messaging\Anchors;
 use SoftminalB2B\Messaging\Emails;
 use SoftminalB2B\Messaging\Presenter;
 use SoftminalB2B\Models\Conversation;
@@ -111,12 +112,14 @@ class BuyerMessagesController extends Controller
             return $this->error(__('You have reached the maximum number of conversations.', 'softminal-b2b-wholesale-for-woocommerce'), 422);
         }
 
-        [$anchorType, $anchorId] = $this->cleanAnchor($request);
+        $companyId = $this->companyId($userId);
+
+        [$anchorType, $anchorId] = $this->cleanAnchor($request, $userId, $companyId);
 
         $conversation = Conversation::create([
             'subject'     => $this->cleanSubject($request->get_param('subject')),
             'buyer_id'    => $userId,
-            'company_id'  => $this->companyId($userId),
+            'company_id'  => $companyId,
             'anchor_type' => $anchorType,
             'anchor_id'   => $anchorId,
             'status'      => Conversation::STATUS_OPEN,
@@ -161,7 +164,9 @@ class BuyerMessagesController extends Controller
         // Quote-anchored threads are owned by the quote flow (Pro): route through
         // it so the buyer's reply reaches the negotiation (and its email/debounce)
         // exactly as a reply from the quote drawer would, with no divergence.
-        if (apply_filters('smb2b_conversation_reply_handled', false, $conversation, $userId, Message::AUTHOR_BUYER, $body)) {
+        // Only when the quote really is this buyer's: an anchor that isn't is an
+        // ordinary thread, never a way into someone else's negotiation.
+        if (Anchors::trusted($conversation) && apply_filters('smb2b_conversation_reply_handled', false, $conversation, $userId, Message::AUTHOR_BUYER, $body)) {
             $conversation = Conversation::find((int) $conversation->id);
 
             return $this->success(
@@ -232,14 +237,20 @@ class BuyerMessagesController extends Controller
     }
 
     /**
+     * The anchor a buyer asked for, or none. An anchor is dropped — the thread
+     * becomes a general question — unless it points at the buyer's own order or
+     * quote (or their company's), or a published product. Dropping rather than
+     * rejecting gives the same answer whether or not the object exists, so the
+     * endpoint can't be used to probe ids.
+     *
      * @return array{0:string, 1:int}
      */
-    private function cleanAnchor(\WP_REST_Request $request): array
+    private function cleanAnchor(\WP_REST_Request $request, int $userId, ?int $companyId): array
     {
         $type = sanitize_key((string) $request->get_param('anchor_type'));
         $id   = absint($request->get_param('anchor_id'));
 
-        if (!in_array($type, Conversation::ANCHORS, true) || $id <= 0) {
+        if (!in_array($type, Conversation::ANCHORS, true) || !Anchors::allowedFor($type, $id, $userId, $companyId)) {
             return ['', 0];
         }
 

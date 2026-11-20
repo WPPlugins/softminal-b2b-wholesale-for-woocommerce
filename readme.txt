@@ -4,7 +4,7 @@ Tags: wholesale, b2b, wholesale pricing, woocommerce wholesale, bulk order
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -217,6 +217,20 @@ No data is sent to either provider unless you enable it and add its keys.
 
 == Changelog ==
 
+= 1.5.1 (20 Nov, 2026) =
+* Security: a customer could attach a message to another customer's quote or order.
+* Security: the registration form now only accepts the form shown on the page.
+* Security: a Password field on the registration form now sets the account password and is no longer saved with the application. Saved copies are removed on update.
+* Security: uploaded registration files get unguessable names, and a failed application no longer leaves files behind.
+* Security: only administrators can change the AI Connect and uninstall settings.
+* Security: a marketplace vendor could create a store-wide order rule (Dokan add-on).
+* Improved: importing from B2BKing, WholesaleX and Wholesale Suite reads each plugin's data more accurately, and warns about anything it can't copy.
+* Improved: imports now bring over sale prices, per-role product prices, order limits, rule dates and payment method limits.
+* Fixed: importing from B2BKing could make the whole catalogue private.
+* Fixed: importing draft, expired or conditional rules as active discounts.
+* Fixed: WholesaleX shipping limits could leave a group with no shipping methods after import.
+* Fixed: running an import again moved customers back to their old groups.
+
 = 1.5.0 (15 Nov, 2026) =
 * New: cart discounts by order size, like "5% off over $1,000", with a "Spend $X more" note. Pro adds tiers and item-count or weight rules.
 * New: minimum and maximum order value and item count. Pro sets them per group.
@@ -339,6 +353,9 @@ No data is sent to either provider unless you enable it and add its keys.
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.5.1 =
+Security and import fixes. Recommended for all stores. If your registration form has a Password field, saved passwords are removed on update. No action needed.
 
 = 1.5.0 =
 Adds cart discounts, order limits, scheduled rules, CSV export and a store check. Imported order minimums are paused once; switch them on under Order quantities.

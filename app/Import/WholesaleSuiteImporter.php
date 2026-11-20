@@ -7,6 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 use SoftminalB2B\Models\PriceRule;
+use SoftminalB2B\Models\QuantityRule;
 
 /**
  * Imports from Wholesale Suite — "WooCommerce Wholesale Prices" (H8).
@@ -69,6 +70,7 @@ class WholesaleSuiteImporter extends SourceImporter
         $groups            = [];
         $users             = [];
         $rules             = [];
+        $quantity_rules    = [];
         $tax_exempt_groups = [];
         $warnings          = [];
 
@@ -77,8 +79,13 @@ class WholesaleSuiteImporter extends SourceImporter
         $blanket = get_option('wwpp_option_wholesale_role_general_discount_mapping', []);
         $blanket = is_array($blanket) ? $blanket : [];
 
-        // "Do not apply tax to all wholesale roles" — a single global toggle.
-        $taxExemptAll = $this->truthy(get_option('wwp_settings_tax_exempt_wholesale_users', ''));
+        // Tax exemption is a Premium feature: one store-wide toggle, which a
+        // per-role mapping can override either way. (The free plugin shows a
+        // locked `wwp_settings_tax_exempt_wholesale_users` field as an upsell;
+        // it is never read at runtime, so it is not a source of truth.)
+        $taxExemptAll = $this->truthy(get_option('wwpp_settings_tax_exempt_wholesale_users', ''));
+        $taxByRole    = get_option('wwpp_option_wholesale_role_tax_option_mapping', []);
+        $taxByRole    = is_array($taxByRole) ? $taxByRole : [];
 
         foreach ($roles as $slug => $label) {
             $groups[] = ['source_id' => $slug, 'name' => $label];
@@ -121,6 +128,9 @@ class WholesaleSuiteImporter extends SourceImporter
                 ];
             }
 
+            // A wholesale *sale* price on the product (Premium), optionally dated.
+            $this->collectSalePrices((string) $slug, $rules);
+
             // Store-wide blanket discount for this role → one global percent rule.
             $discount = (float) ($blanket[$slug] ?? 0);
             if ($discount > 0) {
@@ -136,7 +146,13 @@ class WholesaleSuiteImporter extends SourceImporter
                 ];
             }
 
-            if ($taxExemptAll) {
+            // Per-product minimum order quantity + step for this role (Premium).
+            $this->collectProductQuantities((string) $slug, $quantity_rules);
+
+            $roleTax = is_array($taxByRole[$slug] ?? null) ? ($taxByRole[$slug]['tax_exempted'] ?? null) : null;
+            $exempt  = in_array($roleTax, ['yes', 'no'], true) ? $roleTax === 'yes' : $taxExemptAll;
+
+            if ($exempt) {
                 $tax_exempt_groups[] = $slug;
             }
         }
@@ -151,7 +167,116 @@ class WholesaleSuiteImporter extends SourceImporter
             $visibility['hide_prices_guests'] = true;
         }
 
-        return compact('groups', 'users', 'rules', 'tax_exempt_groups', 'visibility', 'warnings');
+        return compact('groups', 'users', 'rules', 'quantity_rules', 'tax_exempt_groups', 'visibility', 'warnings');
+    }
+
+    /**
+     * Wholesale Suite Premium lets a product carry a wholesale *sale* price per
+     * role (`{role}_wholesale_sale_price`) with optional start / end timestamps
+     * (`…_dates_from` / `…_dates_to`). While the sale runs, that is what the
+     * wholesale buyer pays.
+     *
+     * It becomes a second fixed-price rule beside the regular wholesale one,
+     * carrying the sale's dates. Two rules of equal priority resolve to the
+     * lower price, so the sale price applies while it runs and the regular
+     * wholesale price takes over again when it ends. A sale that has already
+     * ended is not imported.
+     *
+     * @param array<int, array<string, mixed>> $rules
+     */
+    private function collectSalePrices(string $slug, array &$rules): void
+    {
+        global $wpdb;
+
+        $priceKey = $slug . '_wholesale_sale_price';
+        $fromKey  = $slug . '_wholesale_sale_price_dates_from';
+        $toKey    = $slug . '_wholesale_sale_price_dates_to';
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_key IN (%s, %s, %s) AND meta_value <> ''",
+            $priceKey,
+            $fromKey,
+            $toKey
+        ));
+
+        $byProduct = [];
+        foreach ($rows as $row) {
+            $byProduct[(int) $row->post_id][(string) $row->meta_key] = (string) $row->meta_value;
+        }
+
+        $now = time();
+
+        foreach ($byProduct as $productId => $data) {
+            $price = (float) ($data[$priceKey] ?? 0);
+            $from  = (int) ($data[$fromKey] ?? 0);
+            $to    = (int) ($data[$toKey] ?? 0);
+
+            if ($productId <= 0 || $price <= 0 || ($to > 0 && $to < $now)) {
+                continue;
+            }
+
+            $rules[] = [
+                'source_key'      => 'wspsale:' . $slug . ':' . $productId,
+                'source_group_id' => $slug,
+                'customer_id'     => null,
+                'scope'           => PriceRule::SCOPE_PRODUCT,
+                'object_id'       => (int) $productId,
+                'type'            => PriceRule::TYPE_FIXED,
+                'value'           => $price,
+                'min_qty'         => 1,
+                'starts_on'       => $from > 0 ? wp_date('Y-m-d', $from) : null,
+                'ends_on'         => $to > 0 ? wp_date('Y-m-d', $to) : null,
+            ];
+        }
+    }
+
+    /**
+     * Wholesale Suite Premium keeps a per-role minimum order quantity and an
+     * order-quantity step on each product/variation
+     * (`{role}_wholesale_minimum_order_quantity` / `{role}_wholesale_order_quantity_step`).
+     * Each product carrying either becomes one product quantity rule for the role.
+     *
+     * @param array<int, array<string, mixed>> $quantityRules
+     */
+    private function collectProductQuantities(string $slug, array &$quantityRules): void
+    {
+        global $wpdb;
+
+        $minKey  = $slug . '_wholesale_minimum_order_quantity';
+        $stepKey = $slug . '_wholesale_order_quantity_step';
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_key IN (%s, %s) AND meta_value <> ''",
+            $minKey,
+            $stepKey
+        ));
+
+        $byProduct = [];
+        foreach ($rows as $row) {
+            $byProduct[(int) $row->post_id][(string) $row->meta_key] = (int) $row->meta_value;
+        }
+
+        foreach ($byProduct as $productId => $data) {
+            $min  = (int) ($data[$minKey] ?? 0);
+            $step = (int) ($data[$stepKey] ?? 0);
+
+            if ($productId <= 0 || ($min < 1 && $step < 1)) {
+                continue;
+            }
+
+            $quantityRules[] = [
+                'source_key'      => 'wsqty:' . $productId,
+                'source_group_id' => $slug,
+                'scope'           => QuantityRule::SCOPE_PRODUCT,
+                'object_id'       => (int) $productId,
+                'min_qty'         => $min > 0 ? $min : null,
+                'max_qty'         => null,
+                'step_qty'        => $step > 0 ? $step : null,
+                'min_order_value' => null,
+            ];
+        }
     }
 
     /**
