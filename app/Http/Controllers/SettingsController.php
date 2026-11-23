@@ -23,7 +23,7 @@ class SettingsController extends Controller
         $settings = [];
 
         foreach (Settings::editable() as $key => $type) {
-            $settings[$key] = Settings::typed($key, $type);
+            $settings[$key] = self::forBrowser($key, Settings::typed($key, $type));
         }
 
         return $this->success([
@@ -54,6 +54,13 @@ class SettingsController extends Controller
                 continue;
             }
 
+            // A stored secret goes to the browser masked; getting the mask back
+            // means the field was left as it was.
+            if (self::isSecret((string) $key) && $value === self::SECRET_MASK) {
+                $saved[] = $key;
+                continue;
+            }
+
             Settings::set($key, Settings::sanitize($value, $editable[$key]));
             $saved[] = $key;
         }
@@ -67,13 +74,31 @@ class SettingsController extends Controller
         $settings = [];
 
         foreach (Settings::editable() as $key => $type) {
-            $settings[$key] = Settings::typed($key, $type);
+            $settings[$key] = self::forBrowser($key, Settings::typed($key, $type));
         }
 
         return $this->success(
             ['settings' => $settings],
             __('Settings saved.', 'softminal-b2b-wholesale-for-woocommerce')
         );
+    }
+
+    /** What a stored secret looks like to the browser. */
+    private const SECRET_MASK = '********';
+
+    /** CAPTCHA secret keys: sent to the browser masked, never in full. */
+    private static function isSecret(string $key): bool
+    {
+        return str_ends_with($key, '_secret');
+    }
+
+    /**
+     * @param mixed $value
+     * @return mixed
+     */
+    private static function forBrowser(string $key, $value)
+    {
+        return self::isSecret($key) && is_string($value) && $value !== '' ? self::SECRET_MASK : $value;
     }
 
     /**

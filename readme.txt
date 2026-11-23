@@ -4,7 +4,7 @@ Tags: wholesale, b2b, wholesale pricing, woocommerce wholesale, bulk order
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -182,7 +182,7 @@ Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook ref
 
 == External services ==
 
-Softminal B2B Suite works entirely on your own site by default and does not connect to any third-party service. The only exceptions are **optional CAPTCHA providers** on the trade registration form, which are **off unless you turn them on** and enter your own API keys (the built-in spam protection is a privacy-first honeypot plus a minimum fill-time that use no external service), and the **one-click MCP Adapter install** in AI Connect, described below.
+Softminal B2B Suite works entirely on your own site by default and does not connect to any third-party service. The only exceptions are **optional CAPTCHA providers** on the trade registration form, which are **off unless you turn them on** and enter your own API keys (the built-in spam protection is a privacy-first honeypot plus a minimum fill-time that use no external service), the **one-click MCP Adapter install** in AI Connect, and the **optional deactivation feedback** form, all described below.
 
 If you choose to enable one for a form:
 
@@ -192,6 +192,8 @@ If you choose to enable one for a form:
 These provider scripts are loaded from Google's and Cloudflare's own domains because reCAPTCHA and Turnstile require it — the widget is served and updated by the provider and cannot be self-hosted or bundled with the plugin. They load only on the registration page, and only when a site owner has enabled that provider and entered their own keys; a site that does not use CAPTCHA loads no third-party script at all.
 
 No data is sent to either provider unless you enable it and add its keys.
+
+**Deactivation feedback.** When you deactivate the plugin, an optional feedback box appears. Only if you click Submit, your site sends your site address, the reason you picked, anything you typed, and the plugin, WordPress and PHP versions to softminal.com (the plugin's maker), to help us improve the plugin. Skip sends nothing. See Softminal's [Privacy Policy](https://softminal.com/privacy-policy/).
 
 **AI Connect.** B2B Suite does not send your store data to any AI company. AI Connect only answers an AI app that you connect yourself, signed in with a password you create, and only when that app asks. What the app does with the answers is covered by its own terms. Customer emails, VAT numbers and registration answers are left out unless you turn on "Share customer details", and secrets such as CAPTCHA and licence keys are never shared.
 
@@ -216,6 +218,18 @@ No data is sent to either provider unless you enable it and add its keys.
 15. Registration form builder — drag fields onto the form, arrange them in columns, set each field's options and rules, and preview the real form. No code, all free.
 
 == Changelog ==
+
+= 1.5.2 (23 Nov, 2026) =
+* Security: guests can no longer see prices through the store's API, variation prices or price ranges when prices are hidden.
+* Security: the bulk order form no longer trusts HTML placed on the page by other users.
+* Security: the registration form always checks that the submitted form is the one shown on the page.
+* Security: an AI agent can only use its abilities, not the plugin's admin API. Removing B2B Suite data also removes the agent's access.
+* Security: quick-add and the bulk order form no longer show the names of unpublished products.
+* Security: customer group names are escaped in the admin bar, and imported names are cleaned.
+* Security: CAPTCHA secret keys are masked on the settings screen.
+* Security: a customer can send at most 30 messages in 10 minutes.
+* Improved: the Customer groups list shows "N rules" with a menu of the group's price rules, and a More menu for Add price rule and Trash.
+* Fixed: removing the AI agent keeps the content it created.
 
 = 1.5.1 (20 Nov, 2026) =
 * Security: a customer could attach a message to another customer's quote or order.
@@ -353,6 +367,9 @@ No data is sent to either provider unless you enable it and add its keys.
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.5.2 =
+Security release. Recommended for all stores. No settings change and no database update.
 
 = 1.5.1 =
 Security and import fixes. Recommended for all stores. If your registration form has a Password field, saved passwords are removed on update. No action needed.

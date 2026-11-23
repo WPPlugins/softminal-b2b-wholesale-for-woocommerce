@@ -17,9 +17,11 @@ class Secrets
     public static function isSecret(string $key): bool
     {
         // A write preview's confirm_token is bound to one actor, one input and
-        // ten minutes (ConfirmToken) — the assistant must get it back.
+        // ten minutes (ConfirmToken) — the assistant must get it back. A bare
+        // `key` is a name, not a secret (update-settings lists each change as
+        // {key, before, after}); `*_key` still counts.
         $secret = $key !== 'confirm_token'
-            && (bool) preg_match('/(secret|password|passwd|token|api_key|apikey|license_key|licence_key|private_key|(^|_)key$)/i', $key);
+            && (bool) preg_match('/(secret|password|passwd|token|api_key|apikey|license_key|licence_key|private_key|_key$)/i', $key);
 
         /**
          * Whether a settings or payload key holds a secret AI Connect must

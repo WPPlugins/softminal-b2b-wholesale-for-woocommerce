@@ -108,6 +108,10 @@ class BuyerMessagesController extends Controller
 
         $userId = get_current_user_id();
 
+        if ($this->sendingTooFast($userId)) {
+            return $this->tooFast();
+        }
+
         if (Conversation::where('buyer_id', $userId)->count() >= self::MAX_LIST) {
             return $this->error(__('You have reached the maximum number of conversations.', 'softminal-b2b-wholesale-for-woocommerce'), 422);
         }
@@ -152,6 +156,10 @@ class BuyerMessagesController extends Controller
 
         if ($body === '') {
             return $this->error(__('Write a message before sending.', 'softminal-b2b-wholesale-for-woocommerce'), 422);
+        }
+
+        if ($this->sendingTooFast(get_current_user_id())) {
+            return $this->tooFast();
         }
 
         if ($conversation->status === Conversation::STATUS_RESOLVED) {
@@ -227,6 +235,42 @@ class BuyerMessagesController extends Controller
      * The user's company id via the same seam pricing uses (Pro answers it;
      * null on Free or for buyers outside a company).
      */
+    /**
+     * Messages one buyer may send per 10 minutes (new threads and replies
+     * together). Far above a real conversation's pace; it only stops a
+     * script from flooding the shop's inbox and the database.
+     */
+    private function sendingTooFast(int $userId): bool
+    {
+        $limit = (int) apply_filters('smb2b_buyer_message_rate_limit', 30);
+
+        if ($limit <= 0 || $userId <= 0) {
+            return false;
+        }
+
+        $bucket = 'smb2b_msg_rl_' . $userId;
+        $now    = time();
+        $state  = get_transient($bucket);
+
+        if (!is_array($state) || (int) ($state['reset'] ?? 0) <= $now) {
+            $state = ['count' => 0, 'reset' => $now + 10 * MINUTE_IN_SECONDS];
+        }
+
+        if ((int) $state['count'] >= $limit) {
+            return true;
+        }
+
+        $state['count'] = (int) $state['count'] + 1;
+        set_transient($bucket, $state, max(1, (int) $state['reset'] - $now));
+
+        return false;
+    }
+
+    private function tooFast(): \WP_REST_Response
+    {
+        return $this->error(__('You are sending messages very quickly. Please wait a few minutes and try again.', 'softminal-b2b-wholesale-for-woocommerce'), 429);
+    }
+
     private function companyId(int $userId): ?int
     {
         $membership = apply_filters('smb2b_pricing_context_company', null, $userId);

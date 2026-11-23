@@ -783,6 +783,14 @@ class TranslationStrings
             'Add price rule' => __('Add price rule', 'softminal-b2b-wholesale-for-woocommerce'),
             'None yet' => __('None yet', 'softminal-b2b-wholesale-for-woocommerce'),
             'View this group’s price rules' => __('View this group’s price rules', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of price rules */
+            '%s rule' => __('%s rule', 'softminal-b2b-wholesale-for-woocommerce'),
+            'More' => __('More', 'softminal-b2b-wholesale-for-woocommerce'),
+            'The uploaded file could not be found.' => __('The uploaded file could not be found.', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of price rules */
+            '%s rules' => __('%s rules', 'softminal-b2b-wholesale-for-woocommerce'),
+            /* translators: %s: number of price rules */
+            'View all %s rules' => __('View all %s rules', 'softminal-b2b-wholesale-for-woocommerce'),
             'Price rules' => __('Price rules', 'softminal-b2b-wholesale-for-woocommerce'),
             'Coupons' => __('Coupons', 'softminal-b2b-wholesale-for-woocommerce'),
             'Not allowed' => __('Not allowed', 'softminal-b2b-wholesale-for-woocommerce'),

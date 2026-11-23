@@ -28,6 +28,45 @@ class Access
 
         add_action('init', [self::class, 'ensureRole']);
         add_filter('user_has_cap', [self::class, 'grantToManagers'], 10, 1);
+        add_filter('rest_pre_dispatch', [self::class, 'keepAgentOffPluginRoutes'], 10, 3);
+    }
+
+    /**
+     * The agent reaches B2B Suite only through its abilities, which carry the
+     * write/destructive switches, confirm tokens, rate limit and audit log.
+     *
+     * "Also allow WooCommerce access" gives the agent user the shop_manager
+     * role for WooCommerce's own REST, and that role would also pass the
+     * plugin's `can:manage_woocommerce` admin routes. So the plugin's own REST
+     * namespace refuses the agent outright; WooCommerce's routes are not
+     * touched.
+     *
+     * @param mixed            $result
+     * @param \WP_REST_Server  $server
+     * @param \WP_REST_Request $request
+     * @return mixed
+     */
+    public static function keepAgentOffPluginRoutes($result, $server, $request)
+    {
+        if ($result !== null || !$request instanceof \WP_REST_Request) {
+            return $result;
+        }
+
+        if (!str_starts_with((string) $request->get_route(), '/smb2b/')) {
+            return $result;
+        }
+
+        $user = wp_get_current_user();
+
+        if (!$user->exists() || !in_array(self::ROLE, (array) $user->roles, true)) {
+            return $result;
+        }
+
+        return new \WP_Error(
+            'smb2b_agent_rest_forbidden',
+            __('The AI agent account works through its abilities, not the B2B Suite admin API.', 'softminal-b2b-wholesale-for-woocommerce'),
+            ['status' => 403]
+        );
     }
 
     /**

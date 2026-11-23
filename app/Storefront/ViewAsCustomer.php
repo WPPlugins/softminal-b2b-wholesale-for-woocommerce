@@ -435,10 +435,10 @@ class ViewAsCustomer
             'title' => self::isPreviewing()
                 ? sprintf(
                     /* translators: %s: who the merchant is previewing as */
-                    __('Viewing as: %s', 'softminal-b2b-wholesale-for-woocommerce'),
-                    self::label()
+                    esc_html__('Viewing as: %s', 'softminal-b2b-wholesale-for-woocommerce'),
+                    esc_html(self::label())
                 )
-                : __('View shop as…', 'softminal-b2b-wholesale-for-woocommerce'),
+                : esc_html__('View shop as…', 'softminal-b2b-wholesale-for-woocommerce'),
         ]);
 
         if (self::isPreviewing()) {
@@ -463,8 +463,8 @@ class ViewAsCustomer
                 'parent' => 'smb2b-view-as',
                 'title'  => sprintf(
                     /* translators: %s: customer group name */
-                    __('Group: %s', 'softminal-b2b-wholesale-for-woocommerce'),
-                    (string) $group->name
+                    esc_html__('Group: %s', 'softminal-b2b-wholesale-for-woocommerce'),
+                    esc_html((string) $group->name)
                 ),
                 'href'   => self::groupPreviewUrl((int) $group->id),
             ]);

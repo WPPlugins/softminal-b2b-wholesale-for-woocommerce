@@ -1,1 +1,0 @@
-import{s as e}from"./main.CLNKkQDJ.js";import{t}from"./date.C1Zhs8ns.js";var n=n=>n.active?n.schedule===`scheduled`?{type:`warning`,label:e(`Starts %s`,t(n.starts_on))}:n.schedule===`ended`?{type:`info`,label:e(`Ended`)}:{type:`success`,label:e(`Active`)}:{type:`info`,label:e(`Paused`)};export{n as t};

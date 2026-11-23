@@ -7,6 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 use SoftminalB2B\Abilities\Ability;
+use SoftminalB2B\Abilities\Gate;
 use SoftminalB2B\Abilities\Concerns\PresentsCustomers;
 use SoftminalB2B\Abilities\Schema;
 use SoftminalB2B\Customers\Directory;
@@ -28,7 +29,7 @@ class FindCustomers extends Ability
 
     public function description(): string
     {
-        return __('Searches the B2B customers (everyone assigned to a customer group) by name, email or login, optionally within one group. Returns ids, display names, group, company, order count and spend. Email addresses are only returned when the store has turned on customer-data sharing; searching by an email still works without it, and only tells you whether that address belongs to a customer.', 'softminal-b2b-wholesale-for-woocommerce');
+        return __('Searches the B2B customers (everyone assigned to a customer group) by name, email or login, optionally within one group. Returns ids, display names, group, company, order count and spend. Email addresses are only returned when the store has turned on customer-data sharing; without it, emails and logins only match in full, and searching one only tells you whether that address belongs to a customer.', 'softminal-b2b-wholesale-for-woocommerce');
     }
 
     public function inputSchema(): array
@@ -49,7 +50,8 @@ class FindCustomers extends Ability
         $page    = max(1, (int) ($input['page'] ?? 1));
         $perPage = min(Schema::MAX_PER_PAGE, max(1, (int) ($input['per_page'] ?? 20)));
 
-        $query = Directory::search($page, $perPage, sanitize_text_field((string) ($input['query'] ?? '')), (int) ($input['group_id'] ?? 0));
+        // Without customer-data sharing, email and login only match whole.
+        $query = Directory::search($page, $perPage, sanitize_text_field((string) ($input['query'] ?? '')), (int) ($input['group_id'] ?? 0), !Gate::piiEnabled());
         $users = $query->get_results();
         $stats = Directory::orderStats(array_map(static fn (\WP_User $u) => (int) $u->ID, $users));
 

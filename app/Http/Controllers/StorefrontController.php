@@ -10,6 +10,7 @@ use SoftminalB2B\Cart\BulkAdder;
 use SoftminalB2B\Cart\QuantityRules;
 use SoftminalB2B\Pricing\Resolver;
 use SoftminalB2B\Services\Settings;
+use SoftminalB2B\Storefront\PriceVisibility;
 
 /**
  * Backs the storefront bulk order form (FEATURES F1).
@@ -179,7 +180,9 @@ class StorefrontController extends Controller
             $id      = wc_get_product_id_by_sku($sku);
             $product = $id ? wc_get_product($id) : null;
 
-            if (!$product) {
+            // An unpublished product answers like a missing one, so SKU guesses
+            // can't reveal drafts or private products.
+            if (!$product || !BulkAdder::isPublic($product)) {
                 $results[] = ['sku' => $sku, 'status' => 'not_found', 'reason' => __('no product with that SKU', 'softminal-b2b-wholesale-for-woocommerce')];
                 continue;
             }
@@ -227,6 +230,13 @@ class StorefrontController extends Controller
     private function presentProduct(\WC_Product $product): ?array
     {
         if (!$product->is_purchasable() && !$product->is_type('variable')) {
+            return null;
+        }
+
+        // The rows carry numeric prices, so a shopper whose prices are hidden
+        // (the smb2b_hide_prices filter can extend hiding to logged-in users)
+        // gets no rows rather than the numbers the shop page hides.
+        if (PriceVisibility::isHidden()) {
             return null;
         }
 

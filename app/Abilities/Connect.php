@@ -245,7 +245,10 @@ class Connect
 
         $login = $agent->user_login;
         \WP_Application_Passwords::delete_all_application_passwords($agent->ID);
-        wp_delete_user($agent->ID);
+        // Hand anything the agent authored (products or posts it created with
+        // WooCommerce access) to the admin removing it; without a reassign,
+        // wp_delete_user() deletes that content too.
+        wp_delete_user($agent->ID, self::reassignTo($agent->ID));
         delete_option(self::AGENT_OPTION);
 
         self::log('remove-agent', sprintf(
@@ -255,6 +258,23 @@ class Connect
         ));
 
         return true;
+    }
+
+    /**
+     * Who inherits the agent's content: the current user, or (from WP-CLI with
+     * no user) the first administrator. Null only if neither exists.
+     */
+    private static function reassignTo(int $agentId): ?int
+    {
+        $current = get_current_user_id();
+
+        if ($current > 0 && $current !== $agentId) {
+            return $current;
+        }
+
+        $admins = get_users(['role' => 'administrator', 'number' => 1, 'fields' => 'ID', 'orderby' => 'ID']);
+
+        return $admins ? (int) $admins[0] : null;
     }
 
     // ---------------------------------------------------------- connections

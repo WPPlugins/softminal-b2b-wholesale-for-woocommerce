@@ -626,14 +626,18 @@ class RegistrationForm
     }
 
     /**
-     * Whether a posted form id may be submitted against: 0 (the store default)
-     * always; otherwise the form must exist, be switched on, and carry the
-     * signature printed in its own markup.
+     * Whether a posted form id may be submitted against. Every id, 0 included,
+     * must carry the signature printed in its own markup; a real form must also
+     * exist and be switched on.
+     *
+     * 0 is only ever rendered when the store has no active form (render()
+     * prints the default form's real id otherwise), so an unsigned 0 is a
+     * visitor swapping a stricter placed form for the laxer fallback.
      */
     private static function isSubmittableForm(int $formId, string $signature): bool
     {
         if ($formId <= 0) {
-            return true;
+            return hash_equals(self::formSignature(0), $signature);
         }
 
         $form = RegistrationFormModel::find($formId);

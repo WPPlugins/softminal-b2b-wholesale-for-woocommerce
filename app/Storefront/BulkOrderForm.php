@@ -18,6 +18,16 @@ class BulkOrderForm
     private static bool $registered = false;
     private static bool $needsAssets = false;
 
+    /**
+     * Per-placement overrides keyed by a random token printed on the mount.
+     * The bundle reads them from the localized config, never from the page:
+     * post content can carry any id and data-* attribute, so a mount found in
+     * the DOM is not proof it came from this plugin.
+     *
+     * @var array<string, array<string, mixed>>
+     */
+    private static array $instances = [];
+
     public static function init(): void
     {
         if (self::$registered) {
@@ -152,8 +162,17 @@ class BulkOrderForm
         $accent    = sanitize_hex_color((string) $atts['accent']);
         $style     = $accent ? ' style="--sb-pri:' . esc_attr($accent) . '"' : '';
 
+        $token = strtolower(wp_generate_password(20, false, false));
+        self::$instances[$token] = $overrides;
+
+        // data-overrides stays for pages cached before the token existed, but
+        // without the intro: the bundle never renders HTML taken from the page.
+        $pageOverrides = $overrides;
+        unset($pageOverrides['intro']);
+
         return '<div id="smb2b-bulk-order" class="' . esc_attr($rootClass) . '"' . $style
-            . ' data-overrides="' . esc_attr(wp_json_encode($overrides)) . '"></div>';
+            . ' data-smb2b-instance="' . esc_attr($token) . '"'
+            . ' data-overrides="' . esc_attr((string) wp_json_encode($pageOverrides)) . '"></div>';
     }
 
     /**
@@ -231,6 +250,8 @@ class BulkOrderForm
             // The buyer's current cart, so the top pill reflects what's already in it.
             'cart'       => self::cartSnapshot(),
             'i18n'       => TranslationStrings::bulkOrder(),
+            // Per-placement overrides (incl. the sanitised intro) by mount token.
+            'instances'  => (object) self::$instances,
         ]);
 
     }

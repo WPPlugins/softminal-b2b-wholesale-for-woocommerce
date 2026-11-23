@@ -174,9 +174,13 @@ abstract class SourceImporter
                 continue;
             }
 
+            // Source plugins store labels however they like (a B2BKing group is
+            // a post title); clean them the way the Groups screen does.
+            $name = sanitize_text_field((string) $group['name']) ?: ('Group ' . $sourceId);
+
             $model = Group::create([
-                'name'     => (string) $group['name'],
-                'slug'     => Group::uniqueSlug((string) $group['name']),
+                'name'     => $name,
+                'slug'     => Group::uniqueSlug($name),
                 'settings' => ['_import_source' => $this->slug() . ':' . $sourceId],
             ]);
 

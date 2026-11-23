@@ -56,6 +56,33 @@ class PriceVisibility
         // rest_prepare_product_object, and it is public — so it is the leak
         // that actually matters. Filter the dispatched response instead.
         add_filter('rest_post_dispatch', [self::class, 'filterStoreApiResponse'], 99, 3);
+
+        // Leak 4: variation data. The variable product form embeds it in the
+        // page (data-product_variations) and wc-ajax=get_variation returns it
+        // on demand, both with numeric display prices.
+        add_filter('woocommerce_available_variation', [self::class, 'filterVariationData'], 99, 3);
+    }
+
+    /**
+     * Blank the numeric prices in a variation's data. price_html already
+     * carries the hidden-price message through woocommerce_get_price_html.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    public static function filterVariationData($data, $product = null, $variation = null)
+    {
+        if (!self::isHidden() || !is_array($data)) {
+            return $data;
+        }
+
+        foreach (['display_price', 'display_regular_price'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $data[$field] = '';
+            }
+        }
+
+        return $data;
     }
 
     /**
@@ -224,10 +251,18 @@ class PriceVisibility
             return $result;
         }
 
+        // Cart and checkout keep their raw price data: a guest who may still
+        // add to cart (hide_add_to_cart_for_guests off) has to be able to check
+        // out, and Checkout Blocks reads those numbers.
+        self::$keepRawPrices = (bool) preg_match('#^/wc/store(/v\d+)?/(cart|checkout|batch)#', (string) $request->get_route());
+
         $result->set_data(self::blankPrices($result->get_data()));
 
         return $result;
     }
+
+    /** Whether the Store API response being blanked is a cart/checkout one. */
+    private static bool $keepRawPrices = false;
 
     /**
      * Walk a Store API payload and empty every price field, leaving the shape
@@ -276,9 +311,9 @@ class PriceVisibility
         if ($key === 'prices' && (is_array($value) || is_object($value))) {
             foreach ($priceFields as $field) {
                 if (is_object($value) && property_exists($value, $field)) {
-                    $value->{$field} = is_scalar($value->{$field}) ? '' : $value->{$field};
+                    $value->{$field} = self::blankField($field, $value->{$field});
                 } elseif (is_array($value) && array_key_exists($field, $value)) {
-                    $value[$field] = is_scalar($value[$field]) ? '' : $value[$field];
+                    $value[$field] = self::blankField($field, $value[$field]);
                 }
             }
 
@@ -290,6 +325,40 @@ class PriceVisibility
         }
 
         return $value;
+    }
+
+    /**
+     * Empty one field of a `prices` object. `price_range` (min/max of a
+     * variable product) and `raw_prices` are nested, so a scalar-only blank
+     * let them through. `price_range` becomes null, which is what the Store
+     * API already sends for a simple product.
+     *
+     * @param mixed $current
+     * @return mixed
+     */
+    private static function blankField(string $field, $current)
+    {
+        if ($field === 'price_range') {
+            return null;
+        }
+
+        if ($field === 'raw_prices') {
+            if (self::$keepRawPrices || !(is_array($current) || is_object($current))) {
+                return $current;
+            }
+
+            foreach (['price', 'regular_price', 'sale_price'] as $part) {
+                if (is_object($current) && property_exists($current, $part)) {
+                    $current->{$part} = '';
+                } elseif (is_array($current) && array_key_exists($part, $current)) {
+                    $current[$part] = '';
+                }
+            }
+
+            return $current;
+        }
+
+        return is_scalar($current) ? '' : $current;
     }
 
     /**

@@ -19,8 +19,13 @@ class Directory
     /**
      * One page of B2B customers (users carrying a group assignment), newest
      * first, optionally in one group and searched by login, email or name.
+     *
+     * $exactIdentifiers limits email and login to whole-value matches (only the
+     * display name is searched by part). AI Connect uses it while customer-data
+     * sharing is off: a part-match on email would let a caller rebuild each
+     * address one character at a time from which ids come back.
      */
-    public static function search(int $page, int $perPage, string $search = '', int $groupId = 0): \WP_User_Query
+    public static function search(int $page, int $perPage, string $search = '', int $groupId = 0, bool $exactIdentifiers = false): \WP_User_Query
     {
         // B2B customers are exactly the users carrying a group assignment.
         $meta = $groupId > 0
@@ -35,7 +40,16 @@ class Directory
             'order'      => 'DESC',
         ];
 
-        if ($search !== '') {
+        if ($search !== '' && $exactIdentifiers) {
+            $byIdentifier = get_user_by('email', $search) ?: get_user_by('login', $search);
+
+            if ($byIdentifier) {
+                $args['include'] = [(int) $byIdentifier->ID];
+            } else {
+                $args['search']         = '*' . $search . '*';
+                $args['search_columns'] = ['display_name'];
+            }
+        } elseif ($search !== '') {
             $args['search']         = '*' . $search . '*';
             $args['search_columns'] = ['user_login', 'user_email', 'display_name'];
         }

@@ -2,6 +2,10 @@
 
 namespace SoftminalB2B\Vite;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 class Vite
 {
     private static string $devServerUrl = '';

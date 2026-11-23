@@ -48,14 +48,34 @@ class Uninstaller
         self::deleteFiles();
         self::unschedule();
 
-        // AI Connect's agent role. Kept with the data otherwise, so a
+        // AI Connect's agent: revoke its connections and the shop_manager role
+        // "WooCommerce access" gave it, before its own role goes. The user
+        // itself is kept (not deleted) so nothing it created through
+        // WooCommerce is removed with it. Kept as-is when data is kept, so a
         // reinstall finds the agent user's access unchanged.
+        self::disconnectAgent();
         \SoftminalB2B\Abilities\Access::removeRole();
 
         // Options last: deleting the group-membership user meta can fire hooks
         // that lazily re-create an option (e.g. the price-cache version), so the
         // option sweep has to be the final step to guarantee zero residue.
         self::deleteOptions();
+    }
+
+    private static function disconnectAgent(): void
+    {
+        $agent = \SoftminalB2B\Abilities\Connect::agent();
+
+        if (!$agent) {
+            return;
+        }
+
+        if (class_exists('WP_Application_Passwords')) {
+            \WP_Application_Passwords::delete_all_application_passwords($agent->ID);
+        }
+
+        $agent->remove_role('shop_manager');
+        $agent->remove_role(\SoftminalB2B\Abilities\Access::ROLE);
     }
 
     private static function dropTables(bool $includeFinancial): void

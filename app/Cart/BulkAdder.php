@@ -82,8 +82,22 @@ class BulkAdder
     private static function skip(?\WC_Product $product, string $reason): array
     {
         return [
-            'name'   => $product ? $product->get_name() : __('A product', 'softminal-b2b-wholesale-for-woocommerce'),
+            'name'   => $product && self::isPublic($product) ? $product->get_name() : __('A product', 'softminal-b2b-wholesale-for-woocommerce'),
             'reason' => $reason,
         ];
+    }
+
+    /**
+     * Whether the shopper may learn this product exists: it (or, for a
+     * variation, its parent) is published, or they can edit it. Draft, pending
+     * and private products are looked up by id or SKU, so their names must not
+     * come back in "not available" results.
+     */
+    public static function isPublic(\WC_Product $product): bool
+    {
+        $id     = (int) $product->get_id();
+        $postId = $product->is_type('variation') ? (int) $product->get_parent_id() : $id;
+
+        return get_post_status($postId) === 'publish' || current_user_can('edit_post', $postId);
     }
 }

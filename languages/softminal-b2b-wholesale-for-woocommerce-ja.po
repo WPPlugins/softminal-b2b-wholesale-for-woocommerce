@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Softminal B2B Suite for WooCommerce 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/softminal-b2b-"
 "wholesale-for-woocommerce\n"
-"POT-Creation-Date: 2026-11-20T02:11:40+00:00\n"
+"POT-Creation-Date: 2026-11-23T05:46:06+00:00\n"
 "PO-Revision-Date: 2026-10-30 00:00+0000\n"
 "Last-Translator: Softminal (AI-assisted)\n"
 "Language-Team: ja\n"
@@ -53,7 +53,15 @@ msgstr "https://softminal.com"
 msgid "AI Connect is switched off in B2B Suite → Settings → AI Connect."
 msgstr "AI ConnectはB2B Suite → 設定 → AI Connectで無効になっています。"
 
-#: app/Abilities/Access.php:46
+#: app/Abilities/Access.php:67
+msgid ""
+"The AI agent account works through its abilities, not the B2B Suite admin "
+"API."
+msgstr ""
+"AIエージェントのアカウントは、B2B Suiteの管理APIではなく、自身のアビリティを"
+"通じて動作します。"
+
+#: app/Abilities/Access.php:85
 msgid "B2B AI Agent"
 msgstr "B2B AIエージェント"
 
@@ -170,16 +178,16 @@ msgid "There is no AI agent to remove, or you can't manage users."
 msgstr "削除するAIエージェントがないか、ユーザーを管理する権限がありません。"
 
 #. translators: %s: user login
-#: app/Abilities/Connect.php:253
+#: app/Abilities/Connect.php:256
 #, php-format
 msgid "Removed the AI agent user \"%s\" and all its connections."
 msgstr "AIエージェントユーザー「%s」とそのすべての接続を削除しました。"
 
-#: app/Abilities/Connect.php:292
+#: app/Abilities/Connect.php:312
 msgid "Create the AI agent first."
 msgstr "先にAIエージェントを作成してください。"
 
-#: app/Abilities/Connect.php:296
+#: app/Abilities/Connect.php:316
 msgid ""
 "WordPress won't create Application Passwords on this site — usually because "
 "it isn't using HTTPS."
@@ -187,31 +195,31 @@ msgstr ""
 "このサイトではWordPressがアプリケーションパスワードを作成しません。通常は"
 "HTTPSを使用していないことが原因です。"
 
-#: app/Abilities/Connect.php:299
+#: app/Abilities/Connect.php:319
 msgid "AI assistant"
 msgstr "AIアシスタント"
 
 #. translators: %s: connection name
-#: app/Abilities/Connect.php:311
+#: app/Abilities/Connect.php:331
 #, php-format
 msgid "Added the connection \"%s\"."
 msgstr "接続「%s」を追加しました。"
 
-#: app/Abilities/Connect.php:328 app/Abilities/Connect.php:353
+#: app/Abilities/Connect.php:348 app/Abilities/Connect.php:373
 msgid "There is no AI agent."
 msgstr "AIエージェントがありません。"
 
-#: app/Abilities/Connect.php:334
+#: app/Abilities/Connect.php:354
 msgid "That connection no longer exists."
 msgstr "その接続は存在しません。"
 
 #. translators: %s: connection name
-#: app/Abilities/Connect.php:341
+#: app/Abilities/Connect.php:361
 #, php-format
 msgid "Revoked the connection \"%s\"."
 msgstr "接続「%s」を取り消しました。"
 
-#: app/Abilities/Connect.php:357
+#: app/Abilities/Connect.php:377
 msgid "Revoked every AI connection."
 msgstr "すべてのAI接続を取り消しました。"
 
@@ -267,24 +275,25 @@ msgid "Moved %d customer."
 msgid_plural "Moved %d customers."
 msgstr[0] "%d人の顧客を移動しました。"
 
-#: app/Abilities/Customers/FindCustomers.php:26
+#: app/Abilities/Customers/FindCustomers.php:27
 msgid "Find B2B customers"
 msgstr "B2B顧客を検索"
 
-#: app/Abilities/Customers/FindCustomers.php:31
+#: app/Abilities/Customers/FindCustomers.php:32
 msgid ""
 "Searches the B2B customers (everyone assigned to a customer group) by name, "
 "email or login, optionally within one group. Returns ids, display names, "
 "group, company, order count and spend. Email addresses are only returned "
-"when the store has turned on customer-data sharing; searching by an email "
-"still works without it, and only tells you whether that address belongs to a "
-"customer."
+"when the store has turned on customer-data sharing; without it, emails and "
+"logins only match in full, and searching one only tells you whether that "
+"address belongs to a customer."
 msgstr ""
 "B2B顧客（顧客グループに割り当てられた全員）を名前、メールアドレス、ログイン名"
 "で検索します。1つのグループ内に絞ることもできます。ID、表示名、グループ、会"
 "社、注文数、購入金額を返します。メールアドレスは、ストアで顧客データの共有が"
-"有効な場合にのみ返されます。共有が無効でもメールアドレスでの検索は可能で、そ"
-"のアドレスが顧客のものかどうかだけがわかります。"
+"有効な場合にのみ返されます。共有が無効な場合、メールアドレスとログイン名は完"
+"全に一致したときだけ検索にかかり、そのアドレスが顧客のものかどうかだけがわか"
+"ります。"
 
 #: app/Abilities/Customers/GetCustomer.php:27
 msgid "Get a B2B customer"
@@ -324,7 +333,7 @@ msgstr ""
 "confirm_token で確定してください。"
 
 #: app/Abilities/Groups/CreateGroup.php:49
-#: app/Services/TranslationStrings.php:977
+#: app/Services/TranslationStrings.php:985
 msgid "Give the group a name."
 msgstr "グループに名前を付けてください。"
 
@@ -397,7 +406,8 @@ msgstr ""
 msgid "That group is not in the Trash."
 msgstr "そのグループはゴミ箱にありません。"
 
-#. translators: 1: group name, 2: number of customers, 3: number of price rules
+#. translators: 1: group name, 2: number of customers, 3: number of price
+#. rules
 #: app/Abilities/Groups/RestoreGroup.php:57
 #, php-format
 msgid "Would restore \"%1$s\" with up to %2$d customers and %3$d price rules."
@@ -407,7 +417,8 @@ msgstr "「%1$s」を最大%2$d人の顧客と%3$d件の価格ルールととも
 msgid "The group could not be restored."
 msgstr "グループを復元できませんでした。"
 
-#. translators: 1: group name, 2: number of customers, 3: number of price rules
+#. translators: 1: group name, 2: number of customers, 3: number of price
+#. rules
 #: app/Abilities/Groups/RestoreGroup.php:79
 #, php-format
 msgid "Restored \"%1$s\" with %2$d customers and %3$d price rules."
@@ -441,7 +452,8 @@ msgstr ""
 msgid "That customer group does not exist or is already in the Trash."
 msgstr "その顧客グループは存在しないか、すでにゴミ箱にあります。"
 
-#. translators: 1: group name, 2: number of customers, 3: number of price rules
+#. translators: 1: group name, 2: number of customers, 3: number of price
+#. rules
 #: app/Abilities/Groups/TrashGroup.php:57
 #, php-format
 msgid ""
@@ -455,7 +467,8 @@ msgstr ""
 msgid "The group could not be moved to the Trash."
 msgstr "グループをゴミ箱に移動できませんでした。"
 
-#. translators: 1: group name, 2: number of customers, 3: number of price rules
+#. translators: 1: group name, 2: number of customers, 3: number of price
+#. rules
 #: app/Abilities/Groups/TrashGroup.php:80
 #, php-format
 msgid ""
@@ -1048,12 +1061,12 @@ msgstr[0] "あと%1$d点の%2$sを追加すると%3$d点無料になります。
 msgid "is not available to buy"
 msgstr "は購入できません"
 
-#: app/Cart/BulkAdder.php:72 app/Http/Controllers/StorefrontController.php:211
+#: app/Cart/BulkAdder.php:72 app/Http/Controllers/StorefrontController.php:214
 msgid "could not be added"
 msgstr "を追加できませんでした"
 
 #: app/Cart/BulkAdder.php:85 app/Http/Controllers/BogoController.php:419
-#: app/Http/Controllers/StorefrontController.php:315
+#: app/Http/Controllers/StorefrontController.php:325
 msgid "A product"
 msgstr "商品"
 
@@ -1247,9 +1260,9 @@ msgstr "AIエージェントを作成しました。"
 #: app/Http/Controllers/AbilitiesController.php:37
 #: app/Services/TranslationStrings.php:598
 #: app/Services/TranslationStrings.php:664
-#: app/Services/TranslationStrings.php:812
-#: app/Services/TranslationStrings.php:1123
-#: app/Services/TranslationStrings.php:1208
+#: app/Services/TranslationStrings.php:820
+#: app/Services/TranslationStrings.php:1131
+#: app/Services/TranslationStrings.php:1216
 msgid "Saved."
 msgstr "保存しました。"
 
@@ -1409,23 +1422,23 @@ msgid "A category"
 msgstr "カテゴリー"
 
 #: app/Http/Controllers/BogoController.php:443
-#: app/Services/TranslationStrings.php:1654
+#: app/Services/TranslationStrings.php:1662
 msgid "Free"
 msgstr "無料"
 
 #: app/Http/Controllers/BogoController.php:444
 #: app/Pricing/PriceRulePresenter.php:83
 #: app/Services/TranslationStrings.php:568
-#: app/Services/TranslationStrings.php:950
-#: app/Services/TranslationStrings.php:1114
+#: app/Services/TranslationStrings.php:958
+#: app/Services/TranslationStrings.php:1122
 msgid "Percentage off"
 msgstr "パーセント割引"
 
 #: app/Http/Controllers/BogoController.php:445
 #: app/Pricing/PriceRulePresenter.php:84
 #: app/Services/TranslationStrings.php:570
-#: app/Services/TranslationStrings.php:951
-#: app/Services/TranslationStrings.php:1115
+#: app/Services/TranslationStrings.php:959
+#: app/Services/TranslationStrings.php:1123
 msgid "Amount off"
 msgstr "金額割引"
 
@@ -1444,8 +1457,8 @@ msgstr "対象となる最安値の商品"
 #: app/Http/Controllers/BogoController.php:488
 #: app/Http/Controllers/QuantityRulesController.php:521
 #: app/Services/TranslationStrings.php:573
-#: app/Services/TranslationStrings.php:1190
-#: app/Services/TranslationStrings.php:1630
+#: app/Services/TranslationStrings.php:1198
+#: app/Services/TranslationStrings.php:1638
 msgid "All customers"
 msgstr "すべての顧客"
 
@@ -1507,20 +1520,26 @@ msgstr "%2$sを%1$d点購入で%3$sを進呈"
 msgid "Write your message before sending."
 msgstr "送信する前にメッセージを入力してください。"
 
-#: app/Http/Controllers/BuyerMessagesController.php:112
+#: app/Http/Controllers/BuyerMessagesController.php:116
 msgid "You have reached the maximum number of conversations."
 msgstr "やり取りの上限数に達しました。"
 
-#: app/Http/Controllers/BuyerMessagesController.php:136
-#: app/Http/Controllers/BuyerMessagesController.php:174
-#: app/Http/Controllers/BuyerMessagesController.php:186
+#: app/Http/Controllers/BuyerMessagesController.php:140
+#: app/Http/Controllers/BuyerMessagesController.php:182
+#: app/Http/Controllers/BuyerMessagesController.php:194
 msgid "Message sent."
 msgstr "メッセージを送信しました。"
 
-#: app/Http/Controllers/BuyerMessagesController.php:154
+#: app/Http/Controllers/BuyerMessagesController.php:158
 #: app/Http/Controllers/MessagesController.php:111
 msgid "Write a message before sending."
 msgstr "送信する前にメッセージを入力してください。"
+
+#: app/Http/Controllers/BuyerMessagesController.php:271
+msgid ""
+"You are sending messages very quickly. Please wait a few minutes and try "
+"again."
+msgstr "メッセージの送信が速すぎます。数分待ってからもう一度お試しください。"
 
 #: app/Http/Controllers/CartDiscountsController.php:72
 #: app/Http/Controllers/CartDiscountsController.php:93
@@ -1758,7 +1777,7 @@ msgid "This conversation belongs to a quote. Delete the quote instead."
 msgstr "このやり取りは見積に属しています。代わりに見積を削除してください。"
 
 #: app/Http/Controllers/MessagesController.php:220
-#: app/Services/TranslationStrings.php:1986
+#: app/Services/TranslationStrings.php:1994
 msgid "Conversation deleted."
 msgstr "やり取りを削除しました。"
 
@@ -1800,7 +1819,7 @@ msgid "Price rule restored."
 msgstr "価格ルールを復元しました。"
 
 #: app/Http/Controllers/PriceRulesController.php:181
-#: app/Services/TranslationStrings.php:1036
+#: app/Services/TranslationStrings.php:1044
 msgid "Importing price rules from a CSV is part of Pro. Exporting is free."
 msgstr ""
 "CSVからの価格ルールのインポートはProの機能です。エクスポートは無料です。"
@@ -1835,8 +1854,8 @@ msgid "A guest (not logged in)"
 msgstr "ゲスト（未ログイン）"
 
 #: app/Http/Controllers/PricingController.php:113
-#: app/Services/TranslationStrings.php:1310
-#: app/Services/TranslationStrings.php:1571
+#: app/Services/TranslationStrings.php:1318
+#: app/Services/TranslationStrings.php:1579
 msgid "No group (retail pricing)"
 msgstr "グループなし（小売価格）"
 
@@ -1882,7 +1901,7 @@ msgstr "このリストは再び個人用になりました。"
 
 #: app/Http/Controllers/PurchaseListsController.php:113
 #: app/Http/Controllers/PurchaseListsController.php:150
-#: app/Services/TranslationStrings.php:1870
+#: app/Services/TranslationStrings.php:1878
 msgid "Give your list a name."
 msgstr "リストに名前を付けてください。"
 
@@ -1911,8 +1930,8 @@ msgid "List deleted."
 msgstr "リストを削除しました。"
 
 #: app/Http/Controllers/PurchaseListsController.php:194
-#: app/Http/Controllers/StorefrontController.php:104
-#: app/Http/Controllers/StorefrontController.php:150
+#: app/Http/Controllers/StorefrontController.php:105
+#: app/Http/Controllers/StorefrontController.php:151
 msgid "The cart is unavailable right now."
 msgstr "現在カートを利用できません。"
 
@@ -1925,7 +1944,7 @@ msgstr ""
 
 #. translators: %d: number of products added
 #: app/Http/Controllers/PurchaseListsController.php:227
-#: app/Http/Controllers/StorefrontController.php:135
+#: app/Http/Controllers/StorefrontController.php:136
 #, php-format
 msgid "%d product added to your cart."
 msgid_plural "%d products added to your cart."
@@ -1933,7 +1952,7 @@ msgstr[0] "%d点の商品をカートに追加しました。"
 
 #: app/Http/Controllers/QuantityRulesController.php:160
 #: app/Pricing/PriceRulePresenter.php:47
-#: app/Services/TranslationStrings.php:1111
+#: app/Services/TranslationStrings.php:1119
 msgid "One product"
 msgstr "1つの商品"
 
@@ -1977,12 +1996,12 @@ msgstr ""
 "い。"
 
 #: app/Http/Controllers/QuantityRulesController.php:274
-#: app/Services/TranslationStrings.php:1153
+#: app/Services/TranslationStrings.php:1161
 msgid "Quantity rule restored."
 msgstr "数量ルールを復元しました。"
 
 #: app/Http/Controllers/QuantityRulesController.php:295
-#: app/Services/TranslationStrings.php:1154
+#: app/Services/TranslationStrings.php:1162
 msgid "Quantity rule deleted permanently."
 msgstr "数量ルールを完全に削除しました。"
 
@@ -2135,6 +2154,7 @@ msgid "No uploaded file for that applicant."
 msgstr "その申請者がアップロードしたファイルはありません。"
 
 #: app/Http/Controllers/RegistrationFormsController.php:266
+#: app/Services/TranslationStrings.php:789
 msgid "The uploaded file could not be found."
 msgstr "アップロードされたファイルが見つかりませんでした。"
 
@@ -2160,18 +2180,18 @@ msgid "%d application rejected."
 msgid_plural "%d applications rejected."
 msgstr[0] "%d件の申請を却下しました。"
 
-#: app/Http/Controllers/SettingsController.php:63
+#: app/Http/Controllers/SettingsController.php:70
 msgid "You are not allowed to change those settings."
 msgstr "これらの設定を変更する権限がありません。"
 
-#: app/Http/Controllers/SettingsController.php:64
+#: app/Http/Controllers/SettingsController.php:71
 msgid "Nothing to save."
 msgstr "保存する対象がありません。"
 
-#: app/Http/Controllers/SettingsController.php:75
-#: app/Services/TranslationStrings.php:1468
-#: app/Services/TranslationStrings.php:1488
-#: app/Services/TranslationStrings.php:1600
+#: app/Http/Controllers/SettingsController.php:82
+#: app/Services/TranslationStrings.php:1476
+#: app/Services/TranslationStrings.php:1496
+#: app/Services/TranslationStrings.php:1608
 msgid "Settings saved."
 msgstr "設定を保存しました。"
 
@@ -2204,7 +2224,7 @@ msgid "Give the group a discount"
 msgstr "グループに割引を設定"
 
 #: app/Http/Controllers/StatusController.php:138
-#: app/Services/TranslationStrings.php:954
+#: app/Services/TranslationStrings.php:962
 msgid "Add a registration page"
 msgstr "登録ページを追加"
 
@@ -2212,27 +2232,27 @@ msgstr "登録ページを追加"
 msgid "Choose who sees prices"
 msgstr "価格を表示する対象を選択"
 
-#: app/Http/Controllers/StorefrontController.php:110
+#: app/Http/Controllers/StorefrontController.php:111
 msgid "Add a quantity to at least one product."
 msgstr "少なくとも1つの商品に数量を入力してください。"
 
-#: app/Http/Controllers/StorefrontController.php:120
+#: app/Http/Controllers/StorefrontController.php:121
 msgid "None of those lines could be added."
 msgstr "それらの明細はいずれも追加できませんでした。"
 
-#: app/Http/Controllers/StorefrontController.php:156
+#: app/Http/Controllers/StorefrontController.php:157
 msgid "Add at least one SKU and quantity."
 msgstr "少なくとも1つのSKUと数量を入力してください。"
 
-#: app/Http/Controllers/StorefrontController.php:175
+#: app/Http/Controllers/StorefrontController.php:176
 msgid "needs a quantity"
 msgstr "数量が必要です"
 
-#: app/Http/Controllers/StorefrontController.php:183
+#: app/Http/Controllers/StorefrontController.php:186
 msgid "no product with that SKU"
 msgstr "そのSKUの商品がありません"
 
-#: app/Http/Controllers/StorefrontController.php:192
+#: app/Http/Controllers/StorefrontController.php:195
 msgid "not available to buy"
 msgstr "購入できません"
 
@@ -2488,7 +2508,7 @@ msgstr[0] ""
 msgid "Unknown import source."
 msgstr "不明なインポート元です。"
 
-#: app/Import/ImportController.php:79 app/Services/TranslationStrings.php:858
+#: app/Import/ImportController.php:79 app/Services/TranslationStrings.php:866
 msgid "Import complete."
 msgstr "インポートが完了しました。"
 
@@ -2570,11 +2590,11 @@ msgstr ""
 "「applies_to」は global、product、category、tag、customer のいずれかにしてく"
 "ださい。"
 
-#: app/Import/SourceImporter.php:813
+#: app/Import/SourceImporter.php:817
 msgid "Opening balance imported from the previous plugin"
 msgstr "以前のプラグインからインポートした期首残高"
 
-#: app/Import/SourceImporter.php:845
+#: app/Import/SourceImporter.php:849
 msgid ""
 "Your whole catalogue is now private — visible only to approved B2B customers "
 "— matching the source plugin’s B2B-only mode. If that isn’t intended, turn "
@@ -2584,7 +2604,7 @@ msgstr ""
 "B2B顧客のみ表示）になりました。意図していない場合は、設定 → アクセスで無効に"
 "してください。"
 
-#: app/Import/SourceImporter.php:855
+#: app/Import/SourceImporter.php:859
 msgid ""
 "Prices are now hidden from logged-out visitors, matching the source plugin. "
 "Adjust this under Settings if you’d rather show them."
@@ -2847,9 +2867,9 @@ msgstr "グループから外す（小売価格）"
 #: app/Services/TranslationStrings.php:445
 #: app/Services/TranslationStrings.php:702
 #: app/Services/TranslationStrings.php:775
-#: app/Services/TranslationStrings.php:1014
-#: app/Services/TranslationStrings.php:1075
-#: app/Services/TranslationStrings.php:1354
+#: app/Services/TranslationStrings.php:1022
+#: app/Services/TranslationStrings.php:1083
+#: app/Services/TranslationStrings.php:1362
 msgid "Group"
 msgstr "グループ"
 
@@ -2972,7 +2992,7 @@ msgstr "申請"
 #: app/Integrations/FluentCRM/Segments.php:120
 #: app/Services/TranslationStrings.php:626
 #: app/Services/TranslationStrings.php:701
-#: app/Services/TranslationStrings.php:880
+#: app/Services/TranslationStrings.php:888
 msgid "Company"
 msgstr "会社"
 
@@ -2986,8 +3006,8 @@ msgid "Credit"
 msgstr "与信"
 
 #: app/Integrations/FluentCRM/Panel.php:89 app/Menu.php:97
-#: app/Services/TranslationStrings.php:1224
-#: app/Services/TranslationStrings.php:1637
+#: app/Services/TranslationStrings.php:1232
+#: app/Services/TranslationStrings.php:1645
 msgid "Quotes"
 msgstr "見積"
 
@@ -2998,7 +3018,7 @@ msgstr "グループ："
 #: app/Integrations/FluentCRM/Panel.php:118
 #: app/Integrations/FluentCRM/Panel.php:268
 #: app/Services/TranslationStrings.php:651
-#: app/Services/TranslationStrings.php:1192
+#: app/Services/TranslationStrings.php:1200
 msgid "None"
 msgstr "なし"
 
@@ -3074,7 +3094,7 @@ msgstr "%1$s（%2$s）"
 
 #: app/Integrations/FluentCRM/Panel.php:291
 #: app/Integrations/FluentCRM/Segments.php:141
-#: app/Services/TranslationStrings.php:881
+#: app/Services/TranslationStrings.php:889
 msgid "Credit limit"
 msgstr "与信限度額"
 
@@ -3091,7 +3111,7 @@ msgid "Available"
 msgstr "利用可能"
 
 #: app/Integrations/FluentCRM/Panel.php:305
-#: app/Services/TranslationStrings.php:871
+#: app/Services/TranslationStrings.php:879
 msgid "Overdue"
 msgstr "支払い遅延"
 
@@ -3164,13 +3184,13 @@ msgstr "承認待ち"
 
 #: app/Integrations/FluentCRM/Segments.php:109
 #: app/Integrations/FluentCRM/SmartCodes.php:150
-#: app/Services/TranslationStrings.php:1292
+#: app/Services/TranslationStrings.php:1300
 msgid "Approved"
 msgstr "承認済み"
 
 #: app/Integrations/FluentCRM/Segments.php:110
 #: app/Integrations/FluentCRM/SmartCodes.php:152
-#: app/Services/TranslationStrings.php:1293
+#: app/Services/TranslationStrings.php:1301
 msgid "Rejected"
 msgstr "却下"
 
@@ -3192,7 +3212,7 @@ msgstr "注文承認者"
 #: app/Integrations/FluentCRM/Segments.php:134
 #: app/Integrations/FluentCRM/SmartCodes.php:166
 #: app/Services/TranslationStrings.php:663
-#: app/Services/TranslationStrings.php:1233
+#: app/Services/TranslationStrings.php:1241
 msgid "Buyer"
 msgstr "購入者"
 
@@ -3201,7 +3221,7 @@ msgid "In store currency. Contacts whose company has a credit account."
 msgstr "ストアの通貨で指定。会社が与信アカウントを持つ連絡先。"
 
 #: app/Integrations/FluentCRM/Segments.php:148
-#: app/Services/TranslationStrings.php:892
+#: app/Services/TranslationStrings.php:900
 msgid "Payment terms (days)"
 msgstr "支払い条件（日数）"
 
@@ -3210,33 +3230,33 @@ msgid "Has a quote with status"
 msgstr "次のステータスの見積がある"
 
 #: app/Integrations/FluentCRM/Segments.php:157
-#: app/Services/TranslationStrings.php:1262
+#: app/Services/TranslationStrings.php:1270
 msgid "Submitted"
 msgstr "送信済み"
 
 #: app/Integrations/FluentCRM/Segments.php:158
-#: app/Services/TranslationStrings.php:1263
+#: app/Services/TranslationStrings.php:1271
 msgid "Under review"
 msgstr "審査中"
 
 #: app/Integrations/FluentCRM/Segments.php:159
-#: app/Services/TranslationStrings.php:1264
+#: app/Services/TranslationStrings.php:1272
 msgid "Offered"
 msgstr "提示済み"
 
 #: app/Integrations/FluentCRM/Segments.php:160
-#: app/Services/TranslationStrings.php:1265
+#: app/Services/TranslationStrings.php:1273
 msgid "Accepted"
 msgstr "承認済み"
 
 #: app/Integrations/FluentCRM/Segments.php:161
-#: app/Services/TranslationStrings.php:1266
+#: app/Services/TranslationStrings.php:1274
 msgid "Declined"
 msgstr "辞退"
 
 #: app/Integrations/FluentCRM/Segments.php:162
 #: app/Services/TranslationStrings.php:659
-#: app/Services/TranslationStrings.php:1267
+#: app/Services/TranslationStrings.php:1275
 msgid "Expired"
 msgstr "期限切れ"
 
@@ -3451,8 +3471,8 @@ msgstr "B2B Suite Pro"
 msgid "Softminal B2B Suite for WooCommerce"
 msgstr "Softminal B2B Suite for WooCommerce"
 
-#: app/Menu.php:49 app/Menu.php:50 app/Services/TranslationStrings.php:1614
-#: app/Services/TranslationStrings.php:1685
+#: app/Menu.php:49 app/Menu.php:50 app/Services/TranslationStrings.php:1622
+#: app/Services/TranslationStrings.php:1693
 msgid "Dashboard"
 msgstr "ダッシュボード"
 
@@ -3466,8 +3486,8 @@ msgstr "価格ルール"
 
 #: app/Menu.php:90 app/Services/TranslationStrings.php:693
 #: app/Services/TranslationStrings.php:776
-#: app/Services/TranslationStrings.php:852
-#: app/Services/TranslationStrings.php:1629
+#: app/Services/TranslationStrings.php:860
+#: app/Services/TranslationStrings.php:1637
 msgid "Customers"
 msgstr "顧客"
 
@@ -3475,14 +3495,14 @@ msgstr "顧客"
 msgid "Registrations"
 msgstr "登録"
 
-#: app/Menu.php:92 app/Services/TranslationStrings.php:1927
-#: app/Services/TranslationStrings.php:1958 app/Storefront/MessageCentre.php:82
+#: app/Menu.php:92 app/Services/TranslationStrings.php:1935
+#: app/Services/TranslationStrings.php:1966 app/Storefront/MessageCentre.php:82
 msgid "Messages"
 msgstr "メッセージ"
 
 #: app/Menu.php:96 app/Services/TranslationStrings.php:613
-#: app/Services/TranslationStrings.php:1538
-#: app/Services/TranslationStrings.php:1634
+#: app/Services/TranslationStrings.php:1546
+#: app/Services/TranslationStrings.php:1642
 msgid "Companies"
 msgstr "会社"
 
@@ -3490,7 +3510,7 @@ msgstr "会社"
 msgid "Migration"
 msgstr "移行"
 
-#: app/Menu.php:101 app/Services/TranslationStrings.php:1686
+#: app/Menu.php:101 app/Services/TranslationStrings.php:1694
 msgid "Settings"
 msgstr "設定"
 
@@ -3547,13 +3567,13 @@ msgstr "%sについて返信しました："
 msgid "View and reply"
 msgstr "表示して返信"
 
-#: app/Messaging/Presenter.php:115 app/Services/TranslationStrings.php:1641
+#: app/Messaging/Presenter.php:115 app/Services/TranslationStrings.php:1649
 msgid "Store"
 msgstr "ストア"
 
 #: app/Messaging/Presenter.php:131 app/Services/TranslationStrings.php:700
-#: app/Services/TranslationStrings.php:807
-#: app/Services/TranslationStrings.php:1003
+#: app/Services/TranslationStrings.php:815
+#: app/Services/TranslationStrings.php:1011
 msgid "Customer"
 msgstr "顧客"
 
@@ -3636,7 +3656,7 @@ msgid "Phone"
 msgstr "電話番号"
 
 #: app/Models/RegistrationForm.php:135 app/Registration/Applicant.php:73
-#: app/Services/TranslationStrings.php:1595
+#: app/Services/TranslationStrings.php:1603
 msgid "Business address"
 msgstr "事業所住所"
 
@@ -3672,7 +3692,7 @@ msgstr ""
 "いただけません。"
 
 #: app/Pricing/PriceRulePresenter.php:46
-#: app/Services/TranslationStrings.php:1113
+#: app/Services/TranslationStrings.php:1121
 msgid "Everything in the shop"
 msgstr "ショップ内のすべて"
 
@@ -3681,13 +3701,13 @@ msgid "A tag"
 msgstr "タグ"
 
 #: app/Pricing/PriceRulePresenter.php:50
-#: app/Services/TranslationStrings.php:1110
+#: app/Services/TranslationStrings.php:1118
 msgid "One customer"
 msgstr "1人の顧客"
 
 #: app/Pricing/PriceRulePresenter.php:85
-#: app/Services/TranslationStrings.php:952
-#: app/Services/TranslationStrings.php:1116
+#: app/Services/TranslationStrings.php:960
+#: app/Services/TranslationStrings.php:1124
 msgid "Fixed price"
 msgstr "固定価格"
 
@@ -3964,7 +3984,7 @@ msgid "Unknown conditional operator: %s"
 msgstr "不明な条件演算子：%s"
 
 #: app/Registration/Privacy.php:40 app/Registration/Privacy.php:81
-#: app/Registration/Privacy.php:97 app/Services/TranslationStrings.php:1565
+#: app/Registration/Privacy.php:97 app/Services/TranslationStrings.php:1573
 msgid "B2B registration"
 msgstr "B2B登録"
 
@@ -3973,7 +3993,7 @@ msgid "You do not have permission to preview this form."
 msgstr "このフォームをプレビューする権限がありません。"
 
 #: app/Registration/RegistrationForm.php:134
-#: app/Services/TranslationStrings.php:1656
+#: app/Services/TranslationStrings.php:1664
 msgid "B2B registration form"
 msgstr "B2B登録フォーム"
 
@@ -4108,11 +4128,11 @@ msgid "Letterhead"
 msgstr "レターヘッド"
 
 #: app/Services/Pdf/Invoice.php:239 app/Services/Pdf/Invoice.php:316
-#: app/Services/TranslationStrings.php:914
+#: app/Services/TranslationStrings.php:922
 msgid "Invoice"
 msgstr "請求書"
 
-#: app/Services/Pdf/Invoice.php:261 app/Services/TranslationStrings.php:1821
+#: app/Services/Pdf/Invoice.php:261 app/Services/TranslationStrings.php:1829
 msgid "Subtotal"
 msgstr "小計"
 
@@ -4123,7 +4143,7 @@ msgstr "VAT（20%）"
 #: app/Services/Pdf/Invoice.php:263 app/Services/Pdf/templates/modern.php:87
 #: app/Services/Pdf/templates/_content.php:41
 #: app/Services/TranslationStrings.php:409
-#: app/Services/TranslationStrings.php:1778
+#: app/Services/TranslationStrings.php:1786
 msgid "Total"
 msgstr "合計"
 
@@ -4176,7 +4196,7 @@ msgid "VAT"
 msgstr "VAT"
 
 #: app/Services/Pdf/templates/modern.php:68
-#: app/Services/TranslationStrings.php:1847
+#: app/Services/TranslationStrings.php:1855
 msgid "From"
 msgstr "差出人"
 
@@ -4187,15 +4207,15 @@ msgstr "請求先"
 
 #: app/Services/Pdf/templates/modern.php:84
 #: app/Services/Pdf/templates/_content.php:38
-#: app/Services/TranslationStrings.php:1001
-#: app/Services/TranslationStrings.php:1240
-#: app/Services/TranslationStrings.php:1817
+#: app/Services/TranslationStrings.php:1009
+#: app/Services/TranslationStrings.php:1248
+#: app/Services/TranslationStrings.php:1825
 msgid "Product"
 msgstr "商品"
 
 #: app/Services/Pdf/templates/modern.php:85
 #: app/Services/Pdf/templates/_content.php:39
-#: app/Services/TranslationStrings.php:1818
+#: app/Services/TranslationStrings.php:1826
 msgid "SKU"
 msgstr "SKU"
 
@@ -4938,7 +4958,7 @@ msgstr "ゴミ箱"
 #: app/Services/TranslationStrings.php:225
 #: app/Services/TranslationStrings.php:620
 #: app/Services/TranslationStrings.php:696
-#: app/Services/TranslationStrings.php:1064
+#: app/Services/TranslationStrings.php:1072
 msgid "All groups"
 msgstr "すべてのグループ"
 
@@ -5054,7 +5074,7 @@ msgid "This can’t be undone."
 msgstr "これは元に戻せません。"
 
 #: app/Services/TranslationStrings.php:272
-#: app/Services/TranslationStrings.php:1719
+#: app/Services/TranslationStrings.php:1727
 msgid "Enjoying B2B Suite?"
 msgstr "B2B Suiteをお楽しみいただけていますか？"
 
@@ -5106,10 +5126,10 @@ msgstr "保存"
 
 #: app/Services/TranslationStrings.php:296
 #: app/Services/TranslationStrings.php:641
-#: app/Services/TranslationStrings.php:801
-#: app/Services/TranslationStrings.php:1435
-#: app/Services/TranslationStrings.php:1482
-#: app/Services/TranslationStrings.php:1555
+#: app/Services/TranslationStrings.php:809
+#: app/Services/TranslationStrings.php:1443
+#: app/Services/TranslationStrings.php:1490
+#: app/Services/TranslationStrings.php:1563
 msgid "Save changes"
 msgstr "変更を保存"
 
@@ -5121,29 +5141,29 @@ msgstr "ロジック"
 #: app/Services/TranslationStrings.php:457
 #: app/Services/TranslationStrings.php:577
 #: app/Services/TranslationStrings.php:640
-#: app/Services/TranslationStrings.php:800
-#: app/Services/TranslationStrings.php:857
-#: app/Services/TranslationStrings.php:894
-#: app/Services/TranslationStrings.php:1108
-#: app/Services/TranslationStrings.php:1194
-#: app/Services/TranslationStrings.php:1312
-#: app/Services/TranslationStrings.php:1402
-#: app/Services/TranslationStrings.php:1698
-#: app/Services/TranslationStrings.php:1936
+#: app/Services/TranslationStrings.php:808
+#: app/Services/TranslationStrings.php:865
+#: app/Services/TranslationStrings.php:902
+#: app/Services/TranslationStrings.php:1116
+#: app/Services/TranslationStrings.php:1202
+#: app/Services/TranslationStrings.php:1320
+#: app/Services/TranslationStrings.php:1410
+#: app/Services/TranslationStrings.php:1706
+#: app/Services/TranslationStrings.php:1944
 msgid "Cancel"
 msgstr "キャンセル"
 
 #: app/Services/TranslationStrings.php:299
 #: app/Services/TranslationStrings.php:549
 #: app/Services/TranslationStrings.php:631
-#: app/Services/TranslationStrings.php:791
-#: app/Services/TranslationStrings.php:1083
-#: app/Services/TranslationStrings.php:1180
-#: app/Services/TranslationStrings.php:1255
-#: app/Services/TranslationStrings.php:1398
-#: app/Services/TranslationStrings.php:1879
-#: app/Services/TranslationStrings.php:1906
-#: app/Services/TranslationStrings.php:1983
+#: app/Services/TranslationStrings.php:799
+#: app/Services/TranslationStrings.php:1091
+#: app/Services/TranslationStrings.php:1188
+#: app/Services/TranslationStrings.php:1263
+#: app/Services/TranslationStrings.php:1406
+#: app/Services/TranslationStrings.php:1887
+#: app/Services/TranslationStrings.php:1914
+#: app/Services/TranslationStrings.php:1991
 msgid "Delete"
 msgstr "削除"
 
@@ -5151,9 +5171,9 @@ msgstr "削除"
 #: app/Services/TranslationStrings.php:448
 #: app/Services/TranslationStrings.php:548
 #: app/Services/TranslationStrings.php:630
-#: app/Services/TranslationStrings.php:790
-#: app/Services/TranslationStrings.php:1082
-#: app/Services/TranslationStrings.php:1179
+#: app/Services/TranslationStrings.php:798
+#: app/Services/TranslationStrings.php:1090
+#: app/Services/TranslationStrings.php:1187
 msgid "Edit"
 msgstr "編集"
 
@@ -5162,9 +5182,9 @@ msgid "Add"
 msgstr "追加"
 
 #: app/Services/TranslationStrings.php:303
-#: app/Services/TranslationStrings.php:1899
-#: app/Services/TranslationStrings.php:1926
-#: app/Services/TranslationStrings.php:1981
+#: app/Services/TranslationStrings.php:1907
+#: app/Services/TranslationStrings.php:1934
+#: app/Services/TranslationStrings.php:1989
 msgid "Loading…"
 msgstr "読み込み中…"
 
@@ -5193,10 +5213,10 @@ msgid "Settings saved"
 msgstr "設定を保存しました"
 
 #: app/Services/TranslationStrings.php:311
-#: app/Services/TranslationStrings.php:1791
-#: app/Services/TranslationStrings.php:1830
-#: app/Services/TranslationStrings.php:1898
-#: app/Services/TranslationStrings.php:1925
+#: app/Services/TranslationStrings.php:1799
+#: app/Services/TranslationStrings.php:1838
+#: app/Services/TranslationStrings.php:1906
+#: app/Services/TranslationStrings.php:1933
 msgid "Something went wrong. Please try again."
 msgstr "問題が発生しました。もう一度お試しください。"
 
@@ -5272,7 +5292,8 @@ msgstr "対応待ち"
 msgid "B2B sales"
 msgstr "B2B売上"
 
-#. translators: 1: number of days in the range, 2: sales total of the earlier period
+#. translators: 1: number of days in the range, 2: sales total of the earlier
+#. period
 #: app/Services/TranslationStrings.php:344
 #, php-format
 msgid "vs the %1$s days before (%2$s)"
@@ -5482,7 +5503,7 @@ msgstr ""
 "待機中のものはありません。"
 
 #: app/Services/TranslationStrings.php:408
-#: app/Services/TranslationStrings.php:1978
+#: app/Services/TranslationStrings.php:1986
 msgid "Order"
 msgstr "注文"
 
@@ -5499,12 +5520,12 @@ msgid "Placed"
 msgstr "注文日"
 
 #: app/Services/TranslationStrings.php:413
-#: app/Services/TranslationStrings.php:1304
+#: app/Services/TranslationStrings.php:1312
 msgid "Approve"
 msgstr "承認"
 
 #: app/Services/TranslationStrings.php:414
-#: app/Services/TranslationStrings.php:1305
+#: app/Services/TranslationStrings.php:1313
 msgid "Reject"
 msgstr "却下"
 
@@ -5546,7 +5567,7 @@ msgid "Reject order"
 msgstr "注文を却下"
 
 #: app/Services/TranslationStrings.php:425
-#: app/Services/TranslationStrings.php:1326
+#: app/Services/TranslationStrings.php:1334
 msgid "Done."
 msgstr "完了しました。"
 
@@ -5559,7 +5580,7 @@ msgid "Orders held for a sign-off"
 msgstr "承認待ちで保留中の注文"
 
 #: app/Services/TranslationStrings.php:434
-#: app/Services/TranslationStrings.php:1646
+#: app/Services/TranslationStrings.php:1654
 msgid "Access & visibility"
 msgstr "アクセスと表示"
 
@@ -5588,11 +5609,11 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:438
 #: app/Services/TranslationStrings.php:618
-#: app/Services/TranslationStrings.php:876
-#: app/Services/TranslationStrings.php:970
-#: app/Services/TranslationStrings.php:1228
-#: app/Services/TranslationStrings.php:1342
-#: app/Services/TranslationStrings.php:1388
+#: app/Services/TranslationStrings.php:884
+#: app/Services/TranslationStrings.php:978
+#: app/Services/TranslationStrings.php:1236
+#: app/Services/TranslationStrings.php:1350
+#: app/Services/TranslationStrings.php:1396
 msgid "See what Pro adds"
 msgstr "Proの追加機能を見る"
 
@@ -5618,7 +5639,7 @@ msgstr "グループ別アクセス"
 
 #: app/Services/TranslationStrings.php:444
 #: app/Services/TranslationStrings.php:772
-#: app/Services/TranslationStrings.php:1356
+#: app/Services/TranslationStrings.php:1364
 msgid "No customer groups yet"
 msgstr "まだ顧客グループがありません"
 
@@ -5808,7 +5829,8 @@ msgstr "重量（以上）（%s）"
 msgid "%s items"
 msgstr "%s点"
 
-#. translators: 1: discount such as 5% or $20, 2: where the tier starts, e.g. $1,000 or 50 items
+#. translators: 1: discount such as 5% or $20, 2: where the tier starts, e.g.
+#. $1,000 or 50 items
 #: app/Services/TranslationStrings.php:508
 #, php-format
 msgid "%1$s off from %2$s"
@@ -5860,7 +5882,7 @@ msgid "No deals match these filters"
 msgstr "条件に一致する特典はありません"
 
 #: app/Services/TranslationStrings.php:534
-#: app/Services/TranslationStrings.php:1625
+#: app/Services/TranslationStrings.php:1633
 msgid "Buy X, get Y"
 msgstr "Buy X, Get Y"
 
@@ -5898,7 +5920,7 @@ msgid "Deal"
 msgstr "特典"
 
 #: app/Services/TranslationStrings.php:541
-#: app/Services/TranslationStrings.php:1171
+#: app/Services/TranslationStrings.php:1179
 msgid "Category"
 msgstr "カテゴリー"
 
@@ -5915,21 +5937,21 @@ msgid "Once"
 msgstr "1回のみ"
 
 #: app/Services/TranslationStrings.php:545
-#: app/Services/TranslationStrings.php:1080
-#: app/Services/TranslationStrings.php:1176
-#: app/Services/TranslationStrings.php:1234
+#: app/Services/TranslationStrings.php:1088
+#: app/Services/TranslationStrings.php:1184
+#: app/Services/TranslationStrings.php:1242
 msgid "Status"
 msgstr "ステータス"
 
 #: app/Services/TranslationStrings.php:546
-#: app/Services/TranslationStrings.php:1067
-#: app/Services/TranslationStrings.php:1177
+#: app/Services/TranslationStrings.php:1075
+#: app/Services/TranslationStrings.php:1185
 msgid "Active"
 msgstr "有効"
 
 #: app/Services/TranslationStrings.php:547
-#: app/Services/TranslationStrings.php:1068
-#: app/Services/TranslationStrings.php:1178
+#: app/Services/TranslationStrings.php:1076
+#: app/Services/TranslationStrings.php:1186
 msgid "Paused"
 msgstr "一時停止"
 
@@ -5962,15 +5984,15 @@ msgstr ""
 "アップグレードしてください。"
 
 #: app/Services/TranslationStrings.php:556
-#: app/Services/TranslationStrings.php:1088
-#: app/Services/TranslationStrings.php:1184
+#: app/Services/TranslationStrings.php:1096
+#: app/Services/TranslationStrings.php:1192
 msgid "Which product?"
 msgstr "どの商品ですか？"
 
 #: app/Services/TranslationStrings.php:557
-#: app/Services/TranslationStrings.php:1002
-#: app/Services/TranslationStrings.php:1089
-#: app/Services/TranslationStrings.php:1185
+#: app/Services/TranslationStrings.php:1010
+#: app/Services/TranslationStrings.php:1097
+#: app/Services/TranslationStrings.php:1193
 msgid "Search products"
 msgstr "商品を検索"
 
@@ -5983,14 +6005,14 @@ msgstr ""
 "ル商品のみです。"
 
 #: app/Services/TranslationStrings.php:559
-#: app/Services/TranslationStrings.php:1090
-#: app/Services/TranslationStrings.php:1186
+#: app/Services/TranslationStrings.php:1098
+#: app/Services/TranslationStrings.php:1194
 msgid "Which category?"
 msgstr "どのカテゴリーですか？"
 
 #: app/Services/TranslationStrings.php:560
-#: app/Services/TranslationStrings.php:1092
-#: app/Services/TranslationStrings.php:1187
+#: app/Services/TranslationStrings.php:1100
+#: app/Services/TranslationStrings.php:1195
 msgid "Search categories"
 msgstr "カテゴリーを検索"
 
@@ -6033,7 +6055,7 @@ msgid "off each reward unit"
 msgstr "特典1点あたりオフ"
 
 #: app/Services/TranslationStrings.php:572
-#: app/Services/TranslationStrings.php:1189
+#: app/Services/TranslationStrings.php:1197
 msgid "Which customers?"
 msgstr "どの顧客ですか？"
 
@@ -6121,8 +6143,8 @@ msgstr "購入者はすぐにこの特典を獲得できなくなります。"
 
 #: app/Services/TranslationStrings.php:601
 #: app/Services/TranslationStrings.php:669
-#: app/Services/TranslationStrings.php:1127
-#: app/Services/TranslationStrings.php:1211
+#: app/Services/TranslationStrings.php:1135
+#: app/Services/TranslationStrings.php:1219
 msgid "Deleted."
 msgstr "削除しました。"
 
@@ -6163,7 +6185,7 @@ msgid "No companies yet"
 msgstr "まだ会社がありません"
 
 #: app/Services/TranslationStrings.php:623
-#: app/Services/TranslationStrings.php:1071
+#: app/Services/TranslationStrings.php:1079
 msgid "Clear filters"
 msgstr "フィルターをクリア"
 
@@ -6256,7 +6278,7 @@ msgstr "暦月全体で"
 #: app/Services/TranslationStrings.php:654
 #: app/Services/TranslationStrings.php:712
 #: app/Services/TranslationStrings.php:741
-#: app/Services/TranslationStrings.php:809
+#: app/Services/TranslationStrings.php:817
 msgid "Remove"
 msgstr "削除"
 
@@ -6286,7 +6308,7 @@ msgstr "承認者"
 
 #. translators: %s: dynamic value(s) inserted at runtime
 #: app/Services/TranslationStrings.php:666
-#: app/Services/TranslationStrings.php:818
+#: app/Services/TranslationStrings.php:826
 #, php-format
 msgid "Delete “%s”?"
 msgstr "「%s」を削除しますか？"
@@ -6321,7 +6343,7 @@ msgid "They go back to their personal pricing."
 msgstr "個人の価格に戻ります。"
 
 #: app/Services/TranslationStrings.php:676
-#: app/Services/TranslationStrings.php:825
+#: app/Services/TranslationStrings.php:833
 msgid "Removed."
 msgstr "削除しました。"
 
@@ -6408,8 +6430,8 @@ msgid "Move"
 msgstr "移動"
 
 #: app/Services/TranslationStrings.php:729
-#: app/Services/TranslationStrings.php:1592
-#: app/Services/TranslationStrings.php:1665
+#: app/Services/TranslationStrings.php:1600
+#: app/Services/TranslationStrings.php:1673
 msgid "PDF documents"
 msgstr "PDFドキュメント"
 
@@ -6434,9 +6456,9 @@ msgid "Generate invoice PDFs"
 msgstr "請求書PDFを生成"
 
 #: app/Services/TranslationStrings.php:734
-#: app/Services/TranslationStrings.php:1385
-#: app/Services/TranslationStrings.php:1655
-#: app/Services/TranslationStrings.php:1695
+#: app/Services/TranslationStrings.php:1393
+#: app/Services/TranslationStrings.php:1663
+#: app/Services/TranslationStrings.php:1703
 msgid "Pro"
 msgstr "Pro"
 
@@ -6527,8 +6549,8 @@ msgid "Text after the price"
 msgstr "価格の後に表示するテキスト"
 
 #: app/Services/TranslationStrings.php:769
-#: app/Services/TranslationStrings.php:851
-#: app/Services/TranslationStrings.php:1619
+#: app/Services/TranslationStrings.php:859
+#: app/Services/TranslationStrings.php:1627
 msgid "Customer groups"
 msgstr "顧客グループ"
 
@@ -6586,56 +6608,78 @@ msgstr "まだありません"
 msgid "View this group’s price rules"
 msgstr "このグループの価格ルールを表示"
 
-#: app/Services/TranslationStrings.php:786
-#: app/Services/TranslationStrings.php:853
-#: app/Services/TranslationStrings.php:1053
-#: app/Services/TranslationStrings.php:1621
+#. translators: %s: number of price rules
+#: app/Services/TranslationStrings.php:787
+#, php-format
+msgid "%s rule"
+msgstr "%s件のルール"
+
+#: app/Services/TranslationStrings.php:788
+msgid "More"
+msgstr "その他"
+
+#. translators: %s: number of price rules
+#: app/Services/TranslationStrings.php:791
+#, php-format
+msgid "%s rules"
+msgstr "%s件のルール"
+
+#. translators: %s: number of price rules
+#: app/Services/TranslationStrings.php:793
+#, php-format
+msgid "View all %s rules"
+msgstr "%s件のルールをすべて表示"
+
+#: app/Services/TranslationStrings.php:794
+#: app/Services/TranslationStrings.php:861
+#: app/Services/TranslationStrings.php:1061
+#: app/Services/TranslationStrings.php:1629
 msgid "Price rules"
 msgstr "価格ルール"
 
-#: app/Services/TranslationStrings.php:787
+#: app/Services/TranslationStrings.php:795
 msgid "Coupons"
 msgstr "クーポン"
 
-#: app/Services/TranslationStrings.php:788
+#: app/Services/TranslationStrings.php:796
 msgid "Not allowed"
 msgstr "許可しない"
 
-#: app/Services/TranslationStrings.php:789
+#: app/Services/TranslationStrings.php:797
 msgid "Allowed"
 msgstr "許可"
 
-#: app/Services/TranslationStrings.php:792
+#: app/Services/TranslationStrings.php:800
 msgid "Edit group"
 msgstr "グループを編集"
 
-#: app/Services/TranslationStrings.php:793
-#: app/Services/TranslationStrings.php:947
+#: app/Services/TranslationStrings.php:801
+#: app/Services/TranslationStrings.php:955
 msgid "Group name"
 msgstr "グループ名"
 
-#: app/Services/TranslationStrings.php:794
-#: app/Services/TranslationStrings.php:948
+#: app/Services/TranslationStrings.php:802
+#: app/Services/TranslationStrings.php:956
 msgid "Wholesale"
 msgstr "卸売"
 
-#: app/Services/TranslationStrings.php:795
+#: app/Services/TranslationStrings.php:803
 msgid "Only you see this name. Customers never see it."
 msgstr "この名前はあなただけが見ます。顧客には表示されません。"
 
-#: app/Services/TranslationStrings.php:796
+#: app/Services/TranslationStrings.php:804
 msgid "Short description (optional)"
 msgstr "簡単な説明（任意）"
 
-#: app/Services/TranslationStrings.php:797
+#: app/Services/TranslationStrings.php:805
 msgid "Trade customers with a signed account"
 msgstr "契約済みアカウントを持つ取引先顧客"
 
-#: app/Services/TranslationStrings.php:798
+#: app/Services/TranslationStrings.php:806
 msgid "Don’t allow coupons for this group"
 msgstr "このグループにクーポンを許可しない"
 
-#: app/Services/TranslationStrings.php:799
+#: app/Services/TranslationStrings.php:807
 msgid ""
 "Useful when this group already gets a discount and you don’t want promo "
 "codes stacking on top."
@@ -6643,39 +6687,39 @@ msgstr ""
 "このグループがすでに割引を受けており、プロモコードを重ねて適用したくない場合"
 "に便利です。"
 
-#: app/Services/TranslationStrings.php:802
+#: app/Services/TranslationStrings.php:810
 msgid "Create group"
 msgstr "グループを作成"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:804
+#: app/Services/TranslationStrings.php:812
 #, php-format
 msgid "Customers in %s"
 msgstr "%s内の顧客"
 
-#: app/Services/TranslationStrings.php:805
-#: app/Services/TranslationStrings.php:1097
+#: app/Services/TranslationStrings.php:813
+#: app/Services/TranslationStrings.php:1105
 msgid "Search customers by name or email"
 msgstr "名前またはメールで顧客を検索"
 
-#: app/Services/TranslationStrings.php:806
+#: app/Services/TranslationStrings.php:814
 msgid "Add to group"
 msgstr "グループに追加"
 
-#: app/Services/TranslationStrings.php:808 app/Support/MailHealth.php:56
+#: app/Services/TranslationStrings.php:816 app/Support/MailHealth.php:56
 msgid "Email"
 msgstr "メール"
 
-#: app/Services/TranslationStrings.php:810
+#: app/Services/TranslationStrings.php:818
 msgid "No customers in this group yet"
 msgstr "このグループにはまだ顧客がいません"
 
-#: app/Services/TranslationStrings.php:811
+#: app/Services/TranslationStrings.php:819
 msgid "Give the group a name your team will recognise, like “Wholesale”."
 msgstr "「卸売」など、チームが認識できる名前をグループに付けてください。"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:814
+#: app/Services/TranslationStrings.php:822
 #, php-format
 msgid ""
 "%1$s customer(s) will move back to retail pricing and %2$s price rule(s) "
@@ -6683,36 +6727,36 @@ msgid ""
 msgstr "%1$s人の顧客が小売価格に戻り、%2$s件の価格ルールが削除されます。"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:816
+#: app/Services/TranslationStrings.php:824
 #, php-format
 msgid "%s price rule(s) will be deleted."
 msgstr "%s件の価格ルールが削除されます。"
 
-#: app/Services/TranslationStrings.php:819
+#: app/Services/TranslationStrings.php:827
 msgid "Group deleted."
 msgstr "グループを削除しました。"
 
-#: app/Services/TranslationStrings.php:820
+#: app/Services/TranslationStrings.php:828
 msgid "Added."
 msgstr "追加しました。"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:822
+#: app/Services/TranslationStrings.php:830
 #, php-format
 msgid "Remove %s?"
 msgstr "%sを削除しますか？"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:824
+#: app/Services/TranslationStrings.php:832
 #, php-format
 msgid "They’ll leave “%s” and go back to retail pricing."
 msgstr "「%s」から外れ、小売価格に戻ります。"
 
-#: app/Services/TranslationStrings.php:837
+#: app/Services/TranslationStrings.php:845
 msgid "Import from another plugin"
 msgstr "別のプラグインからインポート"
 
-#: app/Services/TranslationStrings.php:838
+#: app/Services/TranslationStrings.php:846
 msgid ""
 "Move your groups, customers and price rules over from B2BKing or Wholesale "
 "Suite. Preview first — nothing changes until you import — and it’s safe to "
@@ -6722,73 +6766,73 @@ msgstr ""
 "プレビューしてください。インポートするまで何も変わらず、複数回実行しても安全"
 "です。"
 
-#: app/Services/TranslationStrings.php:839
+#: app/Services/TranslationStrings.php:847
 msgid "Data found — ready to import."
 msgstr "データが見つかりました。インポートの準備ができています。"
 
-#: app/Services/TranslationStrings.php:840
+#: app/Services/TranslationStrings.php:848
 msgid "No data found for this plugin."
 msgstr "このプラグインのデータは見つかりませんでした。"
 
-#: app/Services/TranslationStrings.php:841
+#: app/Services/TranslationStrings.php:849
 msgid "Preview"
 msgstr "プレビュー"
 
-#: app/Services/TranslationStrings.php:842
-#: app/Services/TranslationStrings.php:1668
+#: app/Services/TranslationStrings.php:850
+#: app/Services/TranslationStrings.php:1676
 msgid "Import"
 msgstr "インポート"
 
-#: app/Services/TranslationStrings.php:843
+#: app/Services/TranslationStrings.php:851
 msgid "Import complete"
 msgstr "インポート完了"
 
-#: app/Services/TranslationStrings.php:844
+#: app/Services/TranslationStrings.php:852
 msgid "Preview — nothing has changed yet"
 msgstr "プレビュー — まだ何も変更されていません"
 
-#: app/Services/TranslationStrings.php:845
+#: app/Services/TranslationStrings.php:853
 msgid "What"
 msgstr "対象"
 
-#: app/Services/TranslationStrings.php:846
-#: app/Services/TranslationStrings.php:1254
+#: app/Services/TranslationStrings.php:854
+#: app/Services/TranslationStrings.php:1262
 msgid "New"
 msgstr "新規"
 
-#: app/Services/TranslationStrings.php:847
+#: app/Services/TranslationStrings.php:855
 msgid "Updated"
 msgstr "更新"
 
-#: app/Services/TranslationStrings.php:848
+#: app/Services/TranslationStrings.php:856
 msgid "Skipped"
 msgstr "スキップ"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:850
+#: app/Services/TranslationStrings.php:858
 #, php-format
 msgid "Needs a look (%s):"
 msgstr "確認が必要（%s）："
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:855
+#: app/Services/TranslationStrings.php:863
 #, php-format
 msgid "Import your data from %s? This is safe to run again later."
 msgstr "%sからデータをインポートしますか？後で再実行しても安全です。"
 
-#: app/Services/TranslationStrings.php:856
+#: app/Services/TranslationStrings.php:864
 msgid "Import now"
 msgstr "今すぐインポート"
 
-#: app/Services/TranslationStrings.php:870
+#: app/Services/TranslationStrings.php:878
 msgid "Hide “pay on account” while a company has a past-due invoice."
 msgstr "会社に期限超過の請求書がある間は「掛け払い」を非表示にします。"
 
-#: app/Services/TranslationStrings.php:872
+#: app/Services/TranslationStrings.php:880
 msgid "Net terms & credit"
 msgstr "掛け払いと与信"
 
-#: app/Services/TranslationStrings.php:873
+#: app/Services/TranslationStrings.php:881
 msgid ""
 "Let trusted companies buy on account and pay later. Balances are read "
 "straight from an append-only ledger, so what you chase always equals what "
@@ -6797,11 +6841,11 @@ msgstr ""
 "信頼できる会社に掛けで購入し後払いを許可します。残高は追記のみの台帳から直接"
 "読み取られるため、請求額は常に未払額と一致します。"
 
-#: app/Services/TranslationStrings.php:874
+#: app/Services/TranslationStrings.php:882
 msgid "Net terms are a Pro feature"
 msgstr "掛け払いはProの機能です"
 
-#: app/Services/TranslationStrings.php:875
+#: app/Services/TranslationStrings.php:883
 msgid ""
 "Offer Net 30/60/90 at checkout as a real payment method, set a credit limit "
 "per company, and send statements and overdue reminders automatically. "
@@ -6811,11 +6855,11 @@ msgstr ""
 "度額を設定し、明細書と支払い遅延リマインダーを自動送信します。B2B Suite Proに"
 "含まれています。"
 
-#: app/Services/TranslationStrings.php:877
+#: app/Services/TranslationStrings.php:885
 msgid "No companies with credit yet"
 msgstr "まだ与信を持つ会社がありません"
 
-#: app/Services/TranslationStrings.php:878
+#: app/Services/TranslationStrings.php:886
 msgid ""
 "Create a company first, then set its credit limit and terms here. Companies "
 "with a limit can pay on account at checkout."
@@ -6823,175 +6867,175 @@ msgstr ""
 "まず会社を作成してから、ここで与信限度額と条件を設定してください。限度額を持"
 "つ会社はチェックアウトで掛け払いができます。"
 
-#: app/Services/TranslationStrings.php:879
+#: app/Services/TranslationStrings.php:887
 msgid "Go to companies"
 msgstr "会社へ移動"
 
-#: app/Services/TranslationStrings.php:882
+#: app/Services/TranslationStrings.php:890
 msgid "Balance owing"
 msgstr "未払残高"
 
-#: app/Services/TranslationStrings.php:883
+#: app/Services/TranslationStrings.php:891
 msgid "Terms"
 msgstr "条件"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:885
+#: app/Services/TranslationStrings.php:893
 #, php-format
 msgid "Net %s"
 msgstr "Net %s"
 
-#: app/Services/TranslationStrings.php:886
+#: app/Services/TranslationStrings.php:894
 msgid "Open invoices"
 msgstr "未払いの請求書"
 
-#: app/Services/TranslationStrings.php:887
+#: app/Services/TranslationStrings.php:895
 msgid "Ledger"
 msgstr "台帳"
 
-#: app/Services/TranslationStrings.php:888
+#: app/Services/TranslationStrings.php:896
 msgid "Set terms"
 msgstr "条件を設定"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:890
+#: app/Services/TranslationStrings.php:898
 #, php-format
 msgid "%s — credit terms"
 msgstr "%s — 与信条件"
 
-#: app/Services/TranslationStrings.php:891
+#: app/Services/TranslationStrings.php:899
 msgid "Orders that would take the balance over this are refused at checkout."
 msgstr "これを超える残高になる注文はチェックアウトで拒否されます。"
 
-#: app/Services/TranslationStrings.php:893
+#: app/Services/TranslationStrings.php:901
 msgid "The due date stamped on each on-account order."
 msgstr "各掛け払い注文に記載される支払期日。"
 
-#: app/Services/TranslationStrings.php:895
+#: app/Services/TranslationStrings.php:903
 msgid "Save terms"
 msgstr "条件を保存"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:897
+#: app/Services/TranslationStrings.php:905
 #, php-format
 msgid "%s — ledger"
 msgstr "%s — 台帳"
 
-#: app/Services/TranslationStrings.php:898
+#: app/Services/TranslationStrings.php:906
 msgid "Record payment"
 msgstr "入金を記録"
 
-#: app/Services/TranslationStrings.php:899
+#: app/Services/TranslationStrings.php:907
 msgid "Adjust"
 msgstr "調整"
 
-#: app/Services/TranslationStrings.php:900
+#: app/Services/TranslationStrings.php:908
 msgid "Date"
 msgstr "日付"
 
-#: app/Services/TranslationStrings.php:901
+#: app/Services/TranslationStrings.php:909
 msgid "Type"
 msgstr "種類"
 
-#: app/Services/TranslationStrings.php:902
+#: app/Services/TranslationStrings.php:910
 msgid "Detail"
 msgstr "詳細"
 
-#: app/Services/TranslationStrings.php:903
+#: app/Services/TranslationStrings.php:911
 msgid "Amount"
 msgstr "金額"
 
-#: app/Services/TranslationStrings.php:904
+#: app/Services/TranslationStrings.php:912
 msgid "No ledger entries yet"
 msgstr "まだ台帳の記録がありません"
 
-#: app/Services/TranslationStrings.php:905
+#: app/Services/TranslationStrings.php:913
 msgid "Record a payment"
 msgstr "入金を記録"
 
-#: app/Services/TranslationStrings.php:906
+#: app/Services/TranslationStrings.php:914
 msgid "Amount received"
 msgstr "受領金額"
 
-#: app/Services/TranslationStrings.php:907
+#: app/Services/TranslationStrings.php:915
 msgid "Note (optional)"
 msgstr "メモ（任意）"
 
-#: app/Services/TranslationStrings.php:908
+#: app/Services/TranslationStrings.php:916
 msgid "Cheque, bank transfer…"
 msgstr "小切手、銀行振込…"
 
-#: app/Services/TranslationStrings.php:909
+#: app/Services/TranslationStrings.php:917
 msgid "Post an adjustment"
 msgstr "調整を登録"
 
-#: app/Services/TranslationStrings.php:910
+#: app/Services/TranslationStrings.php:918
 msgid "Amount (+ owes more, − owes less)"
 msgstr "金額（＋は増額、−は減額）"
 
-#: app/Services/TranslationStrings.php:911
+#: app/Services/TranslationStrings.php:919
 msgid "Audit note (required)"
 msgstr "監査メモ（必須）"
 
-#: app/Services/TranslationStrings.php:912
+#: app/Services/TranslationStrings.php:920
 msgid "Reason for this adjustment"
 msgstr "この調整の理由"
 
-#: app/Services/TranslationStrings.php:913
+#: app/Services/TranslationStrings.php:921
 msgid "Post adjustment"
 msgstr "調整を登録"
 
-#: app/Services/TranslationStrings.php:915
+#: app/Services/TranslationStrings.php:923
 msgid "Payment"
 msgstr "入金"
 
-#: app/Services/TranslationStrings.php:916
+#: app/Services/TranslationStrings.php:924
 msgid "Adjustment"
 msgstr "調整"
 
-#: app/Services/TranslationStrings.php:917
+#: app/Services/TranslationStrings.php:925
 msgid "Credit terms saved."
 msgstr "与信条件を保存しました。"
 
-#: app/Services/TranslationStrings.php:918
+#: app/Services/TranslationStrings.php:926
 msgid "Payment recorded."
 msgstr "入金を記録しました。"
 
-#: app/Services/TranslationStrings.php:919
+#: app/Services/TranslationStrings.php:927
 msgid "Adjustment posted."
 msgstr "調整を登録しました。"
 
-#: app/Services/TranslationStrings.php:931
+#: app/Services/TranslationStrings.php:939
 msgid "Welcome"
 msgstr "ようこそ"
 
-#: app/Services/TranslationStrings.php:932
-#: app/Services/TranslationStrings.php:1618
+#: app/Services/TranslationStrings.php:940
+#: app/Services/TranslationStrings.php:1626
 msgid "Pricing"
 msgstr "価格設定"
 
-#: app/Services/TranslationStrings.php:933
+#: app/Services/TranslationStrings.php:941
 msgid "Registration"
 msgstr "登録"
 
-#: app/Services/TranslationStrings.php:934
+#: app/Services/TranslationStrings.php:942
 msgid "Visibility"
 msgstr "表示"
 
-#: app/Services/TranslationStrings.php:935
+#: app/Services/TranslationStrings.php:943
 msgid "Go further"
 msgstr "さらに進む"
 
-#: app/Services/TranslationStrings.php:936
-#: app/Services/TranslationStrings.php:1408
+#: app/Services/TranslationStrings.php:944
+#: app/Services/TranslationStrings.php:1416
 msgid "Done"
 msgstr "完了"
 
-#: app/Services/TranslationStrings.php:937
+#: app/Services/TranslationStrings.php:945
 msgid "Let's get your B2B store selling"
 msgstr "B2Bストアの販売を始めましょう"
 
-#: app/Services/TranslationStrings.php:938
+#: app/Services/TranslationStrings.php:946
 msgid ""
 "Three short steps to your first wholesale price — usually under 10 minutes. "
 "You can change any of this later in the plugin settings."
@@ -6999,48 +7043,48 @@ msgstr ""
 "最初の卸売価格まで3つの簡単なステップ。通常10分未満です。これらは後でプラグイ"
 "ン設定でいつでも変更できます。"
 
-#: app/Services/TranslationStrings.php:939
+#: app/Services/TranslationStrings.php:947
 msgid "Skip setup"
 msgstr "セットアップをスキップ"
 
-#: app/Services/TranslationStrings.php:940
+#: app/Services/TranslationStrings.php:948
 msgid "Get started"
 msgstr "開始"
 
-#: app/Services/TranslationStrings.php:941
+#: app/Services/TranslationStrings.php:949
 msgid "Create your first customer group"
 msgstr "最初の顧客グループを作成"
 
-#: app/Services/TranslationStrings.php:942
+#: app/Services/TranslationStrings.php:950
 msgid "A group is who gets special pricing — e.g. \"Wholesale\" or \"Trade\"."
 msgstr "グループは特別価格が適用される対象です。例：「卸売」や「取引先」。"
 
-#: app/Services/TranslationStrings.php:943
+#: app/Services/TranslationStrings.php:951
 msgid "Already set up"
 msgstr "設定済み"
 
-#: app/Services/TranslationStrings.php:944
+#: app/Services/TranslationStrings.php:952
 msgid "You already have a customer group with pricing. Moving on."
 msgstr "すでに価格設定された顧客グループがあります。次に進みます。"
 
-#: app/Services/TranslationStrings.php:945
-#: app/Services/TranslationStrings.php:1930
+#: app/Services/TranslationStrings.php:953
+#: app/Services/TranslationStrings.php:1938
 msgid "Back"
 msgstr "戻る"
 
-#: app/Services/TranslationStrings.php:946
+#: app/Services/TranslationStrings.php:954
 msgid "Continue"
 msgstr "続ける"
 
-#: app/Services/TranslationStrings.php:949
+#: app/Services/TranslationStrings.php:957
 msgid "Discount type"
 msgstr "割引タイプ"
 
-#: app/Services/TranslationStrings.php:953
+#: app/Services/TranslationStrings.php:961
 msgid "Skip this step"
 msgstr "このステップをスキップ"
 
-#: app/Services/TranslationStrings.php:955
+#: app/Services/TranslationStrings.php:963
 msgid ""
 "Buyers apply for a wholesale account here. Applications land in your "
 "approval queue — nobody gets B2B pricing until you approve them."
@@ -7048,35 +7092,35 @@ msgstr ""
 "購入者はここで卸売アカウントを申請します。申請は承認キューに入り、承認するま"
 "で誰もB2B価格を得られません。"
 
-#: app/Services/TranslationStrings.php:956
+#: app/Services/TranslationStrings.php:964
 msgid "Registration page is live"
 msgstr "登録ページが公開されています"
 
-#: app/Services/TranslationStrings.php:957
+#: app/Services/TranslationStrings.php:965
 msgid "Create page automatically"
 msgstr "ページを自動作成"
 
-#: app/Services/TranslationStrings.php:958
+#: app/Services/TranslationStrings.php:966
 msgid "Who should see prices?"
 msgstr "価格を表示する対象は？"
 
-#: app/Services/TranslationStrings.php:959
+#: app/Services/TranslationStrings.php:967
 msgid "You can change this any time in Settings → Access & visibility."
 msgstr "これは設定 → アクセスと表示でいつでも変更できます。"
 
-#: app/Services/TranslationStrings.php:960
+#: app/Services/TranslationStrings.php:968
 msgid "Public storefront"
 msgstr "公開ストアフロント"
 
-#: app/Services/TranslationStrings.php:961
+#: app/Services/TranslationStrings.php:969
 msgid "Everyone — including guests — can see your prices and add to cart."
 msgstr "ゲストを含む全員が価格を見てカートに追加できます。"
 
-#: app/Services/TranslationStrings.php:962
+#: app/Services/TranslationStrings.php:970
 msgid "Hidden until approved"
 msgstr "承認されるまで非表示"
 
-#: app/Services/TranslationStrings.php:963
+#: app/Services/TranslationStrings.php:971
 msgid ""
 "Only approved B2B buyers see prices. Guests are asked to log in or apply "
 "first."
@@ -7084,97 +7128,97 @@ msgstr ""
 "承認されたB2B購入者のみが価格を見られます。ゲストにはログインまたは申請を求め"
 "ます。"
 
-#: app/Services/TranslationStrings.php:964
+#: app/Services/TranslationStrings.php:972
 msgid "Free covers wholesale pricing. Pro goes further."
 msgstr "無料版は卸売価格に対応。Proはさらに進みます。"
 
-#: app/Services/TranslationStrings.php:965
+#: app/Services/TranslationStrings.php:973
 msgid ""
 "Everything you just set up keeps working without Pro — these are what it "
 "adds."
 msgstr ""
 "今設定したものはすべてPro無しでも動作します。以下はProで追加される機能です。"
 
-#: app/Services/TranslationStrings.php:966
+#: app/Services/TranslationStrings.php:974
 msgid "Company accounts with multiple buyers per business"
 msgstr "1事業に複数の購入者を持つ会社アカウント"
 
-#: app/Services/TranslationStrings.php:967
+#: app/Services/TranslationStrings.php:975
 msgid "Net terms & credit — let trusted buyers pay on account"
 msgstr "掛け払いと与信 — 信頼できる購入者に掛け払いを許可"
 
-#: app/Services/TranslationStrings.php:968
+#: app/Services/TranslationStrings.php:976
 msgid "RFQ / quoting for negotiated deals"
 msgstr "交渉取引のためのRFQ／見積"
 
-#: app/Services/TranslationStrings.php:969
+#: app/Services/TranslationStrings.php:977
 msgid "VIES VAT validation for EU B2B tax rules"
 msgstr "EUのB2B税ルールに対応するVIES VAT検証"
 
-#: app/Services/TranslationStrings.php:971
+#: app/Services/TranslationStrings.php:979
 msgid "You're set up"
 msgstr "セットアップ完了"
 
-#: app/Services/TranslationStrings.php:972
+#: app/Services/TranslationStrings.php:980
 msgid "Your store is ready for its first wholesale customer."
 msgstr "ストアは最初の卸売顧客を迎える準備ができました。"
 
-#: app/Services/TranslationStrings.php:973
+#: app/Services/TranslationStrings.php:981
 msgid "Go to dashboard"
 msgstr "ダッシュボードへ移動"
 
-#: app/Services/TranslationStrings.php:974
+#: app/Services/TranslationStrings.php:982
 msgid "Discount percentage"
 msgstr "割引率"
 
-#: app/Services/TranslationStrings.php:975
+#: app/Services/TranslationStrings.php:983
 msgid "Amount off (in your store currency)"
 msgstr "金額割引（ストアの通貨）"
 
-#: app/Services/TranslationStrings.php:976
+#: app/Services/TranslationStrings.php:984
 msgid "Fixed price (in your store currency)"
 msgstr "固定価格（ストアの通貨）"
 
-#: app/Services/TranslationStrings.php:978
+#: app/Services/TranslationStrings.php:986
 msgid "Group and pricing created."
 msgstr "グループと価格を作成しました。"
 
-#: app/Services/TranslationStrings.php:979
+#: app/Services/TranslationStrings.php:987
 msgid "Set up wholesale pricing for a group of customers"
 msgstr "顧客グループに卸売価格を設定"
 
-#: app/Services/TranslationStrings.php:980
+#: app/Services/TranslationStrings.php:988
 msgid "Publish a page where trade buyers apply for an account"
 msgstr "取引先の購入者がアカウントを申請できるページを公開"
 
-#: app/Services/TranslationStrings.php:981
+#: app/Services/TranslationStrings.php:989
 msgid "Choose who can see your prices"
 msgstr "価格を表示する対象を選択"
 
-#: app/Services/TranslationStrings.php:982
+#: app/Services/TranslationStrings.php:990
 msgid ""
 "Prefer to use your own page? Paste this shortcode where you want the form:"
 msgstr ""
 "独自のページを使いたい場合は、フォームを表示したい場所にこのショートコードを"
 "貼り付けてください："
 
-#: app/Services/TranslationStrings.php:983
+#: app/Services/TranslationStrings.php:991
 msgid "View your registration page"
 msgstr "登録ページを表示"
 
-#: app/Services/TranslationStrings.php:984
+#: app/Services/TranslationStrings.php:992
 msgid "Add more price rules"
 msgstr "価格ルールを追加"
 
-#: app/Services/TranslationStrings.php:985
+#: app/Services/TranslationStrings.php:993
 msgid "Review applications"
 msgstr "申請を確認"
 
-#: app/Services/TranslationStrings.php:986
+#: app/Services/TranslationStrings.php:994
 msgid "One more tool: the bulk order form"
 msgstr "もう1つのツール：一括注文フォーム"
 
-#: app/Services/TranslationStrings.php:987
+#: app/Services/TranslationStrings.php:995
 msgid ""
 "Let buyers set quantities across many products on one screen — ideal for "
 "fast reordering. Drop in this shortcode, or use the “B2B bulk order form” "
@@ -7184,70 +7228,70 @@ msgstr ""
 "のショートコードを挿入するか、エディターの「B2B一括注文フォーム」ブロックを使"
 "用してください。"
 
-#: app/Services/TranslationStrings.php:999
-#: app/Services/TranslationStrings.php:1627
+#: app/Services/TranslationStrings.php:1007
+#: app/Services/TranslationStrings.php:1635
 msgid "Check a price"
 msgstr "価格を確認"
 
-#: app/Services/TranslationStrings.php:1000
+#: app/Services/TranslationStrings.php:1008
 msgid "Pick a product and a customer to see exactly what they pay — and why."
 msgstr "商品と顧客を選択すると、支払額とその理由を正確に確認できます。"
 
-#: app/Services/TranslationStrings.php:1004
+#: app/Services/TranslationStrings.php:1012
 msgid "Search customers (or leave empty for a guest)"
 msgstr "顧客を検索（ゲストの場合は空のまま）"
 
-#: app/Services/TranslationStrings.php:1005
-#: app/Services/TranslationStrings.php:1078
-#: app/Services/TranslationStrings.php:1777
-#: app/Services/TranslationStrings.php:1820
+#: app/Services/TranslationStrings.php:1013
+#: app/Services/TranslationStrings.php:1086
+#: app/Services/TranslationStrings.php:1785
+#: app/Services/TranslationStrings.php:1828
 msgid "Quantity"
 msgstr "数量"
 
-#: app/Services/TranslationStrings.php:1006
-#: app/Services/TranslationStrings.php:1081
+#: app/Services/TranslationStrings.php:1014
+#: app/Services/TranslationStrings.php:1089
 msgid "Check price"
 msgstr "価格を確認"
 
-#: app/Services/TranslationStrings.php:1007
+#: app/Services/TranslationStrings.php:1015
 msgid "Nothing checked yet"
 msgstr "まだ何も確認していません"
 
-#: app/Services/TranslationStrings.php:1008
+#: app/Services/TranslationStrings.php:1016
 msgid ""
 "This is the fastest way to answer “why is this customer seeing that price?”."
 msgstr ""
 "これは「なぜこの顧客にはその価格が表示されるのか？」に答える最速の方法です。"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1010
+#: app/Services/TranslationStrings.php:1018
 #, php-format
 msgid "%s pays"
 msgstr "%sの支払額"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1012
+#: app/Services/TranslationStrings.php:1020
 #, php-format
 msgid "Normally %1$s — saves %2$s (%3$s)"
 msgstr "通常%1$s — %2$s（%3$s）お得"
 
-#: app/Services/TranslationStrings.php:1013
+#: app/Services/TranslationStrings.php:1021
 msgid "This is the normal shop price."
 msgstr "これは通常のショップ価格です。"
 
-#: app/Services/TranslationStrings.php:1015
+#: app/Services/TranslationStrings.php:1023
 msgid "View the shop as this customer"
 msgstr "この顧客としてショップを表示"
 
-#: app/Services/TranslationStrings.php:1016
+#: app/Services/TranslationStrings.php:1024
 msgid "How we got there"
 msgstr "算出の経緯"
 
-#: app/Services/TranslationStrings.php:1017
+#: app/Services/TranslationStrings.php:1025
 msgid "This one set the price"
 msgstr "これが価格を決定しました"
 
-#: app/Services/TranslationStrings.php:1029
+#: app/Services/TranslationStrings.php:1037
 msgid ""
 "When more than one rule at the same level fits, the higher “Priority” number "
 "breaks the tie; if they match, the bigger discount wins. Rules are checked "
@@ -7259,15 +7303,15 @@ msgstr ""
 "ムで判定されるため、割引対象のカテゴリーに商品を追加するとすぐにその価格が適"
 "用されます。"
 
-#: app/Services/TranslationStrings.php:1030
+#: app/Services/TranslationStrings.php:1038
 msgid "Import CSV"
 msgstr "CSVをインポート"
 
-#: app/Services/TranslationStrings.php:1031
+#: app/Services/TranslationStrings.php:1039
 msgid "Marketplace pricing is available"
 msgstr "マーケットプレイス価格を利用できます"
 
-#: app/Services/TranslationStrings.php:1032
+#: app/Services/TranslationStrings.php:1040
 msgid ""
 "You’re on a Dokan marketplace. When you add a rule, pick the “A vendor” "
 "scope to price a whole vendor’s catalogue at once."
@@ -7275,19 +7319,19 @@ msgstr ""
 "Dokanマーケットプレイスを利用中です。ルールを追加するときに「ベンダー」の範囲"
 "を選ぶと、ベンダーの全商品の価格を一度に設定できます。"
 
-#: app/Services/TranslationStrings.php:1033
+#: app/Services/TranslationStrings.php:1041
 msgid "Which vendor?"
 msgstr "どのベンダーですか？"
 
-#: app/Services/TranslationStrings.php:1034
+#: app/Services/TranslationStrings.php:1042
 msgid "Choose a vendor"
 msgstr "ベンダーを選択"
 
-#: app/Services/TranslationStrings.php:1035
+#: app/Services/TranslationStrings.php:1043
 msgid "Import price rules"
 msgstr "価格ルールをインポート"
 
-#: app/Services/TranslationStrings.php:1037
+#: app/Services/TranslationStrings.php:1045
 msgid ""
 "Start from an export: edit rows, or add rows with an empty id. Rules not in "
 "the file are left alone."
@@ -7295,77 +7339,77 @@ msgstr ""
 "エクスポートしたファイルをもとに、行を編集するか、id を空にした行を追加してく"
 "ださい。ファイルにないルールは変更されません。"
 
-#: app/Services/TranslationStrings.php:1038
+#: app/Services/TranslationStrings.php:1046
 msgid "Choose a CSV file"
 msgstr "CSVファイルを選択"
 
-#: app/Services/TranslationStrings.php:1039
+#: app/Services/TranslationStrings.php:1047
 msgid "to add"
 msgstr "追加"
 
-#: app/Services/TranslationStrings.php:1040
+#: app/Services/TranslationStrings.php:1048
 msgid "to update"
 msgstr "更新"
 
-#: app/Services/TranslationStrings.php:1041
+#: app/Services/TranslationStrings.php:1049
 msgid "unchanged"
 msgstr "変更なし"
 
-#: app/Services/TranslationStrings.php:1042
+#: app/Services/TranslationStrings.php:1050
 msgid "1 row will be skipped"
 msgstr "1行がスキップされます"
 
 #. translators: %s: number of rows
-#: app/Services/TranslationStrings.php:1044
+#: app/Services/TranslationStrings.php:1052
 #, php-format
 msgid "%s rows will be skipped"
 msgstr "%s行がスキップされます"
 
 #. translators: %s: line number in the CSV file
-#: app/Services/TranslationStrings.php:1046
+#: app/Services/TranslationStrings.php:1054
 #, php-format
 msgid "Line %s"
 msgstr "%s行目"
 
 #. translators: %s: number of rules to add or update
-#: app/Services/TranslationStrings.php:1048
+#: app/Services/TranslationStrings.php:1056
 #, php-format
 msgid "Import %s changes"
 msgstr "%s件の変更をインポート"
 
-#: app/Services/TranslationStrings.php:1049
+#: app/Services/TranslationStrings.php:1057
 msgid "Imported."
 msgstr "インポートしました。"
 
-#: app/Services/TranslationStrings.php:1050
+#: app/Services/TranslationStrings.php:1058
 msgid "The higher number wins when two rules overlap."
 msgstr "2つのルールが重なる場合、数値の大きい方が優先されます。"
 
-#: app/Services/TranslationStrings.php:1051
+#: app/Services/TranslationStrings.php:1059
 msgid "Choose a group"
 msgstr "グループを選択"
 
-#: app/Services/TranslationStrings.php:1052
+#: app/Services/TranslationStrings.php:1060
 msgid "Choose which customer group this rule is for."
 msgstr "このルールを適用する顧客グループを選択してください。"
 
-#: app/Services/TranslationStrings.php:1054
+#: app/Services/TranslationStrings.php:1062
 msgid "Rules decide what each group pays for your products."
 msgstr "ルールが各グループの商品支払額を決定します。"
 
-#: app/Services/TranslationStrings.php:1055
+#: app/Services/TranslationStrings.php:1063
 msgid "New price rule"
 msgstr "新しい価格ルール"
 
-#: app/Services/TranslationStrings.php:1056
+#: app/Services/TranslationStrings.php:1064
 msgid "Which price wins"
 msgstr "どの価格が優先されるか"
 
-#: app/Services/TranslationStrings.php:1057
+#: app/Services/TranslationStrings.php:1065
 msgid "The most specific rule always wins — from narrowest to broadest:"
 msgstr "最も具体的なルールが常に優先されます（狭い順から広い順）:"
 
-#: app/Services/TranslationStrings.php:1058
+#: app/Services/TranslationStrings.php:1066
 msgid ""
 "Only when two rules of the same type both fit does the “Priority” number "
 "break the tie. Rules are checked live, so adding a product to a discounted "
@@ -7375,19 +7419,19 @@ msgstr ""
 "ルールはリアルタイムで判定されるため、割引カテゴリーに商品を追加するとその価"
 "格がすぐに適用されます。"
 
-#: app/Services/TranslationStrings.php:1059
+#: app/Services/TranslationStrings.php:1067
 msgid "Advanced (optional)"
 msgstr "詳細設定（任意）"
 
-#: app/Services/TranslationStrings.php:1060
+#: app/Services/TranslationStrings.php:1068
 msgid "Most rules can leave this at 0."
 msgstr "ほとんどのルールでは0のままで問題ありません。"
 
-#: app/Services/TranslationStrings.php:1061
+#: app/Services/TranslationStrings.php:1069
 msgid "Create a customer group first"
 msgstr "まず顧客グループを作成してください"
 
-#: app/Services/TranslationStrings.php:1062
+#: app/Services/TranslationStrings.php:1070
 msgid ""
 "Price rules apply to a group of customers, so you need at least one group "
 "before you can add a rule."
@@ -7395,27 +7439,27 @@ msgstr ""
 "価格ルールは顧客グループに適用されるため、ルールを追加する前に少なくとも1つの"
 "グループが必要です。"
 
-#: app/Services/TranslationStrings.php:1063
+#: app/Services/TranslationStrings.php:1071
 msgid "Go to customer groups"
 msgstr "顧客グループへ移動"
 
-#: app/Services/TranslationStrings.php:1065
+#: app/Services/TranslationStrings.php:1073
 msgid "All types"
 msgstr "すべてのタイプ"
 
-#: app/Services/TranslationStrings.php:1066
+#: app/Services/TranslationStrings.php:1074
 msgid "Any status"
 msgstr "すべてのステータス"
 
-#: app/Services/TranslationStrings.php:1069
+#: app/Services/TranslationStrings.php:1077
 msgid "No rules match these filters"
 msgstr "これらのフィルターに一致するルールはありません"
 
-#: app/Services/TranslationStrings.php:1070
+#: app/Services/TranslationStrings.php:1078
 msgid "No price rules yet"
 msgstr "まだ価格ルールがありません"
 
-#: app/Services/TranslationStrings.php:1072
+#: app/Services/TranslationStrings.php:1080
 msgid ""
 "A good first rule: give your wholesale group a percentage off everything in "
 "the shop."
@@ -7423,53 +7467,53 @@ msgstr ""
 "最初のルールにおすすめ：卸売グループにショップ内すべての商品のパーセント割引"
 "を設定。"
 
-#: app/Services/TranslationStrings.php:1073
-#: app/Services/TranslationStrings.php:1169
+#: app/Services/TranslationStrings.php:1081
+#: app/Services/TranslationStrings.php:1177
 msgid "Add your first rule"
 msgstr "最初のルールを追加"
 
-#: app/Services/TranslationStrings.php:1074
-#: app/Services/TranslationStrings.php:1170
+#: app/Services/TranslationStrings.php:1082
+#: app/Services/TranslationStrings.php:1178
 msgid "Applies to"
 msgstr "適用対象"
 
-#: app/Services/TranslationStrings.php:1076
+#: app/Services/TranslationStrings.php:1084
 msgid "Any (single customer)"
 msgstr "任意（単一顧客）"
 
-#: app/Services/TranslationStrings.php:1077
+#: app/Services/TranslationStrings.php:1085
 msgid "Price change"
 msgstr "価格変更"
 
-#: app/Services/TranslationStrings.php:1079
+#: app/Services/TranslationStrings.php:1087
 msgid "Priority"
 msgstr "優先度"
 
-#: app/Services/TranslationStrings.php:1084
+#: app/Services/TranslationStrings.php:1092
 msgid "Edit price rule"
 msgstr "価格ルールを編集"
 
-#: app/Services/TranslationStrings.php:1085
-#: app/Services/TranslationStrings.php:1182
+#: app/Services/TranslationStrings.php:1093
+#: app/Services/TranslationStrings.php:1190
 msgid "What does this apply to?"
 msgstr "何に適用しますか？"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1087
+#: app/Services/TranslationStrings.php:1095
 #, php-format
 msgid "%s — Pro"
 msgstr "%s — Pro"
 
-#: app/Services/TranslationStrings.php:1091
+#: app/Services/TranslationStrings.php:1099
 msgid "Which tag?"
 msgstr "どのタグですか？"
 
-#: app/Services/TranslationStrings.php:1093
+#: app/Services/TranslationStrings.php:1101
 msgid "Search tags"
 msgstr "タグを検索"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1095
+#: app/Services/TranslationStrings.php:1103
 #, php-format
 msgid ""
 "Applies to every product in this %s, now and in future — the rule is checked "
@@ -7478,40 +7522,40 @@ msgstr ""
 "この%s内の現在および将来のすべての商品に適用されます。ルールはリアルタイムで"
 "判定されます。"
 
-#: app/Services/TranslationStrings.php:1096
+#: app/Services/TranslationStrings.php:1104
 msgid "Which customer?"
 msgstr "どの顧客ですか？"
 
-#: app/Services/TranslationStrings.php:1098
+#: app/Services/TranslationStrings.php:1106
 msgid ""
 "A price for one specific customer. This beats their group and product rules."
 msgstr "特定の1顧客向けの価格。これはグループや商品のルールより優先されます。"
 
-#: app/Services/TranslationStrings.php:1099
+#: app/Services/TranslationStrings.php:1107
 msgid "Which customer group?"
 msgstr "どの顧客グループですか？"
 
-#: app/Services/TranslationStrings.php:1100
+#: app/Services/TranslationStrings.php:1108
 msgid "How is the price changed?"
 msgstr "価格をどのように変更しますか？"
 
-#: app/Services/TranslationStrings.php:1101
+#: app/Services/TranslationStrings.php:1109
 msgid "Quantity (optional)"
 msgstr "数量（任意）"
 
-#: app/Services/TranslationStrings.php:1102
+#: app/Services/TranslationStrings.php:1110
 msgid "From quantity"
 msgstr "数量の下限"
 
-#: app/Services/TranslationStrings.php:1103
+#: app/Services/TranslationStrings.php:1111
 msgid "Up to quantity"
 msgstr "数量の上限"
 
-#: app/Services/TranslationStrings.php:1104
+#: app/Services/TranslationStrings.php:1112
 msgid "No limit"
 msgstr "上限なし"
 
-#: app/Services/TranslationStrings.php:1105
+#: app/Services/TranslationStrings.php:1113
 msgid ""
 "Leave “up to” empty for no upper limit. Use this to give a better price for "
 "larger orders."
@@ -7519,7 +7563,7 @@ msgstr ""
 "上限を設けない場合は「上限」を空のままにしてください。大量注文により良い価格"
 "を設定する際に使用します。"
 
-#: app/Services/TranslationStrings.php:1106
+#: app/Services/TranslationStrings.php:1114
 msgid ""
 "Only used when two rules of the SAME type overlap — for example a product "
 "that sits in two discounted categories. The higher number wins; if they "
@@ -7529,53 +7573,53 @@ msgstr ""
 "商品）。数値が大きいほうが優先され、同じ場合は割引額の大きいほうが優先されま"
 "す。"
 
-#: app/Services/TranslationStrings.php:1107
-#: app/Services/TranslationStrings.php:1193
+#: app/Services/TranslationStrings.php:1115
+#: app/Services/TranslationStrings.php:1201
 msgid "Rule is active"
 msgstr "ルールは有効です"
 
-#: app/Services/TranslationStrings.php:1109
-#: app/Services/TranslationStrings.php:1195
+#: app/Services/TranslationStrings.php:1117
+#: app/Services/TranslationStrings.php:1203
 msgid "Save rule"
 msgstr "ルールを保存"
 
-#: app/Services/TranslationStrings.php:1112
+#: app/Services/TranslationStrings.php:1120
 msgid "A category or tag"
 msgstr "カテゴリーまたはタグ"
 
-#: app/Services/TranslationStrings.php:1117
-#: app/Services/TranslationStrings.php:1236
+#: app/Services/TranslationStrings.php:1125
+#: app/Services/TranslationStrings.php:1244
 msgid "Value"
 msgstr "値"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1119
+#: app/Services/TranslationStrings.php:1127
 #, php-format
 msgid "%s off"
 msgstr "%sオフ"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1121
+#: app/Services/TranslationStrings.php:1129
 #, php-format
 msgid "Fixed price %s"
 msgstr "固定価格%s"
 
-#: app/Services/TranslationStrings.php:1122
+#: app/Services/TranslationStrings.php:1130
 msgid "Any"
 msgstr "任意"
 
-#: app/Services/TranslationStrings.php:1124
-#: app/Services/TranslationStrings.php:1209
+#: app/Services/TranslationStrings.php:1132
+#: app/Services/TranslationStrings.php:1217
 msgid "Delete this rule?"
 msgstr "このルールを削除しますか？"
 
 #. translators: 1: rule description, 2: what the rule applies to
-#: app/Services/TranslationStrings.php:1126
+#: app/Services/TranslationStrings.php:1134
 #, php-format
 msgid "%1$s on %2$s. Prices go back to normal straight away."
 msgstr "%2$sの%1$s。価格はすぐに通常に戻ります。"
 
-#: app/Services/TranslationStrings.php:1139
+#: app/Services/TranslationStrings.php:1147
 msgid ""
 "Order rules for one group need Pro. Without it only the all-customers rule "
 "applies."
@@ -7583,11 +7627,11 @@ msgstr ""
 "グループ別の注文ルールにはProが必要です。Proがない場合は、すべての顧客向けの"
 "ルールのみが適用されます。"
 
-#: app/Services/TranslationStrings.php:1140
+#: app/Services/TranslationStrings.php:1148
 msgid "Needs Pro"
 msgstr "Proが必要"
 
-#: app/Services/TranslationStrings.php:1141
+#: app/Services/TranslationStrings.php:1149
 msgid ""
 "Order rules for one group are a Pro feature. Leave this empty to set the "
 "rule for all customers."
@@ -7595,41 +7639,41 @@ msgstr ""
 "グループ別の注文ルールはProの機能です。すべての顧客向けのルールにするには空欄"
 "のままにしてください。"
 
-#: app/Services/TranslationStrings.php:1142
+#: app/Services/TranslationStrings.php:1150
 msgid "Minimum order value"
 msgstr "最低注文金額"
 
-#: app/Services/TranslationStrings.php:1143
+#: app/Services/TranslationStrings.php:1151
 msgid "Maximum order value"
 msgstr "最大注文金額"
 
-#: app/Services/TranslationStrings.php:1144
+#: app/Services/TranslationStrings.php:1152
 msgid "Minimum items"
 msgstr "最少点数"
 
-#: app/Services/TranslationStrings.php:1145
+#: app/Services/TranslationStrings.php:1153
 msgid "Maximum items"
 msgstr "最大点数"
 
 #. translators: %s: number of items
-#: app/Services/TranslationStrings.php:1147
+#: app/Services/TranslationStrings.php:1155
 #, php-format
 msgid "at least %s items"
 msgstr "%s点以上"
 
 #. translators: %s: number of items
-#: app/Services/TranslationStrings.php:1149
+#: app/Services/TranslationStrings.php:1157
 #, php-format
 msgid "at most %s items"
 msgstr "%s点以下"
 
 #. translators: %s: a list of limits, e.g. "at least $100, at most 50 items"
-#: app/Services/TranslationStrings.php:1151
+#: app/Services/TranslationStrings.php:1159
 #, php-format
 msgid "Orders must be %s."
 msgstr "注文は%sである必要があります。"
 
-#: app/Services/TranslationStrings.php:1152
+#: app/Services/TranslationStrings.php:1160
 msgid ""
 "Checked on the cart and checkout. Order values are before tax and shipping; "
 "free gift items don’t count."
@@ -7637,26 +7681,26 @@ msgstr ""
 "カートとチェックアウトで確認されます。注文金額は税・送料抜きで、無料ギフトの"
 "商品は含まれません。"
 
-#: app/Services/TranslationStrings.php:1155
+#: app/Services/TranslationStrings.php:1163
 msgid "Sell in packs (“cases of 6”) or set a trade minimum."
 msgstr ""
 "パック単位（「6個入りケース」）で販売したり、取引の最低数量を設定したりできま"
 "す。"
 
-#: app/Services/TranslationStrings.php:1156
+#: app/Services/TranslationStrings.php:1164
 msgid "Leave empty for everyone."
 msgstr "全員に適用する場合は空欄のままにしてください。"
 
-#: app/Services/TranslationStrings.php:1157
+#: app/Services/TranslationStrings.php:1165
 msgid "Target deleted"
 msgstr "対象が削除済み"
 
-#: app/Services/TranslationStrings.php:1158
+#: app/Services/TranslationStrings.php:1166
 msgid ""
 "What this rule targeted was deleted, so it no longer applies to anything."
 msgstr "このルールの対象が削除されたため、どこにも適用されなくなりました。"
 
-#: app/Services/TranslationStrings.php:1159
+#: app/Services/TranslationStrings.php:1167
 msgid ""
 "Imported from your previous plugin. Order-value minimums are kept but not "
 "applied at checkout yet."
@@ -7664,41 +7708,41 @@ msgstr ""
 "以前のプラグインからインポートされました。最低注文金額は保持されていますが、"
 "まだチェックアウトでは適用されません。"
 
-#: app/Services/TranslationStrings.php:1160
+#: app/Services/TranslationStrings.php:1168
 msgid "Not enforced"
 msgstr "適用されていません"
 
-#: app/Services/TranslationStrings.php:1161
+#: app/Services/TranslationStrings.php:1169
 msgid "No effect"
 msgstr "効果なし"
 
 #. translators: %s: minimum order value
-#: app/Services/TranslationStrings.php:1163
+#: app/Services/TranslationStrings.php:1171
 #, php-format
 msgid "Order total of at least %s."
 msgstr "注文合計%s以上。"
 
-#: app/Services/TranslationStrings.php:1164
-#: app/Services/TranslationStrings.php:1623
+#: app/Services/TranslationStrings.php:1172
+#: app/Services/TranslationStrings.php:1631
 msgid "Order quantities"
 msgstr "注文数量"
 
-#: app/Services/TranslationStrings.php:1165
+#: app/Services/TranslationStrings.php:1173
 msgid ""
 "Set how much of a product someone has to buy — a minimum, a maximum, or a "
 "pack size."
 msgstr ""
 "商品をどれだけ購入する必要があるか（最小、最大、パックサイズ）を設定します。"
 
-#: app/Services/TranslationStrings.php:1166
+#: app/Services/TranslationStrings.php:1174
 msgid "New quantity rule"
 msgstr "新しい数量ルール"
 
-#: app/Services/TranslationStrings.php:1167
+#: app/Services/TranslationStrings.php:1175
 msgid "No quantity rules yet"
 msgstr "まだ数量ルールがありません"
 
-#: app/Services/TranslationStrings.php:1168
+#: app/Services/TranslationStrings.php:1176
 msgid ""
 "Use these to sell in packs (“cases of 6”) or to set a trade minimum. Buyers "
 "see a clear message at the cart and again at checkout if the quantity "
@@ -7708,27 +7752,27 @@ msgstr ""
 "定したりできます。数量が合わない場合、購入者はカートとチェックアウトで明確な"
 "メッセージを見ます。"
 
-#: app/Services/TranslationStrings.php:1172
+#: app/Services/TranslationStrings.php:1180
 msgid "Minimum"
 msgstr "最小"
 
-#: app/Services/TranslationStrings.php:1173
+#: app/Services/TranslationStrings.php:1181
 msgid "Maximum"
 msgstr "最大"
 
-#: app/Services/TranslationStrings.php:1174
+#: app/Services/TranslationStrings.php:1182
 msgid "Pack size"
 msgstr "パックサイズ"
 
-#: app/Services/TranslationStrings.php:1175
+#: app/Services/TranslationStrings.php:1183
 msgid "In words"
 msgstr "文章で"
 
-#: app/Services/TranslationStrings.php:1181
+#: app/Services/TranslationStrings.php:1189
 msgid "Edit quantity rule"
 msgstr "数量ルールを編集"
 
-#: app/Services/TranslationStrings.php:1183
+#: app/Services/TranslationStrings.php:1191
 msgid ""
 "Category rules are a Pro feature. Upgrade to set min, max or pack sizes "
 "across a whole category."
@@ -7736,11 +7780,11 @@ msgstr ""
 "カテゴリールールはProの機能です。カテゴリー全体に最小・最大・パックサイズを設"
 "定するにはアップグレードしてください。"
 
-#: app/Services/TranslationStrings.php:1188
+#: app/Services/TranslationStrings.php:1196
 msgid "Applies to every product in this category, now and in future."
 msgstr "このカテゴリー内の現在および将来のすべての商品に適用されます。"
 
-#: app/Services/TranslationStrings.php:1191
+#: app/Services/TranslationStrings.php:1199
 msgid ""
 "Leave empty to apply to everyone. A rule for a group overrides the one for "
 "everyone."
@@ -7749,54 +7793,54 @@ msgstr ""
 "ルールより優先されます。"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1197
+#: app/Services/TranslationStrings.php:1205
 #, php-format
 msgid "at least %s"
 msgstr "最低%s"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1199
+#: app/Services/TranslationStrings.php:1207
 #, php-format
 msgid "at most %s"
 msgstr "最大%s"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1201
+#: app/Services/TranslationStrings.php:1209
 #, php-format
 msgid "in packs of %s"
 msgstr "%s個入りパックで"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1203
+#: app/Services/TranslationStrings.php:1211
 #, php-format
 msgid "Buyers must order %s."
 msgstr "購入者は%s注文する必要があります。"
 
-#: app/Services/TranslationStrings.php:1204
+#: app/Services/TranslationStrings.php:1212
 msgid "No limits set."
 msgstr "制限は設定されていません。"
 
-#: app/Services/TranslationStrings.php:1205
+#: app/Services/TranslationStrings.php:1213
 msgid "Set a minimum, maximum or pack size to see what buyers can order."
 msgstr ""
 "購入者が注文できる数量を確認するには、最小・最大・パックサイズを設定してくだ"
 "さい。"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1207
+#: app/Services/TranslationStrings.php:1215
 #, php-format
 msgid "Buyers will be able to order: %s"
 msgstr "購入者が注文可能：%s"
 
-#: app/Services/TranslationStrings.php:1210
+#: app/Services/TranslationStrings.php:1218
 msgid "Buyers will be able to order any quantity again."
 msgstr "購入者は再び任意の数量を注文できるようになります。"
 
-#: app/Services/TranslationStrings.php:1223
+#: app/Services/TranslationStrings.php:1231
 msgid "Deleted customer"
 msgstr "削除された顧客"
 
-#: app/Services/TranslationStrings.php:1225
+#: app/Services/TranslationStrings.php:1233
 msgid ""
 "Requests for quote from your buyers. Offer line prices with an expiry, "
 "negotiate in the thread, and turn an accepted quote into an order at the "
@@ -7805,11 +7849,11 @@ msgstr ""
 "購入者からの見積依頼。有効期限付きで明細価格を提示し、スレッドで交渉し、承認"
 "された見積を合意価格で注文に変換します。"
 
-#: app/Services/TranslationStrings.php:1226
+#: app/Services/TranslationStrings.php:1234
 msgid "Quotes are a Pro feature"
 msgstr "見積はProの機能です"
 
-#: app/Services/TranslationStrings.php:1227
+#: app/Services/TranslationStrings.php:1235
 msgid ""
 "Let buyers request a quote instead of buying at list price: an \"Add to "
 "quote\" basket, an admin inbox with per-line offers and expiry, threaded "
@@ -7820,103 +7864,103 @@ msgstr ""
 "明細ごとの提示と有効期限を備えた管理者受信トレイ、スレッド形式の交渉、見積価"
 "格での注文へのワンクリック変換。B2B Suite Proに含まれています。"
 
-#: app/Services/TranslationStrings.php:1229
+#: app/Services/TranslationStrings.php:1237
 msgid "Open requests"
 msgstr "未対応の依頼"
 
-#: app/Services/TranslationStrings.php:1230
+#: app/Services/TranslationStrings.php:1238
 msgid "No quotes with this status"
 msgstr "このステータスの見積はありません"
 
-#: app/Services/TranslationStrings.php:1231
+#: app/Services/TranslationStrings.php:1239
 msgid "No open quote requests"
 msgstr "未対応の見積依頼はありません"
 
-#: app/Services/TranslationStrings.php:1232
+#: app/Services/TranslationStrings.php:1240
 msgid "Quote"
 msgstr "見積"
 
-#: app/Services/TranslationStrings.php:1235
+#: app/Services/TranslationStrings.php:1243
 msgid "Items"
 msgstr "商品数"
 
-#: app/Services/TranslationStrings.php:1237
-#: app/Services/TranslationStrings.php:1939
-#: app/Services/TranslationStrings.php:1963
+#: app/Services/TranslationStrings.php:1245
+#: app/Services/TranslationStrings.php:1947
+#: app/Services/TranslationStrings.php:1971
 msgid "Open"
 msgstr "対応中"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1239
+#: app/Services/TranslationStrings.php:1247
 #, php-format
 msgid "Quote #%s"
 msgstr "見積#%s"
 
 #. translators: %1$s: quantity, %2$s: the buyer's current price per unit
-#: app/Services/TranslationStrings.php:1242
+#: app/Services/TranslationStrings.php:1250
 #, php-format
 msgid "Qty %1$s, their price %2$s"
 msgstr "数量%1$s、この顧客の価格%2$s"
 
-#: app/Services/TranslationStrings.php:1243
+#: app/Services/TranslationStrings.php:1251
 msgid "Your offer (each)"
 msgstr "提示価格（1点あたり）"
 
-#: app/Services/TranslationStrings.php:1244
+#: app/Services/TranslationStrings.php:1252
 msgid "No line items on this quote."
 msgstr "この見積には明細がありません。"
 
-#: app/Services/TranslationStrings.php:1245
+#: app/Services/TranslationStrings.php:1253
 msgid "Offer expires"
 msgstr "提示の有効期限"
 
-#: app/Services/TranslationStrings.php:1246
+#: app/Services/TranslationStrings.php:1254
 msgid "Message to buyer (optional)"
 msgstr "購入者へのメッセージ（任意）"
 
-#: app/Services/TranslationStrings.php:1247
+#: app/Services/TranslationStrings.php:1255
 msgid "Send offer"
 msgstr "提示を送信"
 
-#: app/Services/TranslationStrings.php:1248
+#: app/Services/TranslationStrings.php:1256
 msgid "Decline quote"
 msgstr "見積を辞退"
 
-#: app/Services/TranslationStrings.php:1249
-#: app/Services/TranslationStrings.php:1982
+#: app/Services/TranslationStrings.php:1257
+#: app/Services/TranslationStrings.php:1990
 msgid "Conversation"
 msgstr "やり取り"
 
-#: app/Services/TranslationStrings.php:1250
+#: app/Services/TranslationStrings.php:1258
 msgid "No messages yet."
 msgstr "まだメッセージがありません。"
 
-#: app/Services/TranslationStrings.php:1251
-#: app/Services/TranslationStrings.php:1935
-#: app/Services/TranslationStrings.php:1971
+#: app/Services/TranslationStrings.php:1259
+#: app/Services/TranslationStrings.php:1943
+#: app/Services/TranslationStrings.php:1979
 msgid "Write a reply…"
 msgstr "返信を入力…"
 
-#: app/Services/TranslationStrings.php:1252
-#: app/Services/TranslationStrings.php:1937
+#: app/Services/TranslationStrings.php:1260
+#: app/Services/TranslationStrings.php:1945
 msgid "Send"
 msgstr "送信"
 
-#: app/Services/TranslationStrings.php:1253
+#: app/Services/TranslationStrings.php:1261
 msgid "Draft"
 msgstr "下書き"
 
-#: app/Services/TranslationStrings.php:1256
+#: app/Services/TranslationStrings.php:1264
 msgid "Delete quote"
 msgstr "見積を削除"
 
 #. translators: %s: quote id
-#: app/Services/TranslationStrings.php:1258
+#: app/Services/TranslationStrings.php:1266
 #, php-format
 msgid "Delete quote #%s?"
 msgstr "見積#%sを削除しますか？"
 
-#: app/Services/TranslationStrings.php:1259
+#: app/Services/TranslationStrings.php:1267
 msgid ""
 "This removes the quote and its items. The conversation thread is kept. This "
 "can’t be undone."
@@ -7924,113 +7968,113 @@ msgstr ""
 "見積とその明細が削除されます。やり取りのスレッドは残ります。これは元に戻せま"
 "せん。"
 
-#: app/Services/TranslationStrings.php:1260
+#: app/Services/TranslationStrings.php:1268
 msgid "Only draft, declined, or expired quotes can be deleted."
 msgstr "削除できるのは下書き、辞退、期限切れの見積のみです。"
 
-#: app/Services/TranslationStrings.php:1261
+#: app/Services/TranslationStrings.php:1269
 msgid "Quote deleted."
 msgstr "見積を削除しました。"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1269
+#: app/Services/TranslationStrings.php:1277
 #, php-format
 msgid "Accepted — order #%s was created."
 msgstr "承認済み — 注文#%sが作成されました。"
 
-#: app/Services/TranslationStrings.php:1270
+#: app/Services/TranslationStrings.php:1278
 msgid "This quote was declined."
 msgstr "この見積は辞退されました。"
 
-#: app/Services/TranslationStrings.php:1271
+#: app/Services/TranslationStrings.php:1279
 msgid "This offer expired before it was accepted."
 msgstr "この提示は承認される前に有効期限が切れました。"
 
-#: app/Services/TranslationStrings.php:1272
+#: app/Services/TranslationStrings.php:1280
 msgid "Offer sent to the buyer."
 msgstr "提示を購入者に送信しました。"
 
-#: app/Services/TranslationStrings.php:1273
+#: app/Services/TranslationStrings.php:1281
 msgid "Decline this quote?"
 msgstr "この見積を辞退しますか？"
 
-#: app/Services/TranslationStrings.php:1274
+#: app/Services/TranslationStrings.php:1282
 msgid ""
 "The customer will be told their request was turned down. This can’t be "
 "undone."
 msgstr "顧客に依頼が却下されたことが通知されます。これは元に戻せません。"
 
-#: app/Services/TranslationStrings.php:1275
+#: app/Services/TranslationStrings.php:1283
 msgid "Quote declined."
 msgstr "見積を辞退しました。"
 
-#: app/Services/TranslationStrings.php:1287
+#: app/Services/TranslationStrings.php:1295
 msgid "Approved applicants join"
 msgstr "承認された申請者の参加先"
 
-#: app/Services/TranslationStrings.php:1288
+#: app/Services/TranslationStrings.php:1296
 msgid "The default group (Settings)"
 msgstr "デフォルトグループ（設定）"
 
-#: app/Services/TranslationStrings.php:1289
+#: app/Services/TranslationStrings.php:1297
 msgid "Trade applications"
 msgstr "取引先申請"
 
-#: app/Services/TranslationStrings.php:1290
+#: app/Services/TranslationStrings.php:1298
 msgid ""
 "People who applied for a wholesale account. They see normal retail prices "
 "until you approve them."
 msgstr "卸売アカウントを申請した人。承認するまで通常の小売価格が表示されます。"
 
-#: app/Services/TranslationStrings.php:1291
+#: app/Services/TranslationStrings.php:1299
 msgid "Waiting"
 msgstr "待機中"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1295
+#: app/Services/TranslationStrings.php:1303
 #, php-format
 msgid "%s selected"
 msgstr "%s件選択中"
 
-#: app/Services/TranslationStrings.php:1296
+#: app/Services/TranslationStrings.php:1304
 msgid "Approve selected"
 msgstr "選択項目を承認"
 
-#: app/Services/TranslationStrings.php:1297
+#: app/Services/TranslationStrings.php:1305
 msgid "Reject selected"
 msgstr "選択項目を却下"
 
-#: app/Services/TranslationStrings.php:1298
+#: app/Services/TranslationStrings.php:1306
 msgid "Add this shortcode to a page and applications will appear here:"
 msgstr "このショートコードをページに追加すると、申請がここに表示されます："
 
-#: app/Services/TranslationStrings.php:1299
+#: app/Services/TranslationStrings.php:1307
 msgid "shortcode, and applications will appear here."
 msgstr ""
 "ショートコードでページに登録フォームを追加すると、申請がここに表示されます。"
 
-#: app/Services/TranslationStrings.php:1300
+#: app/Services/TranslationStrings.php:1308
 msgid "Applicant"
 msgstr "申請者"
 
-#: app/Services/TranslationStrings.php:1301
+#: app/Services/TranslationStrings.php:1309
 msgid "Business"
 msgstr "事業者"
 
-#: app/Services/TranslationStrings.php:1302
+#: app/Services/TranslationStrings.php:1310
 msgid "Applied"
 msgstr "申請日"
 
-#: app/Services/TranslationStrings.php:1303
+#: app/Services/TranslationStrings.php:1311
 msgid "Outcome"
 msgstr "結果"
 
-#: app/Services/TranslationStrings.php:1306
+#: app/Services/TranslationStrings.php:1314
 msgid "Approve application"
 msgstr "申請を承認"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1308
+#: app/Services/TranslationStrings.php:1316
 #, php-format
 msgid ""
 "%s will get trade pricing straight away and be emailed a link to set a "
@@ -8039,11 +8083,11 @@ msgstr ""
 "%sはすぐに取引価格が適用され、パスワード設定用のリンクがメールで送信されま"
 "す。"
 
-#: app/Services/TranslationStrings.php:1309
+#: app/Services/TranslationStrings.php:1317
 msgid "Add them to which group?"
 msgstr "どのグループに追加しますか？"
 
-#: app/Services/TranslationStrings.php:1311
+#: app/Services/TranslationStrings.php:1319
 msgid ""
 "The group decides what they pay. Without one they are approved but priced as "
 "retail."
@@ -8051,57 +8095,57 @@ msgstr ""
 "グループによって支払額が決まります。グループがない場合、承認はされますが小売"
 "価格になります。"
 
-#: app/Services/TranslationStrings.php:1313
+#: app/Services/TranslationStrings.php:1321
 msgid "Approve and email"
 msgstr "承認してメール送信"
 
-#: app/Services/TranslationStrings.php:1314
+#: app/Services/TranslationStrings.php:1322
 msgid "Reject application"
 msgstr "申請を却下"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1316
+#: app/Services/TranslationStrings.php:1324
 #, php-format
 msgid "%s will be emailed. They keep a normal customer account."
 msgstr "%sにメールが送信されます。通常の顧客アカウントは維持されます。"
 
-#: app/Services/TranslationStrings.php:1317
+#: app/Services/TranslationStrings.php:1325
 msgid "Reason (optional, included in the email)"
 msgstr "理由（任意、メールに含まれます）"
 
-#: app/Services/TranslationStrings.php:1318
+#: app/Services/TranslationStrings.php:1326
 msgid "Reject and email"
 msgstr "却下してメール送信"
 
-#: app/Services/TranslationStrings.php:1319
+#: app/Services/TranslationStrings.php:1327
 msgid "No applications waiting"
 msgstr "待機中の申請はありません"
 
-#: app/Services/TranslationStrings.php:1320
+#: app/Services/TranslationStrings.php:1328
 msgid "No approved applications yet"
 msgstr "まだ承認済みの申請はありません"
 
-#: app/Services/TranslationStrings.php:1321
+#: app/Services/TranslationStrings.php:1329
 msgid "No rejected applications"
 msgstr "却下された申請はありません"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1323
+#: app/Services/TranslationStrings.php:1331
 #, php-format
 msgid "%s applicants"
 msgstr "%s人の申請者"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1325
+#: app/Services/TranslationStrings.php:1333
 #, php-format
 msgid "%s applicant"
 msgstr "%s人の申請者"
 
-#: app/Services/TranslationStrings.php:1338
+#: app/Services/TranslationStrings.php:1346
 msgid "Tax & EU VAT"
 msgstr "税とEU VAT"
 
-#: app/Services/TranslationStrings.php:1339
+#: app/Services/TranslationStrings.php:1347
 msgid ""
 "Zero-rate the buyers who should be: manually exempt groups and customers, or "
 "valid EU cross-border VAT numbers (reverse charge). Tax recalculates in both "
@@ -8111,11 +8155,11 @@ msgstr ""
 "なEU越境VAT番号（リバースチャージ）を使用します。税額はクラシックとブロックの"
 "両方のチェックアウトで再計算されます。"
 
-#: app/Services/TranslationStrings.php:1340
+#: app/Services/TranslationStrings.php:1348
 msgid "Tax exemption & VIES are Pro features"
 msgstr "免税とVIESはProの機能です"
 
-#: app/Services/TranslationStrings.php:1341
+#: app/Services/TranslationStrings.php:1349
 msgid ""
 "Mark groups or customers tax-exempt with a certificate on file, and validate "
 "EU VAT numbers live against VIES for automatic reverse-charge — with a "
@@ -8125,75 +8169,75 @@ msgstr ""
 "リアルタイムで検証して自動リバースチャージを適用します。VIESが停止している場"
 "合の適切なフォールバックも備えています。B2B Suite Proに含まれています。"
 
-#: app/Services/TranslationStrings.php:1343
+#: app/Services/TranslationStrings.php:1351
 msgid "EU VAT validation (VIES)"
 msgstr "EU VAT検証（VIES）"
 
-#: app/Services/TranslationStrings.php:1344
+#: app/Services/TranslationStrings.php:1352
 msgid "Validate EU VAT numbers and apply reverse charge automatically"
 msgstr "EU VAT番号を検証し、リバースチャージを自動適用します"
 
-#: app/Services/TranslationStrings.php:1345
+#: app/Services/TranslationStrings.php:1353
 msgid "Re-check a number every (days)"
 msgstr "番号を再確認する間隔（日数）"
 
-#: app/Services/TranslationStrings.php:1346
+#: app/Services/TranslationStrings.php:1354
 msgid "If VIES is unavailable"
 msgstr "VIESが利用できない場合"
 
-#: app/Services/TranslationStrings.php:1347
+#: app/Services/TranslationStrings.php:1355
 msgid "Charge tax until confirmed (safer)"
 msgstr "確認できるまで課税する（安全）"
 
-#: app/Services/TranslationStrings.php:1348
+#: app/Services/TranslationStrings.php:1356
 msgid "Grant reverse charge provisionally"
 msgstr "暫定的にリバースチャージを適用する"
 
-#: app/Services/TranslationStrings.php:1349
+#: app/Services/TranslationStrings.php:1357
 msgid "Check a VAT number"
 msgstr "VAT番号を確認"
 
-#: app/Services/TranslationStrings.php:1350
+#: app/Services/TranslationStrings.php:1358
 msgid "e.g. DE123456789"
 msgstr "例：DE123456789"
 
-#: app/Services/TranslationStrings.php:1351
+#: app/Services/TranslationStrings.php:1359
 msgid "Check"
 msgstr "確認"
 
-#: app/Services/TranslationStrings.php:1352
+#: app/Services/TranslationStrings.php:1360
 msgid "Tax-exempt groups"
 msgstr "免税グループ"
 
-#: app/Services/TranslationStrings.php:1353
+#: app/Services/TranslationStrings.php:1361
 msgid "Every member of a flagged group is tax-exempt at checkout."
 msgstr "フラグを設定したグループの全メンバーはチェックアウトで免税になります。"
 
-#: app/Services/TranslationStrings.php:1355
+#: app/Services/TranslationStrings.php:1363
 msgid "Tax-exempt"
 msgstr "免税"
 
-#: app/Services/TranslationStrings.php:1357
+#: app/Services/TranslationStrings.php:1365
 msgid "VAT settings saved."
 msgstr "VAT設定を保存しました。"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1359
+#: app/Services/TranslationStrings.php:1367
 #, php-format
 msgid "%s is now tax-exempt."
 msgstr "%sは免税になりました。"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1361
+#: app/Services/TranslationStrings.php:1369
 #, php-format
 msgid "%s is no longer tax-exempt."
 msgstr "%sは免税ではなくなりました。"
 
-#: app/Services/TranslationStrings.php:1373
+#: app/Services/TranslationStrings.php:1381
 msgid "API & webhooks"
 msgstr "APIとWebhook"
 
-#: app/Services/TranslationStrings.php:1374
+#: app/Services/TranslationStrings.php:1382
 msgid ""
 "Read your B2B data over REST from anywhere, and push events out to your ERP, "
 "CRM, or automation. The REST API is included; outbound webhooks are part of "
@@ -8202,19 +8246,19 @@ msgstr ""
 "どこからでもRESTでB2Bデータを読み取り、イベントをERP、CRM、または自動化に送信"
 "します。REST APIは含まれています。送信WebhookはProの機能です。"
 
-#: app/Services/TranslationStrings.php:1375
+#: app/Services/TranslationStrings.php:1383
 msgid "Add webhook"
 msgstr "Webhookを追加"
 
-#: app/Services/TranslationStrings.php:1376
+#: app/Services/TranslationStrings.php:1384
 msgid "REST API"
 msgstr "REST API"
 
-#: app/Services/TranslationStrings.php:1377
+#: app/Services/TranslationStrings.php:1385
 msgid "Included"
 msgstr "含まれています"
 
-#: app/Services/TranslationStrings.php:1378
+#: app/Services/TranslationStrings.php:1386
 msgid ""
 "Read your data from anywhere — resolve a customer's price, list customer "
 "groups, read orders. Authenticate with WordPress application passwords; "
@@ -8224,31 +8268,31 @@ msgstr ""
 "し、注文を読み取ります。WordPressのアプリケーションパスワードで認証するため、"
 "別途管理するキーはなく、データがロックインされることもありません。"
 
-#: app/Services/TranslationStrings.php:1379
+#: app/Services/TranslationStrings.php:1387
 msgid "resolved price + the rule trail"
 msgstr "解決された価格＋ルールの経緯"
 
-#: app/Services/TranslationStrings.php:1380
+#: app/Services/TranslationStrings.php:1388
 msgid "customer groups and their pricing"
 msgstr "顧客グループとその価格"
 
-#: app/Services/TranslationStrings.php:1381
+#: app/Services/TranslationStrings.php:1389
 msgid "trade accounts and status"
 msgstr "取引先アカウントとステータス"
 
-#: app/Services/TranslationStrings.php:1382
+#: app/Services/TranslationStrings.php:1390
 msgid "Full reference in the"
 msgstr "詳しいリファレンスは次をご覧ください："
 
-#: app/Services/TranslationStrings.php:1383
+#: app/Services/TranslationStrings.php:1391
 msgid "REST API documentation"
 msgstr "REST APIドキュメント"
 
-#: app/Services/TranslationStrings.php:1384
+#: app/Services/TranslationStrings.php:1392
 msgid "Outbound webhooks"
 msgstr "送信Webhook"
 
-#: app/Services/TranslationStrings.php:1386
+#: app/Services/TranslationStrings.php:1394
 msgid ""
 "Push events to your ERP, CRM, or automation the moment they happen — a new "
 "registration, a submitted quote, an order awaiting approval, an overdue "
@@ -8257,18 +8301,18 @@ msgstr ""
 "イベントが発生した瞬間にERP、CRM、または自動化に送信します。新規登録、送信さ"
 "れた見積、承認待ちの注文、支払い遅延の請求書など。各配信は署名されており（"
 
-#: app/Services/TranslationStrings.php:1387
+#: app/Services/TranslationStrings.php:1395
 msgid ""
 ") so your receiver can verify it, with a delivery log to confirm it landed. "
 "No polling."
 msgstr ""
 "）、受信側で検証できます。配信ログで到達を確認でき、ポーリングは不要です。"
 
-#: app/Services/TranslationStrings.php:1389
+#: app/Services/TranslationStrings.php:1397
 msgid "No webhooks yet"
 msgstr "まだWebhookがありません"
 
-#: app/Services/TranslationStrings.php:1390
+#: app/Services/TranslationStrings.php:1398
 msgid ""
 "Add an endpoint and choose which events to send. Each delivery is signed so "
 "your receiver can verify it came from this store."
@@ -8276,35 +8320,35 @@ msgstr ""
 "エンドポイントを追加し、送信するイベントを選択してください。各配信は署名され"
 "るため、受信側でこのストアからのものであることを検証できます。"
 
-#: app/Services/TranslationStrings.php:1391
+#: app/Services/TranslationStrings.php:1399
 msgid "Add your first webhook"
 msgstr "最初のWebhookを追加"
 
-#: app/Services/TranslationStrings.php:1392
+#: app/Services/TranslationStrings.php:1400
 msgid "Endpoint"
 msgstr "エンドポイント"
 
-#: app/Services/TranslationStrings.php:1393
+#: app/Services/TranslationStrings.php:1401
 msgid "Last delivery"
 msgstr "最終配信"
 
-#: app/Services/TranslationStrings.php:1394
+#: app/Services/TranslationStrings.php:1402
 msgid "OK"
 msgstr "OK"
 
-#: app/Services/TranslationStrings.php:1395
+#: app/Services/TranslationStrings.php:1403
 msgid "Failed"
 msgstr "失敗"
 
-#: app/Services/TranslationStrings.php:1396
+#: app/Services/TranslationStrings.php:1404
 msgid "Not yet delivered"
 msgstr "未配信"
 
-#: app/Services/TranslationStrings.php:1397
+#: app/Services/TranslationStrings.php:1405
 msgid "Send test"
 msgstr "テストを送信"
 
-#: app/Services/TranslationStrings.php:1399
+#: app/Services/TranslationStrings.php:1407
 msgid ""
 "Full API reference: price resolution, read endpoints and webhook payloads "
 "are documented in the"
@@ -8312,75 +8356,75 @@ msgstr ""
 "APIの詳しいリファレンス：価格解決、読み取りエンドポイント、Webhookペイロード"
 "については次に記載されています："
 
-#: app/Services/TranslationStrings.php:1400
+#: app/Services/TranslationStrings.php:1408
 msgid "Delivery URL"
 msgstr "配信URL"
 
-#: app/Services/TranslationStrings.php:1401
+#: app/Services/TranslationStrings.php:1409
 msgid "Events to send"
 msgstr "送信するイベント"
 
-#: app/Services/TranslationStrings.php:1403
+#: app/Services/TranslationStrings.php:1411
 msgid "Signing secret"
 msgstr "署名シークレット"
 
-#: app/Services/TranslationStrings.php:1404
+#: app/Services/TranslationStrings.php:1412
 msgid "Copy this now — it is shown only once."
 msgstr "今すぐコピーしてください。表示されるのは一度だけです。"
 
-#: app/Services/TranslationStrings.php:1405
+#: app/Services/TranslationStrings.php:1413
 msgid "Use it to verify the"
 msgstr "次の検証に使用します"
 
-#: app/Services/TranslationStrings.php:1406
+#: app/Services/TranslationStrings.php:1414
 msgid "header on each delivery."
 msgstr "各配信のヘッダー。"
 
-#: app/Services/TranslationStrings.php:1407
-#: app/Services/TranslationStrings.php:1575
+#: app/Services/TranslationStrings.php:1415
+#: app/Services/TranslationStrings.php:1583
 msgid "Copy"
 msgstr "コピー"
 
-#: app/Services/TranslationStrings.php:1409
+#: app/Services/TranslationStrings.php:1417
 msgid "Secret copied."
 msgstr "シークレットをコピーしました。"
 
-#: app/Services/TranslationStrings.php:1410
+#: app/Services/TranslationStrings.php:1418
 msgid "Copy failed — select and copy manually."
 msgstr "コピーに失敗しました。手動で選択してコピーしてください。"
 
-#: app/Services/TranslationStrings.php:1411
+#: app/Services/TranslationStrings.php:1419
 msgid "Test delivered successfully."
 msgstr "テストが正常に配信されました。"
 
-#: app/Services/TranslationStrings.php:1412
+#: app/Services/TranslationStrings.php:1420
 msgid "Test sent, but the endpoint did not return success."
 msgstr "テストを送信しましたが、エンドポイントから成功が返されませんでした。"
 
-#: app/Services/TranslationStrings.php:1413
+#: app/Services/TranslationStrings.php:1421
 msgid "Delete webhook?"
 msgstr "Webhookを削除しますか？"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1415
+#: app/Services/TranslationStrings.php:1423
 #, php-format
 msgid "Nothing more will be sent to %s."
 msgstr "%sへの送信は今後行われません。"
 
-#: app/Services/TranslationStrings.php:1416
+#: app/Services/TranslationStrings.php:1424
 msgid "Webhook removed."
 msgstr "Webhookを削除しました。"
 
-#: app/Services/TranslationStrings.php:1428
-#: app/Services/TranslationStrings.php:1648
+#: app/Services/TranslationStrings.php:1436
+#: app/Services/TranslationStrings.php:1656
 msgid "Bulk order form"
 msgstr "一括注文フォーム"
 
-#: app/Services/TranslationStrings.php:1429
+#: app/Services/TranslationStrings.php:1437
 msgid "Bulk ordering matrix"
 msgstr "一括注文マトリックス"
 
-#: app/Services/TranslationStrings.php:1430
+#: app/Services/TranslationStrings.php:1438
 msgid ""
 "Show the spreadsheet-style Size × Color quantity grid on variable product "
 "pages for B2B buyers — arrow-key navigation and paste straight from Excel."
@@ -8389,7 +8433,7 @@ msgstr ""
 "ラー数量グリッドを表示します。矢印キーでの移動やExcelからの直接貼り付けに対応"
 "しています。"
 
-#: app/Services/TranslationStrings.php:1431
+#: app/Services/TranslationStrings.php:1439
 msgid ""
 "Applies to variable products with one or two variation attributes (e.g. "
 "Size, or Size × Color). Products with three or more attributes, or more than "
@@ -8399,137 +8443,137 @@ msgstr ""
 "ション商品に適用されます。属性が3つ以上、またはバリエーションが400を超える商"
 "品では、標準のカート追加フォームが使用されます。"
 
-#: app/Services/TranslationStrings.php:1432
+#: app/Services/TranslationStrings.php:1440
 msgid "Included in B2B Suite Pro."
 msgstr "B2B Suite Proに含まれています。"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1434
+#: app/Services/TranslationStrings.php:1442
 #, php-format
 msgid "How the storefront bulk order table (%s) looks and behaves."
 msgstr "ストアフロントの一括注文テーブル（%s）の表示と動作。"
 
-#: app/Services/TranslationStrings.php:1436
+#: app/Services/TranslationStrings.php:1444
 msgid "Layout"
 msgstr "レイアウト"
 
-#: app/Services/TranslationStrings.php:1437
+#: app/Services/TranslationStrings.php:1445
 msgid "Products per page"
 msgstr "1ページあたりの商品数"
 
-#: app/Services/TranslationStrings.php:1438
+#: app/Services/TranslationStrings.php:1446
 msgid "How many products load per page in the table."
 msgstr "テーブルで1ページあたりに読み込む商品数。"
 
-#: app/Services/TranslationStrings.php:1439
+#: app/Services/TranslationStrings.php:1447
 msgid "Row density"
 msgstr "行の密度"
 
-#: app/Services/TranslationStrings.php:1440
+#: app/Services/TranslationStrings.php:1448
 msgid "Comfortable"
 msgstr "ゆったり"
 
-#: app/Services/TranslationStrings.php:1441
+#: app/Services/TranslationStrings.php:1449
 msgid "Compact"
 msgstr "コンパクト"
 
-#: app/Services/TranslationStrings.php:1442
+#: app/Services/TranslationStrings.php:1450
 msgid ""
 "Compact tightens the rows — handy for buyers ordering hundreds of lines."
 msgstr "コンパクトは行を詰めます。数百明細を注文する購入者に便利です。"
 
-#: app/Services/TranslationStrings.php:1443
+#: app/Services/TranslationStrings.php:1451
 msgid "Pagination position"
 msgstr "ページネーションの位置"
 
-#: app/Services/TranslationStrings.php:1444
+#: app/Services/TranslationStrings.php:1452
 msgid "Left"
 msgstr "左"
 
-#: app/Services/TranslationStrings.php:1445
+#: app/Services/TranslationStrings.php:1453
 msgid "Center"
 msgstr "中央"
 
-#: app/Services/TranslationStrings.php:1446
+#: app/Services/TranslationStrings.php:1454
 msgid "Right"
 msgstr "右"
 
-#: app/Services/TranslationStrings.php:1447
+#: app/Services/TranslationStrings.php:1455
 msgid "Behaviour"
 msgstr "動作"
 
-#: app/Services/TranslationStrings.php:1448
+#: app/Services/TranslationStrings.php:1456
 msgid "Keep the order total bar sticky at the bottom"
 msgstr "注文合計バーを下部に固定表示する"
 
-#: app/Services/TranslationStrings.php:1449
+#: app/Services/TranslationStrings.php:1457
 msgid "Hide out-of-stock products (instead of showing them disabled)"
 msgstr "在庫切れ商品を非表示にする（無効表示の代わりに）"
 
-#: app/Services/TranslationStrings.php:1450
+#: app/Services/TranslationStrings.php:1458
 msgid "Show in the table"
 msgstr "テーブルに表示"
 
-#: app/Services/TranslationStrings.php:1451
+#: app/Services/TranslationStrings.php:1459
 msgid "Product thumbnails"
 msgstr "商品サムネイル"
 
-#: app/Services/TranslationStrings.php:1452
+#: app/Services/TranslationStrings.php:1460
 msgid "SKU under the product name"
 msgstr "商品名の下にSKU"
 
-#: app/Services/TranslationStrings.php:1453
+#: app/Services/TranslationStrings.php:1461
 msgid "Category filter"
 msgstr "カテゴリーフィルター"
 
-#: app/Services/TranslationStrings.php:1454
+#: app/Services/TranslationStrings.php:1462
 msgid "“Save %” badge on discounts"
 msgstr "割引に「%オフ」バッジを表示"
 
-#: app/Services/TranslationStrings.php:1455
+#: app/Services/TranslationStrings.php:1463
 msgid "Tools buyers can use"
 msgstr "購入者が使えるツール"
 
-#: app/Services/TranslationStrings.php:1456
+#: app/Services/TranslationStrings.php:1464
 msgid "Paste SKUs / CSV quick add"
 msgstr "SKU／CSVの貼り付けクイック追加"
 
-#: app/Services/TranslationStrings.php:1457
+#: app/Services/TranslationStrings.php:1465
 msgid "Saved lists & reorder (also the My Account tab)"
 msgstr "保存済みリストと再注文（マイアカウントタブにも表示）"
 
-#: app/Services/TranslationStrings.php:1458
+#: app/Services/TranslationStrings.php:1466
 msgid "Appearance"
 msgstr "外観"
 
-#: app/Services/TranslationStrings.php:1459
+#: app/Services/TranslationStrings.php:1467
 msgid "Intro message above the table (optional)"
 msgstr "テーブル上部の紹介メッセージ（任意）"
 
-#: app/Services/TranslationStrings.php:1460
+#: app/Services/TranslationStrings.php:1468
 msgid "e.g. Orders placed before 2pm ship same day. Prices exclude VAT."
 msgstr "例：午後2時までのご注文は当日発送。価格はVAT抜きです。"
 
-#: app/Services/TranslationStrings.php:1461
+#: app/Services/TranslationStrings.php:1469
 msgid ""
 "Shown in a highlighted note at the top. Basic HTML (links, bold) is allowed."
 msgstr ""
 "上部の強調されたメモに表示されます。基本的なHTML（リンク、太字）が使用できま"
 "す。"
 
-#: app/Services/TranslationStrings.php:1462
+#: app/Services/TranslationStrings.php:1470
 msgid "Accent colour"
 msgstr "アクセントカラー"
 
-#: app/Services/TranslationStrings.php:1463
+#: app/Services/TranslationStrings.php:1471
 msgid "Match my theme’s colour automatically"
 msgstr "テーマの色に自動で合わせる"
 
-#: app/Services/TranslationStrings.php:1464
+#: app/Services/TranslationStrings.php:1472
 msgid "Using your active theme’s primary colour, where the theme provides one."
 msgstr "有効なテーマがプライマリカラーを提供している場合、その色を使用します。"
 
-#: app/Services/TranslationStrings.php:1465
+#: app/Services/TranslationStrings.php:1473
 msgid ""
 "Your B2B storefront colour — buttons, highlights, focus states and the "
 "selected-row tint."
@@ -8537,32 +8581,32 @@ msgstr ""
 "B2Bストアフロントの色。ボタン、ハイライト、フォーカス状態、選択行の色合いに使"
 "用されます。"
 
-#: app/Services/TranslationStrings.php:1466
+#: app/Services/TranslationStrings.php:1474
 msgid "Also applies to the B2B registration form."
 msgstr "B2B登録フォームにも適用されます。"
 
-#: app/Services/TranslationStrings.php:1467
+#: app/Services/TranslationStrings.php:1475
 msgid "(A block placement can override it just for that table.)"
 msgstr "（ブロック配置により、そのテーブルだけ上書きできます。）"
 
-#: app/Services/TranslationStrings.php:1480
-#: app/Services/TranslationStrings.php:1672
+#: app/Services/TranslationStrings.php:1488
+#: app/Services/TranslationStrings.php:1680
 msgid "Data & uninstall"
 msgstr "データとアンインストール"
 
-#: app/Services/TranslationStrings.php:1481
+#: app/Services/TranslationStrings.php:1489
 msgid "What happens to your data if the plugin is ever removed."
 msgstr "プラグインが削除された場合にデータがどうなるか。"
 
-#: app/Services/TranslationStrings.php:1483
+#: app/Services/TranslationStrings.php:1491
 msgid "When you uninstall"
 msgstr "アンインストール時"
 
-#: app/Services/TranslationStrings.php:1484
+#: app/Services/TranslationStrings.php:1492
 msgid "Delete B2B settings, groups and pricing when the plugin is deleted"
 msgstr "プラグイン削除時にB2B設定、グループ、価格を削除する"
 
-#: app/Services/TranslationStrings.php:1485
+#: app/Services/TranslationStrings.php:1493
 msgid ""
 "Off by default, so deleting the plugin by accident doesn’t lose your setup. "
 "Credit and invoice records are always kept unless you also tick the box "
@@ -8571,11 +8615,11 @@ msgstr ""
 "デフォルトでは無効なので、誤ってプラグインを削除しても設定は失われません。与"
 "信と請求書の記録は、下のボックスもチェックしない限り常に保持されます。"
 
-#: app/Services/TranslationStrings.php:1486
+#: app/Services/TranslationStrings.php:1494
 msgid "Also delete credit ledgers and financial records"
 msgstr "与信台帳と財務記録も削除する"
 
-#: app/Services/TranslationStrings.php:1487
+#: app/Services/TranslationStrings.php:1495
 msgid ""
 "Only tick this if you’re sure. You may be legally required to keep "
 "accounting records — export them first if in doubt."
@@ -8583,35 +8627,35 @@ msgstr ""
 "確信がある場合のみチェックしてください。会計記録の保持が法的に義務付けられて"
 "いる場合があります。不明な場合はまずエクスポートしてください。"
 
-#: app/Services/TranslationStrings.php:1505
+#: app/Services/TranslationStrings.php:1513
 msgid "Integrations"
 msgstr "連携"
 
-#: app/Services/TranslationStrings.php:1506
+#: app/Services/TranslationStrings.php:1514
 msgid "Connect B2B Suite to the tools your team already works in."
 msgstr "チームがすでに使っているツールとB2B Suiteを連携します。"
 
-#: app/Services/TranslationStrings.php:1507
+#: app/Services/TranslationStrings.php:1515
 msgid "Connect your CRM and marketing tools"
 msgstr "CRMやマーケティングツールを連携"
 
-#: app/Services/TranslationStrings.php:1508
+#: app/Services/TranslationStrings.php:1516
 msgid "Not installed"
 msgstr "未インストール"
 
-#: app/Services/TranslationStrings.php:1509
+#: app/Services/TranslationStrings.php:1517
 msgid "Connected"
 msgstr "接続済み"
 
-#: app/Services/TranslationStrings.php:1510
+#: app/Services/TranslationStrings.php:1518
 msgid "Enabled — reload to connect"
 msgstr "有効 — 再読み込みして接続"
 
-#: app/Services/TranslationStrings.php:1511
+#: app/Services/TranslationStrings.php:1519
 msgid "Detected"
 msgstr "検出済み"
 
-#: app/Services/TranslationStrings.php:1512
+#: app/Services/TranslationStrings.php:1520
 msgid ""
 "Start automations when applications arrive, tiers change, quotes move or "
 "invoices fall overdue; segment campaigns by group, company and credit; and "
@@ -8621,24 +8665,24 @@ msgstr ""
 "開始し、グループ・会社・与信でキャンペーンをセグメント化し、許可した場合は"
 "オートメーションで申請の承認やグループの変更を行えます。"
 
-#: app/Services/TranslationStrings.php:1513
+#: app/Services/TranslationStrings.php:1521
 msgid "Install and activate FluentCRM to use this integration."
 msgstr ""
 "この連携を使用するには、FluentCRMをインストールして有効化してください。"
 
-#: app/Services/TranslationStrings.php:1514
+#: app/Services/TranslationStrings.php:1522
 msgid "FluentCRM version"
 msgstr "FluentCRMのバージョン"
 
-#: app/Services/TranslationStrings.php:1515
+#: app/Services/TranslationStrings.php:1523
 msgid "Companies module"
 msgstr "会社モジュール"
 
-#: app/Services/TranslationStrings.php:1516
+#: app/Services/TranslationStrings.php:1524
 msgid "On — B2B companies sync to CRM companies"
 msgstr "オン — B2Bの会社がCRMの会社に同期されます"
 
-#: app/Services/TranslationStrings.php:1517
+#: app/Services/TranslationStrings.php:1525
 msgid ""
 "Off — turn on “Companies” under FluentCRM › Settings › Experimental Features "
 "to sync companies."
@@ -8646,11 +8690,11 @@ msgstr ""
 "オフ — 会社を同期するには、FluentCRM › 設定 › 実験的機能で「Companies」を有効"
 "にしてください。"
 
-#: app/Services/TranslationStrings.php:1518
+#: app/Services/TranslationStrings.php:1526
 msgid "Open FluentCRM settings"
 msgstr "FluentCRMの設定を開く"
 
-#: app/Services/TranslationStrings.php:1519
+#: app/Services/TranslationStrings.php:1527
 msgid ""
 "On, but FluentCRM has not set it up yet — open FluentCRM › Settings › "
 "Experimental Features and save once. Company sync waits until then; contacts "
@@ -8660,21 +8704,22 @@ msgstr ""
 "験的機能を開いて一度保存してください。それまで会社の同期は待機しますが、連絡"
 "先とタグには影響しません。"
 
-#: app/Services/TranslationStrings.php:1520
+#: app/Services/TranslationStrings.php:1528
 msgid "Automation conditions"
 msgstr "オートメーションの条件"
 
-#: app/Services/TranslationStrings.php:1521
+#: app/Services/TranslationStrings.php:1529
 msgid "Customer sync"
 msgstr "顧客の同期"
 
-#. translators: 1: number of customers synced, 2: date and time of the last sync
-#: app/Services/TranslationStrings.php:1523
+#. translators: 1: number of customers synced, 2: date and time of the last
+#. sync
+#: app/Services/TranslationStrings.php:1531
 #, php-format
 msgid "On — %1$d customers synced on %2$s"
 msgstr "オン — %2$sに%1$d人の顧客を同期しました"
 
-#: app/Services/TranslationStrings.php:1524
+#: app/Services/TranslationStrings.php:1532
 msgid ""
 "Not run yet — start it from the B2B Suite panel in FluentCRM once the "
 "integration is enabled below."
@@ -8682,11 +8727,11 @@ msgstr ""
 "未実行 — 下で連携を有効にした後、FluentCRMのB2B Suiteパネルから開始してくださ"
 "い。"
 
-#: app/Services/TranslationStrings.php:1525
+#: app/Services/TranslationStrings.php:1533
 msgid "Available — add B2B conditions to any FluentCRM automation"
 msgstr "利用可能 — 任意のFluentCRMオートメーションにB2B条件を追加できます"
 
-#: app/Services/TranslationStrings.php:1526
+#: app/Services/TranslationStrings.php:1534
 msgid ""
 "Need FluentCRM Pro. Triggers, segments and merge tags work with the free "
 "version."
@@ -8694,11 +8739,11 @@ msgstr ""
 "FluentCRM Proが必要です。トリガー、セグメント、マージタグは無料版で動作しま"
 "す。"
 
-#: app/Services/TranslationStrings.php:1527
+#: app/Services/TranslationStrings.php:1535
 msgid "Enable the FluentCRM integration"
 msgstr "FluentCRM連携を有効にする"
 
-#: app/Services/TranslationStrings.php:1528
+#: app/Services/TranslationStrings.php:1536
 msgid ""
 "Nothing is sent to FluentCRM until this is on. Then finish setup in "
 "FluentCRM › Settings › Integrations › B2B Suite, where you choose the "
@@ -8708,15 +8753,15 @@ msgstr ""
 "定 › 連携 › B2B Suiteでセットアップを完了し、デフォルトのリスト、タグ、連絡先"
 "ステータスを選択して最初の同期を実行してください。"
 
-#: app/Services/TranslationStrings.php:1529
+#: app/Services/TranslationStrings.php:1537
 msgid "Open the B2B Suite panel in FluentCRM"
 msgstr "FluentCRMのB2B Suiteパネルを開く"
 
-#: app/Services/TranslationStrings.php:1530
+#: app/Services/TranslationStrings.php:1538
 msgid "Tags"
 msgstr "タグ"
 
-#: app/Services/TranslationStrings.php:1531
+#: app/Services/TranslationStrings.php:1539
 msgid ""
 "Contacts are tagged with their B2B state so you can segment and automate on "
 "it. Tags are created on demand; tags you did not get from B2B Suite are "
@@ -8726,50 +8771,50 @@ msgstr ""
 "きます。タグは必要に応じて作成され、B2B Suite以外で付けられたタグが変更される"
 "ことはありません。"
 
-#: app/Services/TranslationStrings.php:1532
+#: app/Services/TranslationStrings.php:1540
 msgid "Tag prefix"
 msgstr "タグのプレフィックス"
 
-#: app/Services/TranslationStrings.php:1533
+#: app/Services/TranslationStrings.php:1541
 msgid "For example “B2B” gives tags like “B2B: Wholesale” and “B2B: Approved”."
 msgstr ""
 "例えば「B2B」にすると、「B2B: Wholesale」や「B2B: Approved」のようなタグにな"
 "ります。"
 
-#: app/Services/TranslationStrings.php:1534
+#: app/Services/TranslationStrings.php:1542
 msgid "Tag contacts with their customer group"
 msgstr "連絡先に顧客グループをタグ付けする"
 
-#: app/Services/TranslationStrings.php:1535
+#: app/Services/TranslationStrings.php:1543
 msgid ""
 "Tag contacts with their application status (pending, approved, rejected)"
 msgstr "連絡先に申請ステータス（保留中、承認済み、却下）をタグ付けする"
 
-#: app/Services/TranslationStrings.php:1536
+#: app/Services/TranslationStrings.php:1544
 msgid "Tag company members"
 msgstr "会社のメンバーをタグ付けする"
 
-#: app/Services/TranslationStrings.php:1537
+#: app/Services/TranslationStrings.php:1545
 msgid "Tag contacts whose company is on credit hold"
 msgstr "会社が与信保留中の連絡先をタグ付けする"
 
-#: app/Services/TranslationStrings.php:1539
+#: app/Services/TranslationStrings.php:1547
 msgid "Sync B2B companies to FluentCRM companies and attach their members"
 msgstr "B2Bの会社をFluentCRMの会社に同期し、メンバーを紐付ける"
 
-#: app/Services/TranslationStrings.php:1540
+#: app/Services/TranslationStrings.php:1548
 msgid "Turn on the Companies module in FluentCRM first."
 msgstr "まずFluentCRMで会社モジュールを有効にしてください。"
 
-#: app/Services/TranslationStrings.php:1541
+#: app/Services/TranslationStrings.php:1549
 msgid "Write-back"
 msgstr "書き戻し"
 
-#: app/Services/TranslationStrings.php:1542
+#: app/Services/TranslationStrings.php:1550
 msgid "Allow FluentCRM automations to change B2B accounts"
 msgstr "FluentCRMオートメーションによるB2Bアカウントの変更を許可する"
 
-#: app/Services/TranslationStrings.php:1543
+#: app/Services/TranslationStrings.php:1551
 msgid ""
 "Lets automation steps approve applications, change customer groups, add "
 "contacts to companies and set credit terms. Off by default because an "
@@ -8784,38 +8829,38 @@ msgstr ""
 "い。ステップは顧客アカウントにリンクされた連絡先にのみ作用し、スタッフには作"
 "用しません。"
 
-#: app/Services/TranslationStrings.php:1550
+#: app/Services/TranslationStrings.php:1558
 msgid "Leave empty to show “Log in to see prices”. Basic HTML is allowed."
 msgstr ""
 "空欄の場合は「価格を見るにはログインしてください」と表示されます。基本的な"
 "HTMLを使用できます。"
 
-#: app/Services/TranslationStrings.php:1551
+#: app/Services/TranslationStrings.php:1559
 msgid "Pre-selected in the approve dialog."
 msgstr "承認ダイアログで初期選択されます。"
 
-#: app/Services/TranslationStrings.php:1552
+#: app/Services/TranslationStrings.php:1560
 msgid "Only shows when your store charges tax."
 msgstr "ストアで税金を課している場合にのみ表示されます。"
 
-#: app/Services/TranslationStrings.php:1553
-#: app/Services/TranslationStrings.php:1642
+#: app/Services/TranslationStrings.php:1561
+#: app/Services/TranslationStrings.php:1650
 msgid "General"
 msgstr "一般"
 
-#: app/Services/TranslationStrings.php:1554
+#: app/Services/TranslationStrings.php:1562
 msgid "Shop-wide options for how B2B pricing behaves."
 msgstr "B2B価格の動作に関するショップ全体のオプション。"
 
-#: app/Services/TranslationStrings.php:1556
+#: app/Services/TranslationStrings.php:1564
 msgid "Prices for visitors"
 msgstr "訪問者向けの価格"
 
-#: app/Services/TranslationStrings.php:1557
+#: app/Services/TranslationStrings.php:1565
 msgid "Hide prices from people who aren’t logged in"
 msgstr "ログインしていない人には価格を非表示にする"
 
-#: app/Services/TranslationStrings.php:1558
+#: app/Services/TranslationStrings.php:1566
 msgid ""
 "Trade prices stay private until someone has an account. Logged-in customers "
 "always see a price, whether or not they’re in a B2B group."
@@ -8823,24 +8868,24 @@ msgstr ""
 "取引価格はアカウントを持つまで非公開のままです。ログイン済みの顧客は、B2Bグ"
 "ループに属しているかどうかにかかわらず、常に価格を見られます。"
 
-#: app/Services/TranslationStrings.php:1559
+#: app/Services/TranslationStrings.php:1567
 msgid "Also hide the add-to-cart button"
 msgstr "カートに追加ボタンも非表示にする"
 
-#: app/Services/TranslationStrings.php:1560
+#: app/Services/TranslationStrings.php:1568
 msgid "Stops visitors adding items they can’t see a price for."
 msgstr "価格が見えない商品を訪問者が追加できないようにします。"
 
-#: app/Services/TranslationStrings.php:1561
+#: app/Services/TranslationStrings.php:1569
 msgid "What visitors see instead of the price"
 msgstr "訪問者に価格の代わりに表示する内容"
 
-#: app/Services/TranslationStrings.php:1562
-#: app/Storefront/PriceVisibility.php:134
+#: app/Services/TranslationStrings.php:1570
+#: app/Storefront/PriceVisibility.php:161
 msgid "Log in to see prices"
 msgstr "価格を見るにはログインしてください"
 
-#: app/Services/TranslationStrings.php:1563
+#: app/Services/TranslationStrings.php:1571
 msgid ""
 "Leave empty to show “Log in to see prices”, linked to the account page. "
 "Basic HTML is allowed, so you can link somewhere else."
@@ -8849,7 +8894,7 @@ msgstr ""
 "ください」が表示されます。基本的なHTMLが使用できるため、他の場所にリンクする"
 "こともできます。"
 
-#: app/Services/TranslationStrings.php:1564
+#: app/Services/TranslationStrings.php:1572
 msgid ""
 "Prices are hidden everywhere, not just on shop pages — search results, the "
 "product API and the structured data search engines read are all covered."
@@ -8857,27 +8902,27 @@ msgstr ""
 "価格はショップページだけでなく、あらゆる場所で非表示になります。検索結果、商"
 "品API、検索エンジンが読み取る構造化データもすべて対象です。"
 
-#: app/Services/TranslationStrings.php:1566
+#: app/Services/TranslationStrings.php:1574
 msgid "Let businesses apply for a trade account"
 msgstr "事業者が取引先アカウントを申請できるようにする"
 
-#: app/Services/TranslationStrings.php:1567
+#: app/Services/TranslationStrings.php:1575
 msgid "Applicants see normal retail prices until you approve them."
 msgstr "申請者は承認するまで通常の小売価格を見ます。"
 
-#: app/Services/TranslationStrings.php:1568
+#: app/Services/TranslationStrings.php:1576
 msgid "Approve new applicants automatically"
 msgstr "新規申請者を自動承認する"
 
-#: app/Services/TranslationStrings.php:1569
+#: app/Services/TranslationStrings.php:1577
 msgid "Off by default — most stores review applications by hand."
 msgstr "デフォルトでは無効。ほとんどのストアは申請を手動で審査します。"
 
-#: app/Services/TranslationStrings.php:1570
+#: app/Services/TranslationStrings.php:1578
 msgid "Group new applicants join when approved"
 msgstr "新規申請者が承認時に参加するグループ"
 
-#: app/Services/TranslationStrings.php:1572
+#: app/Services/TranslationStrings.php:1580
 msgid ""
 "The approve dialog pre-selects this group. You can still change it per "
 "applicant."
@@ -8885,33 +8930,33 @@ msgstr ""
 "承認ダイアログでこのグループが事前選択されます。申請者ごとに変更することもで"
 "きます。"
 
-#: app/Services/TranslationStrings.php:1573
+#: app/Services/TranslationStrings.php:1581
 msgid "Registration form shortcode"
 msgstr "登録フォームのショートコード"
 
-#: app/Services/TranslationStrings.php:1574
+#: app/Services/TranslationStrings.php:1582
 msgid "Copied"
 msgstr "コピーしました"
 
-#: app/Services/TranslationStrings.php:1576
+#: app/Services/TranslationStrings.php:1584
 msgid "Paste this onto any page to show the trade-account application form."
 msgstr ""
 "任意のページにこれを貼り付けると、取引先アカウントの申請フォームが表示されま"
 "す。"
 
-#: app/Services/TranslationStrings.php:1577
+#: app/Services/TranslationStrings.php:1585
 msgid "How prices are shown"
 msgstr "価格の表示方法"
 
-#: app/Services/TranslationStrings.php:1578
+#: app/Services/TranslationStrings.php:1586
 msgid "Show B2B customers how much they save"
 msgstr "B2B顧客に節約額を表示する"
 
-#: app/Services/TranslationStrings.php:1579
+#: app/Services/TranslationStrings.php:1587
 msgid "Let B2B customers switch between ex-VAT and inc-VAT prices"
 msgstr "B2B顧客がVAT抜き価格とVAT込み価格を切り替えられるようにする"
 
-#: app/Services/TranslationStrings.php:1580
+#: app/Services/TranslationStrings.php:1588
 msgid ""
 "Shows a small Ex/Inc VAT switch on the shop and product pages. Only appears "
 "when your store charges tax."
@@ -8919,37 +8964,37 @@ msgstr ""
 "ショップページと商品ページに小さなVAT抜き／込みの切り替えを表示します。ストア"
 "で税金を課している場合のみ表示されます。"
 
-#: app/Services/TranslationStrings.php:1581
+#: app/Services/TranslationStrings.php:1589
 msgid "Text after the price (optional)"
 msgstr "価格の後のテキスト（任意）"
 
-#: app/Services/TranslationStrings.php:1582
+#: app/Services/TranslationStrings.php:1590
 msgid "ex. VAT"
 msgstr "VAT抜き"
 
-#: app/Services/TranslationStrings.php:1583
+#: app/Services/TranslationStrings.php:1591
 msgid ""
 "Adds a small “Save 20%” badge next to a B2B price that is lower than the "
 "regular price."
 msgstr "通常価格より安いB2B価格の横に、小さな「20%お得」バッジを表示します。"
 
-#: app/Services/TranslationStrings.php:1584
+#: app/Services/TranslationStrings.php:1592
 msgid "Show B2B prices"
 msgstr "B2B価格の表示"
 
-#: app/Services/TranslationStrings.php:1585
+#: app/Services/TranslationStrings.php:1593
 msgid "Same as the rest of the store"
 msgstr "ストアの他の部分と同じ"
 
-#: app/Services/TranslationStrings.php:1586
+#: app/Services/TranslationStrings.php:1594
 msgid "Excluding VAT"
 msgstr "VAT抜き"
 
-#: app/Services/TranslationStrings.php:1587
+#: app/Services/TranslationStrings.php:1595
 msgid "Including VAT"
 msgstr "VAT込み"
 
-#: app/Services/TranslationStrings.php:1588
+#: app/Services/TranslationStrings.php:1596
 msgid ""
 "Applies to B2B customers only. Retail customers always see prices as set in "
 "WooCommerce → Settings → Tax."
@@ -8957,143 +9002,143 @@ msgstr ""
 "B2B顧客にのみ適用されます。一般顧客には常に WooCommerce → 設定 → 税 の設定ど"
 "おりに価格が表示されます。"
 
-#: app/Services/TranslationStrings.php:1589
+#: app/Services/TranslationStrings.php:1597
 msgid "Shown after every B2B price, for example “per case”."
 msgstr "すべてのB2B価格の後に表示されます。例：「1ケースあたり」。"
 
-#: app/Services/TranslationStrings.php:1590
+#: app/Services/TranslationStrings.php:1598
 msgid "Invoice business details"
 msgstr "請求書の事業者情報"
 
-#: app/Services/TranslationStrings.php:1591
+#: app/Services/TranslationStrings.php:1599
 msgid "Shown on your invoice PDFs. Choose the design under"
 msgstr "請求書PDFに表示されます。デザインの選択場所は"
 
-#: app/Services/TranslationStrings.php:1593
+#: app/Services/TranslationStrings.php:1601
 msgid "Business name on the invoice"
 msgstr "請求書に記載する事業者名"
 
-#: app/Services/TranslationStrings.php:1594
+#: app/Services/TranslationStrings.php:1602
 msgid "Your company name"
 msgstr "会社名"
 
-#: app/Services/TranslationStrings.php:1596
+#: app/Services/TranslationStrings.php:1604
 msgid "VAT / tax number"
 msgstr "VAT／納税者番号"
 
-#: app/Services/TranslationStrings.php:1597
+#: app/Services/TranslationStrings.php:1605
 msgid "Contact email"
 msgstr "連絡先メールアドレス"
 
-#: app/Services/TranslationStrings.php:1598
+#: app/Services/TranslationStrings.php:1606
 msgid "Footer note (payment terms, thank-you message)"
 msgstr "フッターのメモ（支払い条件、お礼のメッセージ）"
 
-#: app/Services/TranslationStrings.php:1599
+#: app/Services/TranslationStrings.php:1607
 msgid "Copy failed — select the code and copy manually."
 msgstr "コピーに失敗しました。コードを選択して手動でコピーしてください。"
 
-#: app/Services/TranslationStrings.php:1612
+#: app/Services/TranslationStrings.php:1620
 msgid "Setup"
 msgstr "セットアップ"
 
-#: app/Services/TranslationStrings.php:1613
+#: app/Services/TranslationStrings.php:1621
 msgid "Help"
 msgstr "ヘルプ"
 
-#: app/Services/TranslationStrings.php:1615
+#: app/Services/TranslationStrings.php:1623
 msgid "Setup progress and what needs attention"
 msgstr "セットアップの進捗と要対応事項"
 
-#: app/Services/TranslationStrings.php:1616
+#: app/Services/TranslationStrings.php:1624
 msgid "Inbox"
 msgstr "受信箱"
 
-#: app/Services/TranslationStrings.php:1617
+#: app/Services/TranslationStrings.php:1625
 msgid "Buyer questions and negotiations"
 msgstr "購入者からの質問と交渉"
 
-#: app/Services/TranslationStrings.php:1620
+#: app/Services/TranslationStrings.php:1628
 msgid "Who gets which pricing"
 msgstr "誰にどの価格が適用されるか"
 
-#: app/Services/TranslationStrings.php:1622
+#: app/Services/TranslationStrings.php:1630
 msgid "Discounts by group, product or quantity"
 msgstr "グループ、商品、数量別の割引"
 
-#: app/Services/TranslationStrings.php:1624
+#: app/Services/TranslationStrings.php:1632
 msgid "Min, max and pack sizes"
 msgstr "最小、最大、パックサイズ"
 
-#: app/Services/TranslationStrings.php:1626
+#: app/Services/TranslationStrings.php:1634
 msgid "Free or discounted units on bulk buys"
 msgstr "大量購入時の無料または割引商品"
 
-#: app/Services/TranslationStrings.php:1628
+#: app/Services/TranslationStrings.php:1636
 msgid "See which rule wins for a customer"
 msgstr "顧客にどのルールが適用されるかを確認"
 
-#: app/Services/TranslationStrings.php:1631
+#: app/Services/TranslationStrings.php:1639
 msgid "Everyone on a trade account and what they pay"
 msgstr "取引先アカウントを持つ全員とその支払額"
 
-#: app/Services/TranslationStrings.php:1632
+#: app/Services/TranslationStrings.php:1640
 msgid "Applications"
 msgstr "申請"
 
-#: app/Services/TranslationStrings.php:1633
+#: app/Services/TranslationStrings.php:1641
 msgid "Approve or reject new trade buyers"
 msgstr "新しい取引先購入者を承認または却下"
 
-#: app/Services/TranslationStrings.php:1635
+#: app/Services/TranslationStrings.php:1643
 msgid "Several buyers under one account"
 msgstr "1つのアカウントに複数の購入者"
 
-#: app/Services/TranslationStrings.php:1636
+#: app/Services/TranslationStrings.php:1644
 msgid "Sales"
 msgstr "販売"
 
-#: app/Services/TranslationStrings.php:1638
+#: app/Services/TranslationStrings.php:1646
 msgid "Negotiate prices before the order"
 msgstr "注文前に価格を交渉"
 
-#: app/Services/TranslationStrings.php:1639
+#: app/Services/TranslationStrings.php:1647
 msgid "Net terms"
 msgstr "掛け払い"
 
-#: app/Services/TranslationStrings.php:1640
+#: app/Services/TranslationStrings.php:1648
 msgid "Credit limits and pay-on-invoice"
 msgstr "与信限度額と請求書払い"
 
-#: app/Services/TranslationStrings.php:1643
+#: app/Services/TranslationStrings.php:1651
 msgid "Store identity and invoice details"
 msgstr "ストアの識別情報と請求書の詳細"
 
-#: app/Services/TranslationStrings.php:1644
+#: app/Services/TranslationStrings.php:1652
 msgid "Tax & VAT"
 msgstr "税とVAT"
 
-#: app/Services/TranslationStrings.php:1645
+#: app/Services/TranslationStrings.php:1653
 msgid "B2B tax display and VAT validation"
 msgstr "B2Bの税表示とVAT検証"
 
-#: app/Services/TranslationStrings.php:1647
+#: app/Services/TranslationStrings.php:1655
 msgid "Who can see prices and add to cart"
 msgstr "価格を見てカートに追加できる対象"
 
-#: app/Services/TranslationStrings.php:1649
+#: app/Services/TranslationStrings.php:1657
 msgid "Display, tools, accent colour and custom CSS"
 msgstr "表示、ツール、アクセントカラー、カスタムCSS"
 
-#: app/Services/TranslationStrings.php:1650
+#: app/Services/TranslationStrings.php:1658
 msgid "Pages"
 msgstr "ページ"
 
-#: app/Services/TranslationStrings.php:1651
+#: app/Services/TranslationStrings.php:1659
 msgid "Shortcodes for your B2B storefront pages"
 msgstr "B2Bストアフロントページ用のショートコード"
 
-#: app/Services/TranslationStrings.php:1652
+#: app/Services/TranslationStrings.php:1660
 msgid ""
 "Add these shortcodes to any page to place a B2B storefront surface for your "
 "buyers."
@@ -9101,11 +9146,11 @@ msgstr ""
 "これらのショートコードを任意のページに追加すると、購入者向けのB2Bストアフロン"
 "ト要素を配置できます。"
 
-#: app/Services/TranslationStrings.php:1653
+#: app/Services/TranslationStrings.php:1661
 msgid "Storefront shortcodes"
 msgstr "ストアフロントのショートコード"
 
-#: app/Services/TranslationStrings.php:1657
+#: app/Services/TranslationStrings.php:1665
 msgid ""
 "Where prospects apply for a trade account. Approved applications appear "
 "under Registrations."
@@ -9113,11 +9158,11 @@ msgstr ""
 "見込み客が取引先アカウントを申請する場所です。承認された申請は「登録」に表示"
 "されます。"
 
-#: app/Services/TranslationStrings.php:1658
+#: app/Services/TranslationStrings.php:1666
 msgid "Bulk / quick order form"
 msgstr "一括／クイック注文フォーム"
 
-#: app/Services/TranslationStrings.php:1659
+#: app/Services/TranslationStrings.php:1667
 msgid ""
 "Buyers set quantities across many products on one screen. Also available as "
 "the “B2B bulk order form” editor block."
@@ -9125,11 +9170,11 @@ msgstr ""
 "購入者が1つの画面で多数の商品の数量を設定できます。エディターの「B2B一括注文"
 "フォーム」ブロックとしても利用できます。"
 
-#: app/Services/TranslationStrings.php:1660
+#: app/Services/TranslationStrings.php:1668
 msgid "Buyer message centre"
 msgstr "購入者メッセージセンター"
 
-#: app/Services/TranslationStrings.php:1661
+#: app/Services/TranslationStrings.php:1669
 msgid ""
 "Buyers read and reply to their threads. Also added automatically as a "
 "“Messages” tab under My Account."
@@ -9137,95 +9182,95 @@ msgstr ""
 "購入者が自分のスレッドを読んで返信できます。マイアカウントに「メッセージ」タ"
 "ブとしても自動で追加されます。"
 
-#: app/Services/TranslationStrings.php:1662
+#: app/Services/TranslationStrings.php:1670
 msgid "Buyer quote centre"
 msgstr "購入者見積センター"
 
-#: app/Services/TranslationStrings.php:1663
+#: app/Services/TranslationStrings.php:1671
 msgid ""
 "The add-to-quote basket and the buyer’s quotes. Requires Quotes enabled in "
 "Settings."
 msgstr "見積カゴと購入者の見積。設定で見積を有効にする必要があります。"
 
-#: app/Services/TranslationStrings.php:1664
+#: app/Services/TranslationStrings.php:1672
 msgid "Documents"
 msgstr "ドキュメント"
 
-#: app/Services/TranslationStrings.php:1666
+#: app/Services/TranslationStrings.php:1674
 msgid "Pick a ready-made invoice design"
 msgstr "既製の請求書デザインを選択"
 
-#: app/Services/TranslationStrings.php:1667
+#: app/Services/TranslationStrings.php:1675
 msgid "Advanced"
 msgstr "詳細設定"
 
-#: app/Services/TranslationStrings.php:1669
+#: app/Services/TranslationStrings.php:1677
 msgid "Bring groups and rules from another plugin"
 msgstr "別のプラグインからグループとルールを取り込む"
 
-#: app/Services/TranslationStrings.php:1670
+#: app/Services/TranslationStrings.php:1678
 msgid "API & Webhooks"
 msgstr "APIとWebhook"
 
-#: app/Services/TranslationStrings.php:1671
+#: app/Services/TranslationStrings.php:1679
 msgid "REST access and event notifications"
 msgstr "RESTアクセスとイベント通知"
 
-#: app/Services/TranslationStrings.php:1673
+#: app/Services/TranslationStrings.php:1681
 msgid "What happens to your data if you remove the plugin"
 msgstr "プラグインを削除した場合にデータがどうなるか"
 
-#: app/Services/TranslationStrings.php:1687
+#: app/Services/TranslationStrings.php:1695
 msgid "Unread messages"
 msgstr "未読メッセージ"
 
-#: app/Services/TranslationStrings.php:1688
+#: app/Services/TranslationStrings.php:1696
 msgid "New quote requests"
 msgstr "新しい見積依頼"
 
 #. translators: %s: dynamic value(s) inserted at runtime
-#: app/Services/TranslationStrings.php:1690
+#: app/Services/TranslationStrings.php:1698
 #, php-format
 msgid "Theme: %s"
 msgstr "テーマ：%s"
 
-#: app/Services/TranslationStrings.php:1691
+#: app/Services/TranslationStrings.php:1699
 msgid "Toggle color theme"
 msgstr "カラーテーマを切り替え"
 
-#: app/Services/TranslationStrings.php:1692
+#: app/Services/TranslationStrings.php:1700
 msgid "Light"
 msgstr "ライト"
 
-#: app/Services/TranslationStrings.php:1693
+#: app/Services/TranslationStrings.php:1701
 msgid "Dark"
 msgstr "ダーク"
 
-#: app/Services/TranslationStrings.php:1694
+#: app/Services/TranslationStrings.php:1702
 msgid "System"
 msgstr "システム"
 
-#: app/Services/TranslationStrings.php:1696
+#: app/Services/TranslationStrings.php:1704
 msgid "Confirm"
 msgstr "確認"
 
-#: app/Services/TranslationStrings.php:1697
+#: app/Services/TranslationStrings.php:1705
 msgid "Are you sure?"
 msgstr "よろしいですか？"
 
-#: app/Services/TranslationStrings.php:1699
+#: app/Services/TranslationStrings.php:1707
 msgid "Select an option"
 msgstr "オプションを選択"
 
-#: app/Services/TranslationStrings.php:1713
+#: app/Services/TranslationStrings.php:1721
 msgid "Help & support"
 msgstr "ヘルプとサポート"
 
-#: app/Services/TranslationStrings.php:1714
+#: app/Services/TranslationStrings.php:1722
 msgid "Get Pro"
 msgstr "Proを入手"
 
-#: app/Services/TranslationStrings.php:1715
+#: app/Services/TranslationStrings.php:1723
 msgid ""
 "Everything you need to set up B2B Suite, get answers fast, and tell us how "
 "it’s going."
@@ -9233,11 +9278,11 @@ msgstr ""
 "B2B Suiteのセットアップ、素早い回答、ご意見の送信に必要なものがすべて揃ってい"
 "ます。"
 
-#: app/Services/TranslationStrings.php:1716
+#: app/Services/TranslationStrings.php:1724
 msgid "Dedicated support"
 msgstr "専任サポート"
 
-#: app/Services/TranslationStrings.php:1717
+#: app/Services/TranslationStrings.php:1725
 msgid ""
 "Stuck on group pricing, registration approval or checkout? Our team helps "
 "you set it up and troubleshoot — no question is too small."
@@ -9246,11 +9291,11 @@ msgstr ""
 "ルシューティングをチームがお手伝いします。どんな小さな質問でもお気軽にどう"
 "ぞ。"
 
-#: app/Services/TranslationStrings.php:1718
+#: app/Services/TranslationStrings.php:1726
 msgid "Contact support"
 msgstr "サポートに問い合わせる"
 
-#: app/Services/TranslationStrings.php:1720
+#: app/Services/TranslationStrings.php:1728
 msgid ""
 "A quick review on WordPress.org keeps us motivated and helps other merchants "
 "find the plugin. It only takes a minute."
@@ -9258,47 +9303,47 @@ msgstr ""
 "WordPress.orgでの簡単なレビューは私たちの励みになり、他のマーチャントがプラグ"
 "インを見つける助けにもなります。1分で済みます。"
 
-#: app/Services/TranslationStrings.php:1721
+#: app/Services/TranslationStrings.php:1729
 msgid "Leave a review"
 msgstr "レビューを書く"
 
-#: app/Services/TranslationStrings.php:1724
+#: app/Services/TranslationStrings.php:1732
 msgid "Quick links"
 msgstr "クイックリンク"
 
-#: app/Services/TranslationStrings.php:1725
+#: app/Services/TranslationStrings.php:1733
 msgid "Documentation"
 msgstr "ドキュメント"
 
-#: app/Services/TranslationStrings.php:1726
+#: app/Services/TranslationStrings.php:1734
 msgid "Setup guides, tutorials and FAQs"
 msgstr "セットアップガイド、チュートリアル、よくある質問"
 
-#: app/Services/TranslationStrings.php:1727
+#: app/Services/TranslationStrings.php:1735
 msgid "Plugin page"
 msgstr "プラグインページ"
 
-#: app/Services/TranslationStrings.php:1728
+#: app/Services/TranslationStrings.php:1736
 msgid "Details, changelog and latest version"
 msgstr "詳細、変更履歴、最新バージョン"
 
-#: app/Services/TranslationStrings.php:1729
+#: app/Services/TranslationStrings.php:1737
 msgid "Community forum"
 msgstr "コミュニティフォーラム"
 
-#: app/Services/TranslationStrings.php:1730
+#: app/Services/TranslationStrings.php:1738
 msgid "Ask questions and get help from the community"
 msgstr "質問してコミュニティからサポートを受ける"
 
-#: app/Services/TranslationStrings.php:1733
+#: app/Services/TranslationStrings.php:1741
 msgid "Frequently asked questions"
 msgstr "よくある質問"
 
-#: app/Services/TranslationStrings.php:1734
+#: app/Services/TranslationStrings.php:1742
 msgid "How do I set up wholesale pricing for a group of customers?"
 msgstr "顧客グループに卸売価格を設定するにはどうすればよいですか？"
 
-#: app/Services/TranslationStrings.php:1735
+#: app/Services/TranslationStrings.php:1743
 msgid ""
 "Create a customer group under Pricing › Customer groups, then add a price "
 "rule under Pricing › Price rules that targets that group — a percentage off, "
@@ -9310,12 +9355,12 @@ msgstr ""
 "す。顧客をグループに割り当てると、チェックアウトを含むあらゆる場所でその価格"
 "が表示されます。"
 
-#: app/Services/TranslationStrings.php:1736
+#: app/Services/TranslationStrings.php:1744
 msgid ""
 "Can I hide prices and the “Add to cart” button until a customer is approved?"
 msgstr "顧客が承認されるまで価格と「カートに追加」ボタンを非表示にできますか？"
 
-#: app/Services/TranslationStrings.php:1737
+#: app/Services/TranslationStrings.php:1745
 msgid ""
 "Yes. Under Settings › Access & visibility you can hide prices, hide the cart "
 "button, or make the whole catalogue private so only approved B2B customers "
@@ -9325,11 +9370,11 @@ msgstr ""
 "ログ全体を非公開にして承認されたB2B顧客のみが閲覧・購入できるようにすることが"
 "できます。"
 
-#: app/Services/TranslationStrings.php:1738
+#: app/Services/TranslationStrings.php:1746
 msgid "How does trade registration and approval work?"
 msgstr "取引先の登録と承認はどのように機能しますか？"
 
-#: app/Services/TranslationStrings.php:1739
+#: app/Services/TranslationStrings.php:1747
 msgid ""
 "B2B Suite adds a trade registration form with your own business fields. New "
 "applications appear under Customers › Applications, where you approve or "
@@ -9339,11 +9384,11 @@ msgstr ""
 "顧客 › 申請に表示され、そこで承認または却下します。承認された購入者は選択した"
 "顧客グループに割り当てられます。"
 
-#: app/Services/TranslationStrings.php:1740
+#: app/Services/TranslationStrings.php:1748
 msgid "Does it work with both classic checkout and the Checkout Blocks?"
 msgstr "クラシックチェックアウトとチェックアウトブロックの両方で動作しますか？"
 
-#: app/Services/TranslationStrings.php:1741
+#: app/Services/TranslationStrings.php:1749
 msgid ""
 "Yes — every checkout-affecting feature works in both the classic shortcode "
 "checkout and the newer WooCommerce Checkout Blocks, and prices stay "
@@ -9353,11 +9398,11 @@ msgstr ""
 "チェックアウトと新しいWooCommerceチェックアウトブロックの両方で動作し、カタロ"
 "グからカート、注文まで価格は一貫しています。"
 
-#: app/Services/TranslationStrings.php:1742
+#: app/Services/TranslationStrings.php:1750
 msgid "What’s included in Pro?"
 msgstr "Proには何が含まれていますか？"
 
-#: app/Services/TranslationStrings.php:1743
+#: app/Services/TranslationStrings.php:1751
 msgid ""
 "Pro adds company accounts (several buyers under one account), net terms and "
 "credit limits, RFQ/quoting, VIES VAT validation, and the REST API. The core "
@@ -9367,11 +9412,11 @@ msgstr ""
 "額、RFQ／見積、VIES VAT検証、REST APIが追加されます。基本のグループ価格、価格"
 "の非表示、登録、一括注文フォームは無料です。"
 
-#: app/Services/TranslationStrings.php:1744
+#: app/Services/TranslationStrings.php:1752
 msgid "Is my data removed if I uninstall the plugin?"
 msgstr "プラグインをアンインストールするとデータは削除されますか？"
 
-#: app/Services/TranslationStrings.php:1745
+#: app/Services/TranslationStrings.php:1753
 msgid ""
 "By default your B2B data is kept so nothing is lost if you reactivate. If "
 "you want a clean removal, enable data deletion under Settings › Data & "
@@ -9381,21 +9426,21 @@ msgstr ""
 "に削除したい場合は、プラグインを削除する前に設定 › データとアンインストールで"
 "データ削除を有効にしてください。"
 
-#: app/Services/TranslationStrings.php:1748
+#: app/Services/TranslationStrings.php:1756
 msgid "More from Softminal"
 msgstr "Softminalのその他の製品"
 
-#: app/Services/TranslationStrings.php:1749
+#: app/Services/TranslationStrings.php:1757
 msgid "Other plugins we build, with the same focus on doing one job properly."
 msgstr ""
 "1つの仕事をきちんとこなすことに同じようにこだわって開発した、その他のプラグイ"
 "ン。"
 
-#: app/Services/TranslationStrings.php:1750
+#: app/Services/TranslationStrings.php:1758
 msgid "For WordPress"
 msgstr "WordPress向け"
 
-#: app/Services/TranslationStrings.php:1751
+#: app/Services/TranslationStrings.php:1759
 msgid ""
 "AI alt text and image SEO, plus smart local compression and WebP — built for "
 "busy WordPress media libraries."
@@ -9403,31 +9448,31 @@ msgstr ""
 "AIによる代替テキストと画像SEO、スマートなローカル圧縮とWebP。忙しいWordPress"
 "メディアライブラリのために作られています。"
 
-#: app/Services/TranslationStrings.php:1752
+#: app/Services/TranslationStrings.php:1760
 msgid "AI alt text, image titles & file renaming"
 msgstr "AIによる代替テキスト、画像タイトル、ファイル名の変更"
 
-#: app/Services/TranslationStrings.php:1753
+#: app/Services/TranslationStrings.php:1761
 msgid "Smart local image compression, WebP & restore"
 msgstr "スマートなローカル画像圧縮、WebP、復元"
 
-#: app/Services/TranslationStrings.php:1754
+#: app/Services/TranslationStrings.php:1762
 msgid "SEO audit dashboard & generic-alt detection"
 msgstr "SEO監査ダッシュボードと汎用的な代替テキストの検出"
 
-#: app/Services/TranslationStrings.php:1755
+#: app/Services/TranslationStrings.php:1763
 msgid "65+ languages, bring your own API key (Claude / GPT / Gemini)"
 msgstr "65以上の言語、独自のAPIキーを使用可能（Claude／GPT／Gemini）"
 
-#: app/Services/TranslationStrings.php:1756
+#: app/Services/TranslationStrings.php:1764
 msgid "Learn more"
 msgstr "詳しく見る"
 
-#: app/Services/TranslationStrings.php:1768
+#: app/Services/TranslationStrings.php:1776
 msgid "Bulk order"
 msgstr "一括注文"
 
-#: app/Services/TranslationStrings.php:1769
+#: app/Services/TranslationStrings.php:1777
 msgid ""
 "Type quantities, use arrow keys to move, or paste a block straight from a "
 "spreadsheet."
@@ -9436,100 +9481,100 @@ msgstr ""
 "り付けてください。"
 
 #. translators: %d: minimum number of units
-#: app/Services/TranslationStrings.php:1771
+#: app/Services/TranslationStrings.php:1779
 #, php-format
 msgid "Minimum %d"
 msgstr "最小%d"
 
 #. translators: %d: maximum number of units
-#: app/Services/TranslationStrings.php:1773
+#: app/Services/TranslationStrings.php:1781
 #, php-format
 msgid "Maximum %d"
 msgstr "最大%d"
 
 #. translators: %d: the multiple/step size
-#: app/Services/TranslationStrings.php:1775
+#: app/Services/TranslationStrings.php:1783
 #, php-format
 msgid "In multiples of %d"
 msgstr "%d単位で"
 
-#: app/Services/TranslationStrings.php:1776
+#: app/Services/TranslationStrings.php:1784
 msgid "Order rules:"
 msgstr "注文ルール："
 
-#: app/Services/TranslationStrings.php:1779
-#: app/Services/TranslationStrings.php:1819
+#: app/Services/TranslationStrings.php:1787
+#: app/Services/TranslationStrings.php:1827
 msgid "Unit price"
 msgstr "単価"
 
 #. translators: %s: option name, e.g. Medium
-#: app/Services/TranslationStrings.php:1781
+#: app/Services/TranslationStrings.php:1789
 #, php-format
 msgid "Fewer %s"
 msgstr "%sを減らす"
 
 #. translators: %s: option name, e.g. Medium
-#: app/Services/TranslationStrings.php:1783
+#: app/Services/TranslationStrings.php:1791
 #, php-format
 msgid "More %s"
 msgstr "%sを増やす"
 
 #. translators: %d: number of units
-#: app/Services/TranslationStrings.php:1785
+#: app/Services/TranslationStrings.php:1793
 #, php-format
 msgid "Add %d to cart"
 msgstr "%d個をカートに追加"
 
-#: app/Services/TranslationStrings.php:1786
-#: app/Services/TranslationStrings.php:1827
+#: app/Services/TranslationStrings.php:1794
+#: app/Services/TranslationStrings.php:1835
 msgid "Out of stock"
 msgstr "在庫切れ"
 
-#: app/Services/TranslationStrings.php:1787
-#: app/Services/TranslationStrings.php:1836
+#: app/Services/TranslationStrings.php:1795
+#: app/Services/TranslationStrings.php:1844
 msgid "Add all to cart"
 msgstr "すべてカートに追加"
 
-#: app/Services/TranslationStrings.php:1788
+#: app/Services/TranslationStrings.php:1796
 msgid "Adding…"
 msgstr "追加中…"
 
-#: app/Services/TranslationStrings.php:1789
+#: app/Services/TranslationStrings.php:1797
 msgid "Clear"
 msgstr "クリア"
 
-#: app/Services/TranslationStrings.php:1790
-#: app/Services/TranslationStrings.php:1823
-#: app/Services/TranslationStrings.php:1900
+#: app/Services/TranslationStrings.php:1798
+#: app/Services/TranslationStrings.php:1831
+#: app/Services/TranslationStrings.php:1908
 msgid "View cart"
 msgstr "カートを見る"
 
 #. translators: %d: number of units
-#: app/Services/TranslationStrings.php:1793
+#: app/Services/TranslationStrings.php:1801
 #, php-format
 msgid "%d unit"
 msgstr "%d個"
 
 #. translators: %d: number of units
-#: app/Services/TranslationStrings.php:1795
+#: app/Services/TranslationStrings.php:1803
 #, php-format
 msgid "%d units"
 msgstr "%d個"
 
 #. translators: %d: number of items added
-#: app/Services/TranslationStrings.php:1797
+#: app/Services/TranslationStrings.php:1805
 #, php-format
 msgid "%d item added to your cart."
 msgstr "%d点をカートに追加しました。"
 
 #. translators: %d: number of items added
-#: app/Services/TranslationStrings.php:1799
+#: app/Services/TranslationStrings.php:1807
 #, php-format
 msgid "%d items added to your cart."
 msgstr "%d点をカートに追加しました。"
 
 #. translators: %d: number of items that could not be added
-#: app/Services/TranslationStrings.php:1801
+#: app/Services/TranslationStrings.php:1809
 #, php-format
 msgid "%d could not be added — hover the red cell for the reason."
 msgstr ""
@@ -9537,283 +9582,283 @@ msgstr ""
 "す。"
 
 #. translators: %d: number of items that could not be added
-#: app/Services/TranslationStrings.php:1803
+#: app/Services/TranslationStrings.php:1811
 #, php-format
 msgid "%d could not be added — hover the red cells for the reasons."
 msgstr ""
 "%d点を追加できませんでした。赤いセルにカーソルを合わせると理由が表示されま"
 "す。"
 
-#: app/Services/TranslationStrings.php:1815
+#: app/Services/TranslationStrings.php:1823
 msgid "Search products by name or SKU"
 msgstr "名前またはSKUで商品を検索"
 
-#: app/Services/TranslationStrings.php:1816
+#: app/Services/TranslationStrings.php:1824
 msgid "All categories"
 msgstr "すべてのカテゴリー"
 
-#: app/Services/TranslationStrings.php:1822
+#: app/Services/TranslationStrings.php:1830
 msgid "Add to cart"
 msgstr "カートに追加"
 
-#: app/Services/TranslationStrings.php:1824
+#: app/Services/TranslationStrings.php:1832
 msgid "Adding to your cart…"
 msgstr "カートに追加中…"
 
-#: app/Services/TranslationStrings.php:1825
+#: app/Services/TranslationStrings.php:1833
 msgid "Loading products…"
 msgstr "商品を読み込み中…"
 
-#: app/Services/TranslationStrings.php:1826
+#: app/Services/TranslationStrings.php:1834
 msgid "No products found."
 msgstr "商品が見つかりません。"
 
-#: app/Services/TranslationStrings.php:1828
+#: app/Services/TranslationStrings.php:1836
 msgid "Previous"
 msgstr "前へ"
 
-#: app/Services/TranslationStrings.php:1829
+#: app/Services/TranslationStrings.php:1837
 msgid "Next"
 msgstr "次へ"
 
-#: app/Services/TranslationStrings.php:1831
+#: app/Services/TranslationStrings.php:1839
 msgid "Paste SKUs / CSV"
 msgstr "SKU／CSVを貼り付け"
 
-#: app/Services/TranslationStrings.php:1832
+#: app/Services/TranslationStrings.php:1840
 msgid "One per line: SKU then quantity, e.g. SAF-GLV-100, 10"
 msgstr "1行に1つ：SKUの後に数量、例：SAF-GLV-100, 10"
 
-#: app/Services/TranslationStrings.php:1835
+#: app/Services/TranslationStrings.php:1843
 msgid "Upload a CSV"
 msgstr "CSVをアップロード"
 
-#: app/Services/TranslationStrings.php:1837
+#: app/Services/TranslationStrings.php:1845
 msgid "Paste some SKUs and quantities first."
 msgstr "まずSKUと数量を貼り付けてください。"
 
 #. translators: %d: number of products added to the cart
-#: app/Services/TranslationStrings.php:1839
+#: app/Services/TranslationStrings.php:1847
 #, php-format
 msgid "%d added"
 msgstr "%d件追加しました"
 
-#: app/Services/TranslationStrings.php:1840
+#: app/Services/TranslationStrings.php:1848
 msgid "not found"
 msgstr "見つかりません"
 
 #. translators: 1: current page, 2: total pages
-#: app/Services/TranslationStrings.php:1842
+#: app/Services/TranslationStrings.php:1850
 #, php-format
 msgid "Page %1$d of %2$d"
 msgstr "%2$dページ中%1$dページ"
 
-#: app/Services/TranslationStrings.php:1843
+#: app/Services/TranslationStrings.php:1851
 msgid "Show options"
 msgstr "オプションを表示"
 
-#: app/Services/TranslationStrings.php:1844
+#: app/Services/TranslationStrings.php:1852
 msgid "Hide options"
 msgstr "オプションを非表示"
 
 #. translators: %d: number of variations
-#: app/Services/TranslationStrings.php:1846
+#: app/Services/TranslationStrings.php:1854
 #, php-format
 msgid "%d options"
 msgstr "%dオプション"
 
 #. translators: %s: minimum order quantity
-#: app/Services/TranslationStrings.php:1849
+#: app/Services/TranslationStrings.php:1857
 #, php-format
 msgid "Min %s"
 msgstr "最小%s"
 
 #. translators: %s: pack size, e.g. 6
-#: app/Services/TranslationStrings.php:1851
+#: app/Services/TranslationStrings.php:1859
 #, php-format
 msgid "Packs of %s"
 msgstr "%s個入りパック"
 
 #. translators: %s: percentage saved, e.g. 20%
 #. translators: %s: percentage saved, e.g. "20%".
-#: app/Services/TranslationStrings.php:1853 app/Storefront/PriceDisplay.php:89
+#: app/Services/TranslationStrings.php:1861 app/Storefront/PriceDisplay.php:89
 #, php-format
 msgid "Save %s"
 msgstr "%sお得"
 
-#: app/Services/TranslationStrings.php:1854
+#: app/Services/TranslationStrings.php:1862
 msgid "No products selected yet"
 msgstr "まだ商品が選択されていません"
 
 #. translators: 1: product count, 2: item count
-#: app/Services/TranslationStrings.php:1856
+#: app/Services/TranslationStrings.php:1864
 #, php-format
 msgid "%1$s, %2$s"
 msgstr "%1$s、%2$s"
 
 #. translators: %d: number of distinct products (singular)
-#: app/Services/TranslationStrings.php:1858
+#: app/Services/TranslationStrings.php:1866
 #, php-format
 msgid "%d product"
 msgstr "%d商品"
 
 #. translators: %d: number of distinct products (plural)
 #. translators: %d: number of products in the list
-#: app/Services/TranslationStrings.php:1860
-#: app/Services/TranslationStrings.php:1875
-#: app/Services/TranslationStrings.php:1903
+#: app/Services/TranslationStrings.php:1868
+#: app/Services/TranslationStrings.php:1883
+#: app/Services/TranslationStrings.php:1911
 #, php-format
 msgid "%d products"
 msgstr "%d商品"
 
 #. translators: %d: total quantity (singular)
-#: app/Services/TranslationStrings.php:1862
+#: app/Services/TranslationStrings.php:1870
 #, php-format
 msgid "%d item"
 msgstr "%d点"
 
 #. translators: %d: total quantity (plural)
-#: app/Services/TranslationStrings.php:1864
+#: app/Services/TranslationStrings.php:1872
 #, php-format
 msgid "%d items"
 msgstr "%d点"
 
-#: app/Services/TranslationStrings.php:1866
+#: app/Services/TranslationStrings.php:1874
 msgid "Saved lists"
 msgstr "保存済みリスト"
 
-#: app/Services/TranslationStrings.php:1867
+#: app/Services/TranslationStrings.php:1875
 msgid "Save as list"
 msgstr "リストとして保存"
 
-#: app/Services/TranslationStrings.php:1868
+#: app/Services/TranslationStrings.php:1876
 msgid "Save list"
 msgstr "リストを保存"
 
-#: app/Services/TranslationStrings.php:1869
+#: app/Services/TranslationStrings.php:1877
 msgid "Name this list, e.g. Monthly restock"
 msgstr "リストに名前を付けてください。例：月次補充"
 
-#: app/Services/TranslationStrings.php:1871
+#: app/Services/TranslationStrings.php:1879
 msgid "Set a quantity on at least one product to save a list."
 msgstr "リストを保存するには、少なくとも1つの商品に数量を設定してください。"
 
-#: app/Services/TranslationStrings.php:1872
+#: app/Services/TranslationStrings.php:1880
 msgid "List loaded — review the quantities, then add to cart."
 msgstr "リストを読み込みました。数量を確認してからカートに追加してください。"
 
-#: app/Services/TranslationStrings.php:1873
+#: app/Services/TranslationStrings.php:1881
 msgid "No saved lists yet. Build an order above and save it here."
 msgstr ""
 "まだ保存済みリストがありません。上で注文を作成し、ここに保存してください。"
 
-#: app/Services/TranslationStrings.php:1876
+#: app/Services/TranslationStrings.php:1884
 msgid "Load"
 msgstr "読み込む"
 
-#: app/Services/TranslationStrings.php:1877
-#: app/Services/TranslationStrings.php:1904
+#: app/Services/TranslationStrings.php:1885
+#: app/Services/TranslationStrings.php:1912
 msgid "Reorder"
 msgstr "再注文"
 
-#: app/Services/TranslationStrings.php:1878
-#: app/Services/TranslationStrings.php:1905
+#: app/Services/TranslationStrings.php:1886
+#: app/Services/TranslationStrings.php:1913
 msgid "Rename"
 msgstr "名前を変更"
 
 #. translators: %s: the list name
-#: app/Services/TranslationStrings.php:1881
-#: app/Services/TranslationStrings.php:1908
+#: app/Services/TranslationStrings.php:1889
+#: app/Services/TranslationStrings.php:1916
 #, php-format
 msgid "Delete the list “%s”?"
 msgstr "リスト「%s」を削除しますか？"
 
 #. translators: %s: the colleague who shared the list
-#: app/Services/TranslationStrings.php:1883
-#: app/Services/TranslationStrings.php:1910
+#: app/Services/TranslationStrings.php:1891
+#: app/Services/TranslationStrings.php:1918
 #, php-format
 msgid "Shared by %s"
 msgstr "%sが共有"
 
-#: app/Services/TranslationStrings.php:1884
-#: app/Services/TranslationStrings.php:1911
+#: app/Services/TranslationStrings.php:1892
+#: app/Services/TranslationStrings.php:1919
 msgid "Shared"
 msgstr "共有済み"
 
-#: app/Services/TranslationStrings.php:1885
-#: app/Services/TranslationStrings.php:1912
+#: app/Services/TranslationStrings.php:1893
+#: app/Services/TranslationStrings.php:1920
 msgid "Share with your company"
 msgstr "会社と共有"
 
-#: app/Services/TranslationStrings.php:1886
-#: app/Services/TranslationStrings.php:1913
+#: app/Services/TranslationStrings.php:1894
+#: app/Services/TranslationStrings.php:1921
 msgid "Make personal"
 msgstr "個人用にする"
 
-#: app/Services/TranslationStrings.php:1901
+#: app/Services/TranslationStrings.php:1909
 msgid "No saved lists yet. Build an order on the bulk order page and save it."
 msgstr ""
 "まだ保存済みリストがありません。一括注文ページで注文を作成して保存してくださ"
 "い。"
 
-#: app/Services/TranslationStrings.php:1928
+#: app/Services/TranslationStrings.php:1936
 msgid "New message"
 msgstr "新しいメッセージ"
 
-#: app/Services/TranslationStrings.php:1929
+#: app/Services/TranslationStrings.php:1937
 msgid "No messages yet. Start a conversation with the store."
 msgstr "まだメッセージがありません。ストアとのやり取りを始めましょう。"
 
-#: app/Services/TranslationStrings.php:1931
+#: app/Services/TranslationStrings.php:1939
 msgid "Subject"
 msgstr "件名"
 
-#: app/Services/TranslationStrings.php:1932
+#: app/Services/TranslationStrings.php:1940
 msgid "What is this about? (optional)"
 msgstr "内容は何ですか？（任意）"
 
-#: app/Services/TranslationStrings.php:1933
+#: app/Services/TranslationStrings.php:1941
 msgid "Message"
 msgstr "メッセージ"
 
-#: app/Services/TranslationStrings.php:1934
+#: app/Services/TranslationStrings.php:1942
 msgid "Type your message to the store…"
 msgstr "ストアへのメッセージを入力…"
 
-#: app/Services/TranslationStrings.php:1938
-#: app/Services/TranslationStrings.php:1964
+#: app/Services/TranslationStrings.php:1946
+#: app/Services/TranslationStrings.php:1972
 msgid "Resolved"
 msgstr "解決済み"
 
-#: app/Services/TranslationStrings.php:1940
-#: app/Services/TranslationStrings.php:1974
+#: app/Services/TranslationStrings.php:1948
+#: app/Services/TranslationStrings.php:1982
 msgid "Refresh"
 msgstr "更新"
 
-#: app/Services/TranslationStrings.php:1941
-#: app/Services/TranslationStrings.php:1975
+#: app/Services/TranslationStrings.php:1949
+#: app/Services/TranslationStrings.php:1983
 msgid "New messages"
 msgstr "新しいメッセージ"
 
-#: app/Services/TranslationStrings.php:1942
+#: app/Services/TranslationStrings.php:1950
 msgid "Enter to send · Shift+Enter for a new line"
 msgstr "Enterで送信・Shift+Enterで改行"
 
-#: app/Services/TranslationStrings.php:1943
-#: app/Services/TranslationStrings.php:1976
+#: app/Services/TranslationStrings.php:1951
+#: app/Services/TranslationStrings.php:1984
 msgid "items"
 msgstr "点"
 
-#: app/Services/TranslationStrings.php:1944
-#: app/Services/TranslationStrings.php:1977
+#: app/Services/TranslationStrings.php:1952
+#: app/Services/TranslationStrings.php:1985
 msgid "expires"
 msgstr "有効期限"
 
-#: app/Services/TranslationStrings.php:1959
+#: app/Services/TranslationStrings.php:1967
 msgid "Answer buyer questions and negotiations"
 msgstr "購入者からの質問と交渉に回答"
 
-#: app/Services/TranslationStrings.php:1960
+#: app/Services/TranslationStrings.php:1968
 msgid ""
 "Questions and negotiations from your trade customers. Reply here and the "
 "buyer is emailed; resolve a thread once it is handled."
@@ -9821,81 +9866,81 @@ msgstr ""
 "取引先顧客からの質問と交渉。ここで返信すると購入者にメールが送信されます。対"
 "応が済んだらスレッドを解決済みにしてください。"
 
-#: app/Services/TranslationStrings.php:1961
+#: app/Services/TranslationStrings.php:1969
 msgid "Search subjects…"
 msgstr "件名を検索…"
 
-#: app/Services/TranslationStrings.php:1962
+#: app/Services/TranslationStrings.php:1970
 msgid "All"
 msgstr "すべて"
 
-#: app/Services/TranslationStrings.php:1965
+#: app/Services/TranslationStrings.php:1973
 msgid "No conversations yet"
 msgstr "まだやり取りがありません"
 
 #. translators: %s: number of unread messages
-#: app/Services/TranslationStrings.php:1967
+#: app/Services/TranslationStrings.php:1975
 #, php-format
 msgid "%s new"
 msgstr "%s件の新着"
 
-#: app/Services/TranslationStrings.php:1968
+#: app/Services/TranslationStrings.php:1976
 msgid "Select a conversation to read and reply."
 msgstr "やり取りを選択して閲覧・返信してください。"
 
-#: app/Services/TranslationStrings.php:1969
+#: app/Services/TranslationStrings.php:1977
 msgid "Reopen"
 msgstr "再開"
 
-#: app/Services/TranslationStrings.php:1970
+#: app/Services/TranslationStrings.php:1978
 msgid "Mark resolved"
 msgstr "解決済みにする"
 
-#: app/Services/TranslationStrings.php:1972
+#: app/Services/TranslationStrings.php:1980
 msgid "Enter to send, Shift+Enter for a new line"
 msgstr "Enterで送信、Shift+Enterで改行"
 
-#: app/Services/TranslationStrings.php:1973
+#: app/Services/TranslationStrings.php:1981
 msgid "Send reply"
 msgstr "返信を送信"
 
-#: app/Services/TranslationStrings.php:1979
+#: app/Services/TranslationStrings.php:1987
 msgid "Convert to quote"
 msgstr "見積に変換"
 
-#: app/Services/TranslationStrings.php:1980
+#: app/Services/TranslationStrings.php:1988
 msgid "Converted to a quote."
 msgstr "見積に変換しました。"
 
-#: app/Services/TranslationStrings.php:1984
+#: app/Services/TranslationStrings.php:1992
 msgid "Delete conversation?"
 msgstr "やり取りを削除しますか？"
 
-#: app/Services/TranslationStrings.php:1985
+#: app/Services/TranslationStrings.php:1993
 msgid ""
 "This permanently removes the conversation and all its messages. This can’t "
 "be undone."
 msgstr ""
 "やり取りとそのすべてのメッセージが完全に削除されます。これは元に戻せません。"
 
-#: app/Storefront/BulkOrderForm.php:46
+#: app/Storefront/BulkOrderForm.php:56
 msgid "B2B bulk order form"
 msgstr "B2B一括注文フォーム"
 
-#: app/Storefront/BulkOrderForm.php:49
+#: app/Storefront/BulkOrderForm.php:59
 msgid ""
 "A fast order form where buyers set quantities across many products at once."
 msgstr "購入者が多数の商品の数量を一度に設定できる高速な注文フォーム。"
 
-#: app/Storefront/BulkOrderForm.php:92
+#: app/Storefront/BulkOrderForm.php:102
 msgid "Log in to your trade account to order in bulk."
 msgstr "一括注文するには取引先アカウントにログインしてください。"
 
-#: app/Storefront/BulkOrderForm.php:94
+#: app/Storefront/BulkOrderForm.php:104
 msgid "Log in"
 msgstr "ログイン"
 
-#: app/Storefront/BulkOrderForm.php:100
+#: app/Storefront/BulkOrderForm.php:110
 msgid ""
 "Your trade account is still being reviewed. You will be able to order here "
 "once it is approved."
@@ -10250,3 +10295,17 @@ msgid ""
 msgstr ""
 "Softminal B2B & Wholesale for WooCommerceにはPHP %1$s以降が必要です。お使いの"
 "サイトはPHP %2$sで動作しているため、プラグインは一時停止されています。"
+
+#~ msgid ""
+#~ "Searches the B2B customers (everyone assigned to a customer group) by "
+#~ "name, email or login, optionally within one group. Returns ids, display "
+#~ "names, group, company, order count and spend. Email addresses are only "
+#~ "returned when the store has turned on customer-data sharing; searching by "
+#~ "an email still works without it, and only tells you whether that address "
+#~ "belongs to a customer."
+#~ msgstr ""
+#~ "B2B顧客（顧客グループに割り当てられた全員）を名前、メールアドレス、ログイ"
+#~ "ン名で検索します。1つのグループ内に絞ることもできます。ID、表示名、グルー"
+#~ "プ、会社、注文数、購入金額を返します。メールアドレスは、ストアで顧客データ"
+#~ "の共有が有効な場合にのみ返されます。共有が無効でもメールアドレスでの検索は"
+#~ "可能で、そのアドレスが顧客のものかどうかだけがわかります。"
