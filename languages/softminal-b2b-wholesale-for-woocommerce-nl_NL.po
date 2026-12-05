@@ -5,7 +5,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/softminal-b2b-"
 "wholesale-for-woocommerce\n"
 "POT-Creation-Date: 2026-11-23T05:46:06+00:00\n"
-"PO-Revision-Date: 2026-10-30 00:00+0000\n"
+"PO-Revision-Date: 2026-12-02 00:00+0000\n"
 "Last-Translator: Softminal (AI-assisted)\n"
 "Language-Team: nl\n"
 "Language: nl\n"
@@ -38,7 +38,7 @@ msgid ""
 msgstr ""
 "Echte B2B en groothandel voor WooCommerce: prijzen per klantgroep, verborgen "
 "prijzen, zakelijke registratie en goedkeuring, hoeveelheidsregels en een "
-"bulkbestelformulier."
+"formulier voor bulkbestellingen."
 
 #. Author of the plugin
 #: softminal-b2b-wholesale-for-woocommerce.php
@@ -59,8 +59,8 @@ msgid ""
 "The AI agent account works through its abilities, not the B2B Suite admin "
 "API."
 msgstr ""
-"Het AI-agentaccount werkt via zijn vaardigheden, niet via de beheer-API van "
-"B2B Suite."
+"Het AI-agentaccount werkt via zijn abilities, niet via de beheer-API van B2B "
+"Suite."
 
 #: app/Abilities/Access.php:85
 msgid "B2B AI Agent"
@@ -125,18 +125,18 @@ msgid ""
 "This site doesn't allow installing plugins from the dashboard. Install \"MCP "
 "Adapter\" from WordPress.org another way, then come back here."
 msgstr ""
-"Deze site staat het installeren van plugins vanuit het dashboard niet toe. "
-"Installeer \"MCP Adapter\" van WordPress.org op een andere manier en kom dan "
-"hier terug."
+"Deze site kan het installeren van plugins vanuit het dashboard niet "
+"toestaan. Installeer \"MCP Adapter\" van WordPress.org op een andere manier "
+"en kom dan hier terug."
 
 #: app/Abilities/Connect.php:107
 msgid ""
 "WordPress can't write plugin files on this server without FTP details. "
 "Install \"MCP Adapter\" from Plugins → Add New instead."
 msgstr ""
-"WordPress kan zonder FTP-gegevens geen pluginbestanden op deze server "
+"WordPress kan zonder FTP-details geen pluginbestanden op deze server "
 "schrijven. Installeer \"MCP Adapter\" in plaats daarvan via Plugins → Nieuwe "
-"plugin."
+"plugin toevoegen."
 
 #: app/Abilities/Connect.php:119 app/Abilities/Connect.php:130
 msgid "The MCP Adapter could not be installed."
@@ -238,7 +238,7 @@ msgid ""
 msgstr ""
 "Verplaatst tot 50 klanten naar een klantgroep, of terug naar normale "
 "retailprijzen met group_id null. Hun prijzen wijzigen direct. Geef user_ids, "
-"e-mailadressen of beide; medewerkersaccounts worden geweigerd. Als een klant "
+"e-mails of beide; medewerkersaccounts worden geweigerd. Als een klant "
 "ongeldig is, verandert er niets. Bekijk eerst een voorbeeld met dry_run en "
 "bevestig daarna met de confirm_token."
 
@@ -295,9 +295,9 @@ msgstr ""
 "naam, e-mailadres of login, eventueel binnen één groep. Geeft id's, "
 "weergavenamen, groep, bedrijf, aantal bestellingen en bestedingen terug. E-"
 "mailadressen worden alleen teruggegeven als de winkel het delen van "
-"klantgegevens heeft aangezet; zonder dat vinden e-mailadressen en logins "
-"alleen een match als ze volledig zijn ingevuld, en zoeken vertelt je alleen "
-"of dat adres bij een klant hoort."
+"klantgegevens heeft aangezet; zonder dat vinden e-mails en logins alleen een "
+"match als ze volledig zijn ingevuld, en als je op één adres aan het zoeken "
+"bent, zie je alleen of dat adres bij een klant hoort."
 
 #: app/Abilities/Customers/GetCustomer.php:27
 msgid "Get a B2B customer"
@@ -312,7 +312,7 @@ msgid ""
 msgstr ""
 "Eén B2B-klant of aanvrager op gebruikers-id of e-mailadres: groep, "
 "registratiestatus, bedrijf, aantal bestellingen en bestedingen. Antwoorden "
-"op het registratieformulier (bedrijfsgegevens) worden alleen meegegeven als "
+"op het registratieformulier (bedrijfsdetails) worden alleen meegegeven als "
 "de winkel het delen van klantgegevens heeft aangezet. Alleen klanten en "
 "aanvragers kunnen worden opgezocht — geen medewerkersaccounts."
 
@@ -333,9 +333,9 @@ msgid ""
 "commit with the confirm_token."
 msgstr ""
 "Maakt een klantgroep aan (een groothandelsniveau zoals \"Gold\"). Een nieuwe "
-"groep heeft geen klanten en geen prijsregels: voeg regels toe met create-"
-"price-rules en klanten met assign-customer-group. Bekijk eerst een voorbeeld "
-"met dry_run en bevestig daarna met de confirm_token."
+"groep heeft geen klanten en geen prijsregels: regels toevoegen doe je met "
+"create-price-rules en klanten toevoegen met assign-customer-group. Bekijk "
+"eerst een voorbeeld met dry_run en bevestig daarna met de confirm_token."
 
 #: app/Abilities/Groups/CreateGroup.php:49
 #: app/Services/TranslationStrings.php:985
@@ -372,7 +372,7 @@ msgid ""
 msgstr ""
 "Eén klantgroep met de instellingen, hoeveel klanten erin zitten (en de "
 "eerste paar daarvan) en al haar prijsregels. Gebruik find-customers met dit "
-"groeps-id om door alle klanten te bladeren."
+"groeps-id om pagina voor pagina door alle klanten te bladeren."
 
 #: app/Abilities/Groups/ListGroups.php:23
 msgid "List customer groups"
@@ -388,7 +388,7 @@ msgstr ""
 "Geeft de B2B-klantgroepen (groothandelsniveaus) weer, met per groep het "
 "aantal klanten en prijsregels. Klanten die in geen enkele groep zitten zijn "
 "retailklanten en betalen normale prijzen. Gebruik de groeps-id van hier bij "
-"de andere groeps- en prijsregelfuncties."
+"de andere abilities voor groepen en prijsregels."
 
 #: app/Abilities/Groups/RestoreGroup.php:24
 msgid "Restore a customer group from the Trash"
@@ -497,7 +497,7 @@ msgid ""
 "customers and price rules are untouched. Preview first with dry_run, then "
 "commit with the confirm_token."
 msgstr ""
-"Wijzigt de naam en beschrijving van een groep, of of kortingsbonnen zijn "
+"Wijzigt de naam en beschrijving van een groep, of of waardebonnen zijn "
 "toegestaan. De klanten en prijsregels blijven ongewijzigd. Bekijk eerst een "
 "voorbeeld met dry_run en bevestig daarna met de confirm_token."
 
@@ -509,13 +509,13 @@ msgstr "Een groep heeft een naam nodig."
 #: app/Abilities/Groups/UpdateGroup.php:73
 #, php-format
 msgid "Would update the group \"%s\"."
-msgstr "Zou de groep \"%s\" bijwerken."
+msgstr "Zou de groep \"%s\" updaten."
 
 #. translators: %s: group name
 #: app/Abilities/Groups/UpdateGroup.php:99
 #, php-format
 msgid "Updated the group \"%s\"."
-msgstr "De groep \"%s\" is bijgewerkt."
+msgstr "De groep \"%s\" is geüpdatet."
 
 #: app/Abilities/Log/ListAbilityLog.php:23
 msgid "Read the AI activity log"
@@ -533,9 +533,9 @@ msgstr ""
 "uitgevoerd, door wie, via welk kanaal, het resultaat en een korte "
 "samenvatting. Gebruik het om vragen als \"wat heb je gisteren gewijzigd?\" "
 "te beantwoorden. Wijzigingen worden bij elke schrijfactie vastgelegd; "
-"leesacties alleen zolang het delen van klantgegevens aanstaat. "
-"Persoonsgegevens in vastgelegde invoer worden gemaskeerd, tenzij het delen "
-"van klantgegevens aanstaat."
+"leesacties alleen zolang het delen van klantgegevens aanstaat. Persoonlijke "
+"details in vastgelegde invoer worden gemaskeerd, tenzij het delen van "
+"klantgegevens aanstaat."
 
 #. translators: %d: number of products
 #: app/Abilities/Preview.php:119
@@ -582,7 +582,7 @@ msgstr "Die klant bestaat niet."
 #: app/Abilities/RateLimit.php:60
 #, php-format
 msgid "[%s] An AI assistant hit the B2B Suite write limit"
-msgstr "[%s] Een AI-assistent heeft de schrijflimiet van B2B Suite bereikt"
+msgstr "[%s] Een AI-assistent heeft de schrijfbeperking van B2B Suite bereikt"
 
 #. translators: 1: user name, 2: writes per minute, 3: AI Connect settings URL
 #: app/Abilities/RateLimit.php:65
@@ -616,10 +616,10 @@ msgid ""
 msgstr ""
 "Keurt tot 50 openstaande aanvragen voor een zakelijk account goed en plaatst "
 "ze in een klantgroep (de standaardgroep van de winkel voor nieuwe aanvragers "
-"als je er geen opgeeft). Elke goedgekeurde klant krijgt de goedkeuringsmail "
-"en heeft direct zakelijke prijzen. Alleen openstaande aanvragen kunnen "
-"worden goedgekeurd. Bekijk eerst een voorbeeld met dry_run en bevestig "
-"daarna met de confirm_token."
+"als je er geen opgeeft). Naar elke goedgekeurde klant wordt de goedkeurings-"
+"e-mail verzonden en die klant krijgt direct zakelijke prijzen. Alleen "
+"openstaande aanvragen kunnen worden goedgekeurd. Bekijk eerst een voorbeeld "
+"met dry_run en bevestig daarna met de confirm_token."
 
 #: app/Abilities/Registrations/ApproveRegistration.php:54
 msgid "Give a group_id: the store has no default group for new applicants."
@@ -638,8 +638,9 @@ msgstr "Deze aanvraag staat niet open."
 msgid "Would approve %1$d application into %2$s and email the customer."
 msgid_plural ""
 "Would approve %1$d applications into %2$s and email each customer."
-msgstr[0] "Zou %1$d aanvraag goedkeuren in %2$s en de klant mailen."
-msgstr[1] "Zou %1$d aanvragen goedkeuren in %2$s en elke klant mailen."
+msgstr[0] "Zou %1$d aanvraag goedkeuren in %2$s en de klant een e-mail sturen."
+msgstr[1] ""
+"Zou %1$d aanvragen goedkeuren in %2$s en elke klant een e-mail sturen."
 
 #. translators: %d: number of applicants
 #: app/Abilities/Registrations/ApproveRegistration.php:102
@@ -679,7 +680,7 @@ msgid ""
 "with dry_run, then commit with the confirm_token."
 msgstr ""
 "Wijst tot 50 openstaande aanvragen voor een zakelijk account af, met een "
-"optionele reden die de aanvrager in de afwijzingsmail ziet. Ze houden een "
+"optionele reden die de aanvrager in de afwijzings-e-mail ziet. Ze houden een "
 "normaal (retail)klantaccount. Alleen openstaande aanvragen kunnen worden "
 "afgewezen. Bekijk eerst een voorbeeld met dry_run en bevestig daarna met de "
 "confirm_token."
@@ -689,8 +690,8 @@ msgstr ""
 #, php-format
 msgid "Would reject %d application and email the applicant."
 msgid_plural "Would reject %d applications and email each applicant."
-msgstr[0] "Zou %d aanvraag afwijzen en de aanvrager mailen."
-msgstr[1] "Zou %d aanvragen afwijzen en elke aanvrager mailen."
+msgstr[0] "Zou %d aanvraag afwijzen en de aanvrager een e-mail sturen."
+msgstr[1] "Zou %d aanvragen afwijzen en elke aanvrager een e-mail sturen."
 
 #. translators: %d: number of applicants
 #: app/Abilities/Registrations/RejectRegistration.php:92
@@ -814,8 +815,9 @@ msgstr ""
 "Toont wat een prijsregel zou doen zonder hem aan te maken: hoeveel producten "
 "hij bereikt en voor → na-prijzen voor een steekproef. Er wordt alleen naar "
 "deze regel gekeken — andere regels kunnen voor een bepaalde klant alsnog "
-"winnen; gebruik resolve-price voor wat een koper echt gaat betalen. Gebruik "
-"dit om samen met de winkelier opties te verkennen vóór create-price-rules."
+"winnen; gebruik resolve-price voor wat een shopper echt gaat betalen. "
+"Gebruik dit om samen met de winkelier opties te verkennen vóór create-price-"
+"rules."
 
 #: app/Abilities/Rules/RestorePriceRule.php:26
 msgid "Restore a price rule from the Trash"
@@ -845,8 +847,8 @@ msgid ""
 "This rule's group is in the Trash. Restore the group with restore-group to "
 "bring its rules back."
 msgstr ""
-"De groep van deze regel staat in de prullenbak. Zet de groep terug met "
-"restore-group om de regels terug te krijgen."
+"De groep van deze regel staat in de prullenbak. Met restore-group kun je de "
+"groep terugzetten om de regels terug te krijgen."
 
 #. translators: %s: what the rule applies to
 #: app/Abilities/Rules/RestorePriceRule.php:61
@@ -925,11 +927,11 @@ msgstr "Die prijsregel bestaat niet."
 
 #: app/Abilities/Rules/UpdatePriceRule.php:85
 msgid "Would update the price rule."
-msgstr "Zou de prijsregel bijwerken."
+msgstr "Zou de prijsregel updaten."
 
 #: app/Abilities/Rules/UpdatePriceRule.php:108
 msgid "Updated the price rule."
-msgstr "De prijsregel is bijgewerkt."
+msgstr "De prijsregel is geüpdatet."
 
 #: app/Abilities/Status.php:156
 msgid "Unknown user"
@@ -947,10 +949,10 @@ msgid ""
 "included. Pass keys to read only some."
 msgstr ""
 "Leest de instellingen van B2B Suite — prijszichtbaarheid voor gasten, "
-"registratie en goedkeuring, hoe prijzen worden getoond, het "
-"bulkbestelformulier, facturen en integraties — elk met het type. Geheimen "
-"zoals CAPTCHA-sleutels worden nooit meegegeven. Geef keys op om er maar een "
-"paar te lezen."
+"registratie en goedkeuring, hoe prijzen worden getoond, het formulier voor "
+"bulkbestellingen, facturen en integraties — elk met het type. Geheimen zoals "
+"CAPTCHA-sleutels worden nooit meegegeven. Geef keys op om er maar een paar "
+"te lezen."
 
 #: app/Abilities/Store/StoreOverview.php:26
 msgid "Store overview"
@@ -963,10 +965,10 @@ msgid ""
 "registrations there are, which features are on, what the assistant is "
 "allowed to do, and the installed versions. Call this first."
 msgstr ""
-"Vat samen hoe deze WooCommerce-winkel B2B inzet: of gasten prijzen zien, "
+"Vat samen hoe B2B in deze WooCommerce-winkel draait: of gasten prijzen zien, "
 "hoeveel klantgroepen, prijsregels, B2B-klanten en openstaande registraties "
-"er zijn, welke functies aan staan, wat de assistent mag doen en welke "
-"versies er geïnstalleerd zijn. Roep dit als eerste aan."
+"er zijn, welke functies aan staan, welke acties voor de assistent zijn "
+"toegestaan en welke versies er geïnstalleerd zijn. Roep dit als eerste aan."
 
 #: app/Abilities/Store/UpdateSettings.php:32
 msgid "Change B2B settings"
@@ -1023,8 +1025,8 @@ msgstr "Geweigerd: sommige items zijn ongeldig."
 #: app/Abilities/WriteAbility.php:142
 msgid "Nothing was changed. Fix the items listed in errors and preview again."
 msgstr ""
-"Er is niets gewijzigd. Herstel de items in errors en bekijk het voorbeeld "
-"opnieuw."
+"Er is niets gewijzigd. Herstel de items die in errors worden vermeld en "
+"bekijk het voorbeeld opnieuw."
 
 #: app/Abilities/WriteAbility.php:155
 msgid ""
@@ -1092,8 +1094,8 @@ msgstr "Beloning"
 #, php-format
 msgid "Add %1$d more %2$s to get %3$d free."
 msgid_plural "Add %1$d more %2$s to get %3$d free."
-msgstr[0] "Voeg nog %1$d %2$s toe om %3$d gratis te krijgen."
-msgstr[1] "Voeg nog %1$d %2$s toe om %3$d gratis te krijgen."
+msgstr[0] "Nog %1$d %2$s toevoegen om %3$d gratis te krijgen."
+msgstr[1] "Nog %1$d %2$s toevoegen om %3$d gratis te krijgen."
 
 #: app/Cart/BulkAdder.php:47
 msgid "is not available to buy"
@@ -1113,32 +1115,32 @@ msgstr "Een product"
 #, php-format
 msgid "The minimum order is %1$s before tax and shipping. Your cart is %2$s."
 msgstr ""
-"De minimale bestelwaarde is %1$s exclusief belasting en verzending. Je "
-"winkelwagentje is %2$s."
+"De minimale waarde van een bestelling is %1$s exclusief belasting en "
+"verzending. Je winkelwagentje is %2$s."
 
 #. translators: 1: maximum order value, 2: the cart's current value
 #: app/Cart/OrderRules.php:170
 #, php-format
 msgid "The maximum order is %1$s before tax and shipping. Your cart is %2$s."
 msgstr ""
-"De maximale bestelwaarde is %1$s exclusief belasting en verzending. Je "
-"winkelwagentje is %2$s."
+"De maximale waarde van een bestelling is %1$s exclusief belasting en "
+"verzending. Je winkelwagentje is %2$s."
 
 #. translators: 1: minimum number of items, 2: items in the cart
 #: app/Cart/OrderRules.php:182
 #, php-format
 msgid "Orders need at least %1$d items. Your cart has %2$d."
 msgstr ""
-"Bestellingen moeten minstens %1$d artikelen bevatten. Je winkelwagentje "
-"bevat er %2$d."
+"Bestellingen moeten minstens %1$d items bevatten. Je winkelwagentje bevat er "
+"%2$d."
 
 #. translators: 1: maximum number of items, 2: items in the cart
 #: app/Cart/OrderRules.php:191
 #, php-format
 msgid "Orders can have at most %1$d items. Your cart has %2$d."
 msgstr ""
-"Bestellingen mogen maximaal %1$d artikelen bevatten. Je winkelwagentje bevat "
-"er %2$d."
+"Bestellingen mogen maximaal %1$d items bevatten. Je winkelwagentje bevat er "
+"%2$d."
 
 #. translators: %d: minimum order quantity
 #: app/Cart/QuantityRules.php:348
@@ -1210,7 +1212,7 @@ msgstr "Betalen op rekening"
 
 #: app/Cli/Seeders/OrderSeeder.php:159
 msgid "Net terms (invoice)"
-msgstr "Betaling op rekening (factuur)"
+msgstr "Betalingsvoorwaarden (factuur)"
 
 #: app/Cli/Seeders/OrderSeeder.php:159
 msgid "Direct bank transfer"
@@ -1229,8 +1231,8 @@ msgid ""
 "Payment due per your agreed terms. Late payment interest applies at 8% above "
 "base rate."
 msgstr ""
-"Betaling verschuldigd volgens de afgesproken voorwaarden. Bij te late "
-"betaling geldt een rente van 8% boven de basisrente."
+"Betaling verschuldigd volgens de voorwaarden die je hebt afgesproken. Bij te "
+"late betaling geldt een rente van 8% boven de basisrente."
 
 #: app/DeactivationSurvey.php:55
 msgid "I no longer need the plugin"
@@ -1322,8 +1324,8 @@ msgstr "AI-agent verwijderd. Alle verbindingen werken niet meer."
 msgid ""
 "Connection created. Copy the setup now — the password is shown only once."
 msgstr ""
-"Verbinding aangemaakt. Kopieer de installatiegegevens nu — het wachtwoord "
-"wordt maar één keer getoond."
+"Verbinding aangemaakt. Kopieer de setup nu — het wachtwoord wordt maar één "
+"keer getoond."
 
 #: app/Http/Controllers/AbilitiesController.php:58
 msgid "Connection revoked."
@@ -1362,8 +1364,8 @@ msgstr "Die deal staat niet in de prullenbak."
 msgid ""
 "This deal belongs to a group that is in the Trash. Restore the group first."
 msgstr ""
-"Deze deal hoort bij een groep die in de prullenbak staat. Zet eerst de groep "
-"terug."
+"Deze deal hoort bij een groep die in de prullenbak staat. Je moet de groep "
+"eerst terugzetten."
 
 #: app/Http/Controllers/BogoController.php:234
 #: app/Services/TranslationStrings.php:528
@@ -1432,16 +1434,16 @@ msgid ""
 "Gifting a different product, or the cheapest item, is part of Pro. The free "
 "version rewards more of the same product."
 msgstr ""
-"Een ander product weggeven, of het goedkoopste artikel, maakt deel uit van "
-"Pro. De gratis versie beloont met meer van hetzelfde product."
+"Een ander product weggeven, of het goedkoopste item, maakt deel uit van Pro. "
+"De gratis versie beloont met meer van hetzelfde product."
 
 #: app/Http/Controllers/BogoController.php:340
 msgid ""
 "A category deal needs a specific gift product or the cheapest item as its "
 "reward."
 msgstr ""
-"Een categoriedeal heeft een specifiek cadeauproduct of het goedkoopste "
-"artikel als beloning nodig."
+"Een categoriedeal heeft een specifiek cadeauproduct of het goedkoopste item "
+"als beloning nodig."
 
 #: app/Http/Controllers/BogoController.php:350
 msgid "Choose which product to give as the reward."
@@ -1502,7 +1504,7 @@ msgstr "Een specifiek cadeauproduct"
 
 #: app/Http/Controllers/BogoController.php:460
 msgid "The cheapest qualifying item"
-msgstr "Het goedkoopste kwalificerende artikel"
+msgstr "Het goedkoopste kwalificerende item"
 
 #: app/Http/Controllers/BogoController.php:488
 #: app/Http/Controllers/QuantityRulesController.php:521
@@ -1559,7 +1561,7 @@ msgstr "%1$s van %2$s"
 #: app/Http/Controllers/BogoController.php:597
 #, php-format
 msgid "the cheapest item %s"
-msgstr "het goedkoopste artikel %s"
+msgstr "het goedkoopste item %s"
 
 #. translators: 1: buy quantity, 2: product/category name, 3: reward text
 #: app/Http/Controllers/BogoController.php:604
@@ -1569,30 +1571,30 @@ msgstr "Koop %1$d van %2$s, krijg %3$s"
 
 #: app/Http/Controllers/BuyerMessagesController.php:106
 msgid "Write your message before sending."
-msgstr "Schrijf je bericht voordat je het verstuurt."
+msgstr "Schrijf je bericht vóór het verzenden."
 
 #: app/Http/Controllers/BuyerMessagesController.php:116
 msgid "You have reached the maximum number of conversations."
-msgstr "Je hebt het maximale aantal gesprekken bereikt."
+msgstr "Je hebt het maximale aantal conversaties bereikt."
 
 #: app/Http/Controllers/BuyerMessagesController.php:140
 #: app/Http/Controllers/BuyerMessagesController.php:182
 #: app/Http/Controllers/BuyerMessagesController.php:194
 msgid "Message sent."
-msgstr "Bericht verstuurd."
+msgstr "Bericht verzonden."
 
 #: app/Http/Controllers/BuyerMessagesController.php:158
 #: app/Http/Controllers/MessagesController.php:111
 msgid "Write a message before sending."
-msgstr "Schrijf een bericht voordat je het verstuurt."
+msgstr "Schrijf een bericht vóór het verzenden."
 
 #: app/Http/Controllers/BuyerMessagesController.php:271
 msgid ""
 "You are sending messages very quickly. Please wait a few minutes and try "
 "again."
 msgstr ""
-"Je verstuurt heel snel berichten. Wacht een paar minuten en probeer het "
-"opnieuw."
+"Je bent heel snel berichten aan het verzenden. Wacht een paar minuten en "
+"probeer het opnieuw."
 
 #: app/Http/Controllers/CartDiscountsController.php:72
 #: app/Http/Controllers/CartDiscountsController.php:93
@@ -1623,8 +1625,8 @@ msgid ""
 "This discount belongs to a group that is in the Trash. Restore the group "
 "first."
 msgstr ""
-"Deze korting hoort bij een groep die in de prullenbak staat. Zet eerst de "
-"groep terug."
+"Deze korting hoort bij een groep die in de prullenbak staat. Je moet de "
+"groep eerst terugzetten."
 
 #: app/Http/Controllers/CartDiscountsController.php:127
 msgid "Cart discount restored."
@@ -1643,7 +1645,7 @@ msgid ""
 "Discounts by item count or weight are part of Pro. The free version "
 "discounts by cart subtotal."
 msgstr ""
-"Kortingen op aantal artikelen of gewicht maken deel uit van Pro. De gratis "
+"Kortingen op aantal items of gewicht maken deel uit van Pro. De gratis "
 "versie geeft korting op basis van het subtotaal van het winkelwagentje."
 
 #: app/Http/Controllers/CartDiscountsController.php:181
@@ -1660,7 +1662,7 @@ msgstr "De korting van een staffel moet meer dan 0 zijn (en maximaal 100%)."
 
 #: app/Http/Controllers/CartDiscountsController.php:196
 msgid "Add at least one tier."
-msgstr "Voeg minstens één staffel toe."
+msgstr "Je moet minstens één staffel toevoegen."
 
 #: app/Http/Controllers/CartDiscountsController.php:200
 msgid ""
@@ -1717,19 +1719,19 @@ msgstr "Klant verplaatst naar retailprijzen."
 #: app/Http/Controllers/CustomersController.php:90
 #: app/Services/TranslationStrings.php:713
 msgid "Customer group updated."
-msgstr "Klantgroep bijgewerkt."
+msgstr "Klantgroep geüpdatet."
 
 #: app/Http/Controllers/DocumentsController.php:57
 msgid "That template does not exist."
-msgstr "Dat sjabloon bestaat niet."
+msgstr "Dat template bestaat niet."
 
 #: app/Http/Controllers/DocumentsController.php:61
 msgid "That template is part of Pro."
-msgstr "Dat sjabloon maakt deel uit van Pro."
+msgstr "Dat template maakt deel uit van Pro."
 
 #: app/Http/Controllers/DocumentsController.php:68
 msgid "Template selected."
-msgstr "Sjabloon geselecteerd."
+msgstr "Template geselecteerd."
 
 #: app/Http/Controllers/FeedbackController.php:44
 msgid "Invalid feedback reason."
@@ -1768,8 +1770,8 @@ msgid ""
 "%2$d price rules went with it. Restore the group to undo both."
 msgstr ""
 "Groep naar de prullenbak verplaatst. %1$d klanten zijn teruggezet naar "
-"retailprijzen en %2$d prijsregels zijn meegegaan. Zet de groep terug om "
-"beide ongedaan te maken."
+"retailprijzen en %2$d prijsregels zijn meegegaan. Je kunt de groep "
+"terugzetten om beide ongedaan te maken."
 
 #: app/Http/Controllers/GroupsController.php:192
 msgid "The group could not be restored. Please try again."
@@ -1813,15 +1815,15 @@ msgstr[1] "%d klanten zijn teruggezet naar retailprijzen."
 #: app/Http/Controllers/MessagesController.php:135
 #: app/Http/Controllers/MessagesController.php:153
 msgid "Reply sent."
-msgstr "Antwoord verstuurd."
+msgstr "Antwoord verzonden."
 
 #: app/Http/Controllers/MessagesController.php:177
 msgid "The store marked this conversation resolved."
-msgstr "De winkel heeft dit gesprek als opgelost gemarkeerd."
+msgstr "De winkel heeft deze conversatie als opgelost gemarkeerd."
 
 #: app/Http/Controllers/MessagesController.php:178
 msgid "The store reopened this conversation."
-msgstr "De winkel heeft dit gesprek heropend."
+msgstr "De winkel heeft deze conversatie heropend."
 
 #: app/Http/Controllers/MessagesController.php:192
 msgid "Marked resolved."
@@ -1834,12 +1836,13 @@ msgstr "Heropend."
 #: app/Http/Controllers/MessagesController.php:212
 msgid "This conversation belongs to a quote. Delete the quote instead."
 msgstr ""
-"Dit gesprek hoort bij een offerte. Verwijder in plaats daarvan de offerte."
+"Deze conversatie hoort bij een offerte. Je moet in plaats daarvan de offerte "
+"verwijderen."
 
 #: app/Http/Controllers/MessagesController.php:220
 #: app/Services/TranslationStrings.php:1994
 msgid "Conversation deleted."
-msgstr "Gesprek verwijderd."
+msgstr "Conversatie verwijderd."
 
 #: app/Http/Controllers/PriceRulesController.php:91
 #: app/Http/Controllers/PriceRulesController.php:115
@@ -1870,8 +1873,8 @@ msgid ""
 "This rule belongs to a group that is in the Trash. Restore the group to "
 "bring its rules back."
 msgstr ""
-"Deze regel hoort bij een groep die in de prullenbak staat. Zet de groep "
-"terug om de regels terug te krijgen."
+"Deze regel hoort bij een groep die in de prullenbak staat. Je kunt de groep "
+"terugzetten om de regels terug te krijgen."
 
 #: app/Http/Controllers/PriceRulesController.php:158
 #: app/Services/TranslationStrings.php:257
@@ -1889,7 +1892,7 @@ msgstr ""
 #: app/Http/Controllers/PriceRulesController.php:194
 #, php-format
 msgid "Imported: %1$d added, %2$d updated."
-msgstr "Geïmporteerd: %1$d toegevoegd, %2$d bijgewerkt."
+msgstr "Geïmporteerd: %1$d toegevoegd, %2$d geüpdatet."
 
 #: app/Http/Controllers/PriceRulesController.php:217
 #: app/Services/TranslationStrings.php:260
@@ -1969,7 +1972,9 @@ msgstr "Geef je lijst een naam."
 
 #: app/Http/Controllers/PurchaseListsController.php:117
 msgid "Add a quantity to at least one product before saving."
-msgstr "Voeg aan minstens één product een hoeveelheid toe voordat je opslaat."
+msgstr ""
+"Je moet aan minstens één product een hoeveelheid toevoegen voordat je "
+"opslaat."
 
 #: app/Http/Controllers/PurchaseListsController.php:123
 msgid "You have reached the maximum number of saved lists."
@@ -1985,7 +1990,7 @@ msgstr "Een lijst heeft minstens één product nodig."
 
 #: app/Http/Controllers/PurchaseListsController.php:168
 msgid "List updated."
-msgstr "Lijst bijgewerkt."
+msgstr "Lijst geüpdatet."
 
 #: app/Http/Controllers/PurchaseListsController.php:184
 msgid "List deleted."
@@ -2055,8 +2060,8 @@ msgstr "Die hoeveelheidsregel staat niet in de prullenbak."
 msgid ""
 "This rule belongs to a group that is in the Trash. Restore the group first."
 msgstr ""
-"Deze regel hoort bij een groep die in de prullenbak staat. Zet eerst de "
-"groep terug."
+"Deze regel hoort bij een groep die in de prullenbak staat. Je moet de groep "
+"eerst terugzetten."
 
 #: app/Http/Controllers/QuantityRulesController.php:274
 #: app/Services/TranslationStrings.php:1161
@@ -2128,39 +2133,39 @@ msgid ""
 "Order rules for one group are part of Pro. The free version sets one order "
 "rule for all customers."
 msgstr ""
-"Bestelregels voor één groep maken deel uit van Pro. De gratis versie stelt "
-"één bestelregel in voor alle klanten."
+"Regels voor bestellingen per groep maken deel uit van Pro. De gratis versie "
+"stelt één regel voor bestellingen in voor alle klanten."
 
 #: app/Http/Controllers/QuantityRulesController.php:445
 msgid ""
 "Set at least one of minimum order value, maximum order value, minimum items "
 "or maximum items."
 msgstr ""
-"Stel minstens één van minimale bestelwaarde, maximale bestelwaarde, minimum "
-"aantal artikelen of maximum aantal artikelen in."
+"Stel minstens één van deze in: minimale waarde per bestelling, maximale "
+"waarde per bestelling, minimum aantal items of maximum aantal items."
 
 #: app/Http/Controllers/QuantityRulesController.php:449
 msgid "Order values must be more than zero."
-msgstr "Bestelwaarden moeten meer dan nul zijn."
+msgstr "De waarden voor bestellingen moeten hoger dan nul zijn."
 
 #: app/Http/Controllers/QuantityRulesController.php:453
 msgid "The maximum order value must be higher than the minimum."
-msgstr "De maximale bestelwaarde moet hoger zijn dan de minimale."
+msgstr "De maximale waarde per bestelling moet hoger zijn dan de minimale."
 
 #: app/Http/Controllers/QuantityRulesController.php:457
 msgid "Item counts must be at least 1."
-msgstr "Aantallen artikelen moeten minstens 1 zijn."
+msgstr "Aantallen items moeten minstens 1 zijn."
 
 #: app/Http/Controllers/QuantityRulesController.php:461
 msgid "The maximum number of items must be higher than the minimum."
-msgstr "Het maximum aantal artikelen moet hoger zijn dan het minimum."
+msgstr "Het maximum aantal items moet hoger zijn dan het minimum."
 
 #: app/Http/Controllers/QuantityRulesController.php:469
 msgid ""
 "There is already an order rule for these customers. Edit that rule instead."
 msgstr ""
-"Er is al een bestelregel voor deze klanten. Bewerk die regel in plaats "
-"daarvan."
+"Er is al een regel voor bestellingen voor deze klanten. Bewerk die regel in "
+"plaats daarvan."
 
 #: app/Http/Controllers/QuantityRulesController.php:596
 msgid "Whole order"
@@ -2194,8 +2199,8 @@ msgid ""
 "This is the default form. Make another form the default before deleting this "
 "one."
 msgstr ""
-"Dit is het standaardformulier. Maak een ander formulier standaard voordat je "
-"dit verwijdert."
+"Dit is het standaardformulier. Maak eerst een ander formulier standaard om "
+"dit te kunnen verwijderen."
 
 #: app/Http/Controllers/RegistrationFormsController.php:176
 msgid "Form deleted."
@@ -2226,7 +2231,7 @@ msgstr "Het geüploade bestand kon niet worden gevonden."
 
 #: app/Http/Controllers/RegistrationsController.php:75
 msgid "Nothing to approve — those applications have already been decided."
-msgstr "Niets om goed te keuren — die aanvragen zijn al beoordeeld."
+msgstr "Geen goedkeuring mogelijk — over die aanvragen is al beslist."
 
 #. translators: %d: number of applicants
 #: app/Http/Controllers/RegistrationsController.php:82
@@ -2254,7 +2259,7 @@ msgstr "Je hebt geen toestemming om deze instellingen te wijzigen."
 
 #: app/Http/Controllers/SettingsController.php:71
 msgid "Nothing to save."
-msgstr "Niets om op te slaan."
+msgstr "Opslaan is niet nodig: er is niets gewijzigd."
 
 #: app/Http/Controllers/SettingsController.php:82
 #: app/Services/TranslationStrings.php:1476
@@ -2269,7 +2274,7 @@ msgstr "Bedankt!"
 
 #: app/Http/Controllers/StatusController.php:74
 msgid "Setup complete."
-msgstr "Installatie voltooid."
+msgstr "Setup voltooid."
 
 #: app/Http/Controllers/StatusController.php:96
 msgid "Wholesale Registration"
@@ -2280,8 +2285,8 @@ msgid ""
 "The page could not be created. Add the [smb2b_registration] shortcode to a "
 "page yourself instead."
 msgstr ""
-"De pagina kon niet worden aangemaakt. Voeg de [smb2b_registration] shortcode "
-"zelf aan een pagina toe."
+"De pagina kon niet worden aangemaakt. Je kunt de [smb2b_registration] "
+"shortcode zelf aan een pagina toevoegen."
 
 #: app/Http/Controllers/StatusController.php:110
 msgid "Registration page created and published."
@@ -2294,7 +2299,7 @@ msgstr "Geef de groep een korting"
 #: app/Http/Controllers/StatusController.php:138
 #: app/Services/TranslationStrings.php:962
 msgid "Add a registration page"
-msgstr "Voeg een registratiepagina toe"
+msgstr "Registratiepagina toevoegen"
 
 #: app/Http/Controllers/StatusController.php:144
 msgid "Choose who sees prices"
@@ -2302,7 +2307,7 @@ msgstr "Kies wie prijzen ziet"
 
 #: app/Http/Controllers/StorefrontController.php:111
 msgid "Add a quantity to at least one product."
-msgstr "Voeg aan minstens één product een hoeveelheid toe."
+msgstr "Je moet aan minstens één product een hoeveelheid toevoegen."
 
 #: app/Http/Controllers/StorefrontController.php:121
 msgid "None of those lines could be added."
@@ -2310,7 +2315,7 @@ msgstr "Geen van die regels kon worden toegevoegd."
 
 #: app/Http/Controllers/StorefrontController.php:157
 msgid "Add at least one SKU and quantity."
-msgstr "Voeg minstens één SKU en hoeveelheid toe."
+msgstr "Je moet minstens één SKU en hoeveelheid toevoegen."
 
 #: app/Http/Controllers/StorefrontController.php:176
 msgid "needs a quantity"
@@ -2359,13 +2364,13 @@ msgid_plural ""
 "A quote line here needs a product, so they were skipped — recreate them by "
 "hand."
 msgstr[0] ""
-"%d B2BKing-aanbieding vermeldt de artikelen als vrije tekst in plaats van "
-"als winkelproducten. Een offerteregel heeft hier een product nodig, dus de "
+"%d B2BKing-aanbieding vermeldt de items als vrije tekst in plaats van als "
+"winkelproducten. Een offerteregel heeft hier een product nodig, dus de "
 "aanbieding is overgeslagen. Maak hem handmatig opnieuw aan."
 msgstr[1] ""
-"%d B2BKing-aanbiedingen vermelden hun artikelen als vrije tekst in plaats "
-"van als winkelproducten. Een offerteregel heeft hier een product nodig, dus "
-"ze zijn overgeslagen. Maak ze handmatig opnieuw aan."
+"%d B2BKing-aanbiedingen vermelden hun items als vrije tekst in plaats van "
+"als winkelproducten. Een offerteregel heeft hier een product nodig, dus ze "
+"zijn overgeslagen. Maak ze handmatig opnieuw aan."
 
 #: app/Import/B2BKingImporter.php:430
 msgid ""
@@ -2389,13 +2394,13 @@ msgid_plural ""
 "credit per company, so create companies for them (or ignore) to carry the "
 "limits over."
 msgstr[0] ""
-"%d klant heeft een kredietlimiet maar is geen bedrijfsaccount. B2B Suite "
-"beheert krediet per bedrijf, dus maak een bedrijf voor deze klant aan (of "
-"negeer dit) om de limiet over te nemen."
+"%d klant heeft een kredietlimiet maar is geen bedrijfsaccount. In B2B Suite "
+"draait krediet per bedrijf, dus maak een bedrijf voor deze klant aan (of "
+"negeer dit) om de kredietlimiet over te nemen."
 msgstr[1] ""
 "%d klanten hebben kredietlimieten maar zijn geen bedrijfsaccounts. B2B Suite "
-"beheert krediet per bedrijf, dus maak bedrijven voor hen aan (of negeer dit) "
-"om de limieten over te nemen."
+"voert kredietbeheer per bedrijf uit, dus maak bedrijven voor hen aan (of "
+"negeer dit) om de limieten over te nemen."
 
 #. translators: %d: rule id
 #: app/Import/B2BKingImporter.php:584
@@ -2480,7 +2485,8 @@ msgid ""
 msgstr ""
 "B2BKing-regel #%d vereist dat elk product in veelvouden wordt gekocht. Een "
 "verpakkingsgrootte wordt hier per product of categorie ingesteld, dus de "
-"regel is overgeslagen. Voeg hem toe aan de producten die hem nodig hebben."
+"regel is overgeslagen. Je kunt hem toevoegen aan de producten die hem nodig "
+"hebben."
 
 #. translators: %d: rule id
 #: app/Import/B2BKingImporter.php:838
@@ -2491,9 +2497,9 @@ msgid ""
 "quantity, so it was skipped — set it up by hand."
 msgstr ""
 "B2BKing-regel #%d beperkt het totale aantal of de totale waarde die uit een "
-"categorie wordt besteld (of de waarde van één product). Een aantalregel "
-"beperkt hier het aantal per product, dus de regel is overgeslagen. Stel hem "
-"handmatig in."
+"categorie wordt besteld (of de waarde van één product). Een aantalregel kan "
+"hier alleen het aantal per product beperken, dus de regel is overgeslagen. "
+"Stel hem handmatig in."
 
 #. translators: %d: rule id
 #: app/Import/B2BKingImporter.php:895
@@ -2616,7 +2622,7 @@ msgstr "Het bestand is leeg."
 #, php-format
 msgid "The header row is missing the “%s” column. Start from an exported file."
 msgstr ""
-"In de kopregel ontbreekt de kolom “%s”. Begin met een geëxporteerd bestand."
+"In de header-rij ontbreekt de kolom “%s”. Begin met een geëxporteerd bestand."
 
 #. translators: %d: the row limit
 #: app/Import/PriceRuleCsv.php:123
@@ -2634,7 +2640,7 @@ msgstr ""
 
 #: app/Import/PriceRuleCsv.php:194
 msgid "Add the customer group (its slug) in the “group” column."
-msgstr "Vul de klantgroep (de slug) in de kolom “group” in."
+msgstr "Je moet de klantgroep (de slug) toevoegen in de kolom “group”."
 
 #. translators: %s: the group named in the CSV
 #: app/Import/PriceRuleCsv.php:197
@@ -2846,8 +2852,7 @@ msgstr ""
 
 #: app/Install.php:40
 msgid "Could not install B2B Suite tables. Please check your error logs."
-msgstr ""
-"Kon de B2B Suite-tabellen niet installeren. Controleer je foutlogboeken."
+msgstr "Kon de B2B Suite-tabellen niet installeren. Controleer je foutlogs."
 
 #: app/Install.php:707
 msgid "Default registration"
@@ -2859,7 +2864,7 @@ msgstr "B2B-aanvraag goedkeuren"
 
 #: app/Integrations/FluentCRM/Actions/ApproveApplication.php:34
 msgid "Approve the customer for B2B pricing in the chosen group."
-msgstr "Keur de klant goed voor B2B-prijzen in de gekozen groep."
+msgstr "De klant goedkeuren voor B2B-prijzen in de gekozen groep."
 
 #: app/Integrations/FluentCRM/Actions/ApproveApplication.php:53
 msgid "Approve into group"
@@ -2892,7 +2897,7 @@ msgstr "Afgewezen aanvragers worden nooit door een automatisering goedgekeurd."
 
 #: app/Integrations/FluentCRM/Actions/ApproveApplication.php:68
 msgid "Send the customer the usual approval email"
-msgstr "Stuur de klant de gebruikelijke goedkeuringsmail"
+msgstr "Stuur de klant de gebruikelijke goedkeurings-e-mail"
 
 #: app/Integrations/FluentCRM/Actions/ApproveApplication.php:79
 #: app/Integrations/FluentCRM/Actions/ChangeGroup.php:87
@@ -2915,8 +2920,8 @@ msgid ""
 "The customer has not applied for B2B, and this step only approves pending "
 "applications."
 msgstr ""
-"De klant heeft geen B2B-aanvraag gedaan, en deze stap keurt alleen "
-"openstaande aanvragen goed."
+"De klant heeft geen B2B-aanvraag gedaan, en deze stap kan alleen openstaande "
+"aanvragen goedkeuren."
 
 #: app/Integrations/FluentCRM/Actions/ApproveApplication.php:111
 msgid "The application could not be approved."
@@ -2930,7 +2935,7 @@ msgstr "Goedgekeurd in “%s”"
 
 #: app/Integrations/FluentCRM/Actions/ApproveApplication.php:118
 msgid "(no email sent)"
-msgstr "(geen e-mail verstuurd)"
+msgstr "(geen e-mail verzonden)"
 
 #: app/Integrations/FluentCRM/Actions/ChangeGroup.php:26
 msgid "Change customer group"
@@ -3012,7 +3017,7 @@ msgid ""
 msgstr ""
 "Synchroniseer je groothandelsklanten met hun klantgroep, aanvraagstatus en "
 "bedrijf, zodat je campagnes kunt segmenteren en automatiseringen kunt laten "
-"draaien op B2B-gebeurtenissen."
+"draaien op B2B-events."
 
 #: app/Integrations/FluentCRM/DeepIntegration.php:57
 msgid "B2B customers are not synced with FluentCRM yet."
@@ -3024,9 +3029,9 @@ msgid ""
 "in sync as applications are approved, groups change and companies are "
 "updated."
 msgstr ""
-"Kies hieronder de standaardinstellingen en voer de eerste synchronisatie "
-"uit. Daarna blijven klanten gesynchroniseerd wanneer aanvragen worden "
-"goedgekeurd, groepen veranderen en bedrijven worden bijgewerkt."
+"Kies hieronder de standaardinstellingen en draai de eerste synchronisatie. "
+"Daarna blijven klanten gesynchroniseerd wanneer aanvragen worden "
+"goedgekeurd, groepen veranderen en bedrijven worden geüpdatet."
 
 #: app/Integrations/FluentCRM/DeepIntegration.php:59
 msgid "Sync B2B Customers"
@@ -3094,7 +3099,7 @@ msgstr "Bedrijf"
 
 #: app/Integrations/FluentCRM/Panel.php:80
 msgid "Business details"
-msgstr "Bedrijfsgegevens"
+msgstr "Bedrijfsdetails"
 
 #: app/Integrations/FluentCRM/Panel.php:85
 #: app/Integrations/FluentCRM/Panel.php:211
@@ -3321,7 +3326,7 @@ msgstr ""
 #: app/Integrations/FluentCRM/Segments.php:148
 #: app/Services/TranslationStrings.php:900
 msgid "Payment terms (days)"
-msgstr "Betalingstermijn (dagen)"
+msgstr "Betalingsvoorwaarden (dagen)"
 
 #: app/Integrations/FluentCRM/Segments.php:154
 msgid "Has a quote with status"
@@ -3335,7 +3340,7 @@ msgstr "Ingediend"
 #: app/Integrations/FluentCRM/Segments.php:158
 #: app/Services/TranslationStrings.php:1271
 msgid "Under review"
-msgstr "In behandeling"
+msgstr "Wordt beoordeeld"
 
 #: app/Integrations/FluentCRM/Segments.php:159
 #: app/Services/TranslationStrings.php:1272
@@ -3382,7 +3387,7 @@ msgstr "Link naar B2B-registratiepagina"
 
 #: app/Integrations/FluentCRM/SmartCodes.php:57
 msgid "Bulk order form link"
-msgstr "Link naar bulkbestelformulier"
+msgstr "Link naar formulier voor bulkbestellingen"
 
 #: app/Integrations/FluentCRM/Support/BaseB2BAction.php:100
 msgid ""
@@ -3390,8 +3395,8 @@ msgid ""
 "be skipped until a shop manager allows automations to change B2B accounts."
 msgstr ""
 "Terugschrijven staat uit in B2B Suite → Instellingen → Integraties, dus deze "
-"stap wordt overgeslagen totdat een winkelbeheerder automatiseringen toestaat "
-"B2B-accounts te wijzigen."
+"stap wordt overgeslagen totdat een winkelbeheerder automatiseringen gaat "
+"toestaan om B2B-accounts te wijzigen."
 
 #: app/Integrations/FluentCRM/Support/BaseB2BAction.php:153
 msgid "Write-back is off in B2B Suite → Settings → Integrations."
@@ -3438,7 +3443,8 @@ msgstr "Selecteer status"
 
 #: app/Integrations/FluentCRM/Support/BaseB2BTrigger.php:116
 msgid "A double opt-in email will be sent to new contacts."
-msgstr "Nieuwe contacten ontvangen een e-mail voor dubbele opt-in."
+msgstr ""
+"Er wordt een e-mail voor dubbele opt-in verzonden naar nieuwe contacten."
 
 #: app/Integrations/FluentCRM/Support/BaseB2BTrigger.php:140
 msgid "If the contact already exists?"
@@ -3532,7 +3538,7 @@ msgstr "Goedgekeurd in deze groepen"
 
 #: app/Integrations/FluentCRM/Triggers/RegistrationApproved.php:37
 msgid "Leave blank to run for any group."
-msgstr "Laat leeg om voor elke groep te starten."
+msgstr "Laat leeg om voor elke groep te laten draaien."
 
 #: app/Integrations/FluentCRM/Triggers/RegistrationRejected.php:20
 msgid "B2B application rejected"
@@ -3635,7 +3641,7 @@ msgstr "%1$s schreef over \"%2$s\":"
 
 #: app/Messaging/Emails.php:56
 msgid "Open the conversation"
-msgstr "Open het gesprek"
+msgstr "Conversatie openen"
 
 #: app/Messaging/Emails.php:74
 msgid "your enquiry"
@@ -3764,14 +3770,14 @@ msgstr "B2B-korting"
 #, php-format
 msgid "Add %1$d more item to get %2$s off your order."
 msgid_plural "Add %1$d more items to get %2$s off your order."
-msgstr[0] "Voeg nog %1$d artikel toe en krijg %2$s korting op je bestelling."
-msgstr[1] "Voeg nog %1$d artikelen toe en krijg %2$s korting op je bestelling."
+msgstr[0] "Nog %1$d item toevoegen voor %2$s korting op je bestelling."
+msgstr[1] "Nog %1$d items toevoegen voor %2$s korting op je bestelling."
 
 #. translators: 1: weight with unit, 2: discount such as 5% or $20
 #: app/Pricing/CartDiscount.php:195
 #, php-format
 msgid "Add %1$s more to get %2$s off your order."
-msgstr "Voeg nog %1$s toe en krijg %2$s korting op je bestelling."
+msgstr "Nog %1$s toevoegen voor %2$s korting op je bestelling."
 
 #. translators: 1: amount still to spend, 2: discount such as 5% or $20
 #: app/Pricing/CartDiscount.php:203
@@ -3784,7 +3790,7 @@ msgid ""
 "Coupons are not available on your wholesale account, because your account "
 "already has B2B pricing."
 msgstr ""
-"Kortingsbonnen zijn niet beschikbaar op je groothandelsaccount, omdat je "
+"Waardebonnen zijn niet beschikbaar op je groothandelsaccount, omdat je "
 "account al B2B-prijzen heeft."
 
 #: app/Pricing/PriceRulePresenter.php:46
@@ -3875,7 +3881,7 @@ msgstr ""
 msgid ""
 "A better price starts at %1$d items (you have %2$d), so it was not applied."
 msgstr ""
-"Een betere prijs geldt vanaf %1$d artikelen (je hebt %2$d), dus deze is niet "
+"Een betere prijs geldt vanaf %1$d items (je hebt %2$d), dus deze is niet "
 "toegepast."
 
 #: app/Registration/Emails.php:49
@@ -3888,7 +3894,7 @@ msgid ""
 "we will email you as soon as it is approved."
 msgstr ""
 "Bedankt voor je aanvraag voor een zakelijk account. Iemand beoordeelt deze "
-"binnenkort en we mailen je zodra deze is goedgekeurd."
+"binnenkort en we sturen je een e-mail zodra deze is goedgekeurd."
 
 #: app/Registration/Emails.php:57
 msgid "You do not need to do anything else for now."
@@ -3910,7 +3916,7 @@ msgstr "Je bent toegevoegd aan onze %s-prijzen."
 
 #: app/Registration/Emails.php:94
 msgid "Set your password and sign in"
-msgstr "Stel je wachtwoord in en log in"
+msgstr "Je wachtwoord instellen en aanmelden"
 
 #: app/Registration/Emails.php:100
 msgid "Your trade account is approved"
@@ -4057,7 +4063,7 @@ msgstr "Zakelijk e-mailadres"
 
 #: app/Registration/FormSchema.php:52
 msgid "We will send your account details here once approved."
-msgstr "We sturen je accountgegevens na goedkeuring hiernaartoe."
+msgstr "We sturen je accountdetails na goedkeuring hiernaartoe."
 
 #. translators: %s: field type token
 #: app/Registration/FormSchema.php:309
@@ -4137,14 +4143,15 @@ msgid ""
 "Your trade account application is with us and we will email you when it is "
 "reviewed."
 msgstr ""
-"Je aanvraag voor een zakelijk account is bij ons binnen en we mailen je "
-"zodra deze is beoordeeld."
+"Je aanvraag voor een zakelijk account is bij ons binnen en we sturen je een "
+"e-mail zodra deze is beoordeeld."
 
 #: app/Registration/RegistrationForm.php:580
 msgid ""
 "Thanks — your application is in. We will email you once it has been reviewed."
 msgstr ""
-"Bedankt — je aanvraag is binnen. We mailen je zodra deze is beoordeeld."
+"Bedankt — je aanvraag is binnen. We sturen je een e-mail zodra deze is "
+"beoordeeld."
 
 #: app/Registration/RegistrationForm.php:608
 msgid ""
@@ -4180,11 +4187,11 @@ msgstr ""
 "besloten map die is beschermd met een .htaccess-weigerregel, maar je server "
 "(nginx of IIS) leest .htaccess niet, dus de map is direct bereikbaar. De "
 "bestandsnamen zijn willekeurig en worden nooit aan de voorkant getoond, maar "
-"voeg voor volledige bescherming een serverregel toe die de map blokkeert."
+"voeg voor volledige bescherming een serverregel toe om de map te blokkeren."
 
 #: app/Registration/UploadHealth.php:67
 msgid "nginx — add inside your server block:"
-msgstr "nginx — voeg toe binnen je server-blok:"
+msgstr "nginx — dit toevoegen binnen je server-blok:"
 
 #: app/Registration/UploadHealth.php:74
 msgid "Uploaded registration files are private"
@@ -4197,8 +4204,8 @@ msgid ""
 "gated admin download."
 msgstr ""
 "De map met de geüploade bestanden van aanvragers is niet openbaar bereikbaar "
-"— directe verzoeken worden geblokkeerd en bestanden worden alleen geleverd "
-"via de beveiligde download in de beheeromgeving."
+"— directe aanvragen worden geblokkeerd en bestanden worden alleen geleverd "
+"na een aanvraag via de beveiligde download in de beheeromgeving."
 
 #: app/Registration/views/form.php:39
 msgid "Please fix the following:"
@@ -4348,7 +4355,7 @@ msgstr "WooCommerce %1$s of nieuwer (je hebt %2$s)"
 #: app/Services/Requirements.php:91
 msgid "B2B Suite for WooCommerce needs the following before it can run:"
 msgstr ""
-"B2B Suite for WooCommerce heeft het volgende nodig voordat het kan werken:"
+"B2B Suite for WooCommerce heeft het volgende nodig voordat het kan draaien:"
 
 #: app/Services/Scheduler.php:116
 msgid "Daily cleanup"
@@ -4382,7 +4389,7 @@ msgstr ""
 msgid ""
 "AI assistants connect through the free MCP Adapter plugin from WordPress.org."
 msgstr ""
-"AI-assistenten maken verbinding via de gratis MCP Adapter-plugin van "
+"Je kunt AI-assistenten koppelen via de gratis MCP Adapter-plugin van "
 "WordPress.org."
 
 #: app/Services/TranslationStrings.php:69
@@ -4402,16 +4409,16 @@ msgid ""
 "Customer data sharing is on: assistants can see customers’ emails, names and "
 "business details. Every read is recorded."
 msgstr ""
-"Het delen van klantgegevens staat aan: assistenten kunnen e-mailadressen, "
-"namen en bedrijfsgegevens van klanten zien. Elke leesactie wordt vastgelegd."
+"Het delen van klantgegevens staat aan: assistenten kunnen e-mails, namen en "
+"bedrijfsdetails van klanten zien. Elke leesactie wordt vastgelegd."
 
 #: app/Services/TranslationStrings.php:73
 msgid ""
 "Customer emails and business details stay private — assistants see customer "
 "ids, names on the account, groups and order totals only."
 msgstr ""
-"E-mailadressen en bedrijfsgegevens van klanten blijven privé — assistenten "
-"zien alleen klant-id's, namen op het account, groepen en besteltotalen."
+"E-mails en bedrijfsdetails van klanten blijven privé — assistenten zien "
+"alleen klant-id's, namen op het account, groepen en totalen van bestellingen."
 
 #: app/Services/TranslationStrings.php:74
 msgid ""
@@ -4422,7 +4429,7 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:75
 msgid "Connect an assistant"
-msgstr "Een assistent verbinden"
+msgstr "Een assistent koppelen"
 
 #: app/Services/TranslationStrings.php:76
 msgid ""
@@ -4466,7 +4473,7 @@ msgid ""
 "sent anywhere."
 msgstr ""
 "Plak het hier om de opdracht in te vullen. Het blijft in je browser en wordt "
-"nergens naartoe gestuurd."
+"nergens naartoe verzonden."
 
 #: app/Services/TranslationStrings.php:83
 msgid "Application Password"
@@ -4474,7 +4481,7 @@ msgstr "Applicatiewachtwoord"
 
 #: app/Services/TranslationStrings.php:84
 msgid "Run this in a terminal:"
-msgstr "Voer dit uit in een terminal:"
+msgstr "Dit uitvoeren in een terminal:"
 
 #: app/Services/TranslationStrings.php:85
 msgid "Claude Desktop"
@@ -4493,8 +4500,8 @@ msgid ""
 "In Claude Desktop open Settings → Developer → Edit Config, add this, and "
 "restart Claude:"
 msgstr ""
-"Open in Claude Desktop Settings → Developer → Edit Config, voeg dit toe en "
-"start Claude opnieuw:"
+"Open in Claude Desktop Settings → Developer → Edit Config. Je moet dit "
+"toevoegen en Claude opnieuw starten:"
 
 #: app/Services/TranslationStrings.php:89
 msgid "Server address:"
@@ -4555,7 +4562,7 @@ msgid ""
 "Assistants can’t read anything from your store. Turn it on to connect one."
 msgstr ""
 "Assistenten kunnen niets uit je winkel lezen. Zet het aan om er een te "
-"verbinden."
+"koppelen."
 
 #: app/Services/TranslationStrings.php:104
 msgid "One step left"
@@ -4568,12 +4575,12 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:106
 msgid "Ready to connect"
-msgstr "Klaar om te verbinden"
+msgstr "Klaar om te koppelen"
 
 #: app/Services/TranslationStrings.php:107
 msgid "Nothing has connected yet. Follow the steps below to connect Claude."
 msgstr ""
-"Er is nog niets verbonden. Volg de stappen hieronder om Claude te verbinden."
+"Er is nog niets verbonden. Volg de stappen hieronder om Claude te koppelen."
 
 #: app/Services/TranslationStrings.php:108
 msgid "AI assistant (MCP)"
@@ -4597,7 +4604,7 @@ msgstr "%s min geleden"
 #: app/Services/TranslationStrings.php:114
 #, php-format
 msgid "%s h ago"
-msgstr "%s u geleden"
+msgstr "%s uur geleden"
 
 #. translators: 1: how long ago (e.g. "5 min ago"), 2: connection or user name
 #: app/Services/TranslationStrings.php:116
@@ -4623,7 +4630,7 @@ msgid ""
 "only, with customer emails kept private."
 msgstr ""
 "Vraag Claude naar je groepen, prijzen, klanten en aanvragen — alleen lezen, "
-"met e-mailadressen van klanten privé gehouden."
+"met e-mails van klanten privé gehouden."
 
 #: app/Services/TranslationStrings.php:121
 msgid "Set it up"
@@ -4631,7 +4638,7 @@ msgstr "Instellen"
 
 #: app/Services/TranslationStrings.php:122
 msgid "Dismiss"
-msgstr "Sluiten"
+msgstr "Negeren"
 
 #: app/Services/TranslationStrings.php:123
 msgid "AI assistants"
@@ -4639,7 +4646,8 @@ msgstr "AI-assistenten"
 
 #: app/Services/TranslationStrings.php:124
 msgid "Connect Claude and other AI assistants under Settings → AI Connect."
-msgstr "Verbind Claude en andere AI-assistenten via Instellingen → AI Connect."
+msgstr ""
+"Claude en andere AI-assistenten koppelen via Instellingen → AI Connect."
 
 #: app/Services/TranslationStrings.php:125 app/Support/HealthCheck.php:301
 msgid "Open AI Connect"
@@ -4651,7 +4659,7 @@ msgstr "Registratieformulier"
 
 #: app/Services/TranslationStrings.php:127
 msgid "Build your B2B signup form — drag and drop"
-msgstr "Bouw je B2B-aanmeldformulier — met slepen en neerzetten"
+msgstr "Bouw je B2B-aanmeldformulier — met verslepen"
 
 #: app/Services/TranslationStrings.php:128
 msgid "Let Claude and other AI assistants work with your store"
@@ -4663,7 +4671,7 @@ msgstr "Facturen"
 
 #: app/Services/TranslationStrings.php:130
 msgid "Invoice design, business details and PDF options"
-msgstr "Factuurontwerp, bedrijfsgegevens en PDF-opties"
+msgstr "Factuurontwerp, bedrijfsdetails en PDF-opties"
 
 #: app/Services/TranslationStrings.php:132
 msgid "Licence"
@@ -4680,8 +4688,8 @@ msgid ""
 "logged."
 msgstr ""
 "Laat Claude en andere AI-assistenten met je B2B-winkel werken — vragen "
-"beantwoorden, en alleen wijzigingen aanbrengen als jij dat toestaat, elk met "
-"een voorbeeld en vastgelegd in het logboek."
+"beantwoorden, en alleen wijzigingen aanbrengen als je dat wilt toestaan, elk "
+"met een voorbeeld en vastgelegd in het logboek."
 
 #: app/Services/TranslationStrings.php:135
 msgid "Full documentation"
@@ -4703,16 +4711,16 @@ msgid ""
 "assistants connect with. Switch the site to HTTPS, or use the WP-CLI option "
 "for a local site."
 msgstr ""
-"Je site gebruikt geen HTTPS, dus WordPress maakt de wachtwoorden waarmee "
-"assistenten verbinden niet aan. Zet de site over op HTTPS, of gebruik de WP-"
-"CLI-optie voor een lokale site."
+"Je site gebruikt geen HTTPS, dus WordPress maakt de wachtwoorden die nodig "
+"zijn om assistenten te koppelen niet aan. Zet de site over op HTTPS, of "
+"gebruik de WP-CLI-optie voor een lokale site."
 
 #: app/Services/TranslationStrings.php:139
 msgid ""
 "Ask an administrator to connect an assistant. You can still see the status "
 "and activity here."
 msgstr ""
-"Vraag een beheerder om een assistent te verbinden. Je kunt de status en "
+"Vraag een beheerder om een assistent te koppelen. Je kunt de status en "
 "activiteit hier nog steeds zien."
 
 #: app/Services/TranslationStrings.php:140
@@ -4744,9 +4752,9 @@ msgid ""
 "Suite’s AI tools — nothing else in your dashboard — and every change it "
 "makes is logged under its name."
 msgstr ""
-"Een aparte gebruiker, “AI-agent”, waarmee assistenten inloggen. Deze kan "
-"alleen de AI-tools van B2B Suite gebruiken — verder niets in je dashboard — "
-"en elke wijziging die hij doet, wordt onder zijn naam vastgelegd."
+"Een aparte gebruiker, “AI-agent”, waarmee assistenten zich aanmelden. Deze "
+"kan alleen de AI-tools van B2B Suite gebruiken — verder niets in je "
+"dashboard — en elke wijziging die hij doet, wordt onder zijn naam vastgelegd."
 
 #: app/Services/TranslationStrings.php:146
 msgid "Also allow WooCommerce access (orders, products, customers)"
@@ -4787,8 +4795,8 @@ msgid ""
 "No connections yet. Add one for each app or computer, so you can revoke them "
 "one at a time."
 msgstr ""
-"Nog geen verbindingen. Voeg er een toe voor elke app of computer, zodat je "
-"ze één voor één kunt intrekken."
+"Nog geen verbindingen. Je kunt er een toevoegen voor elke app of computer, "
+"zodat je ze één voor één kunt intrekken."
 
 #: app/Services/TranslationStrings.php:154
 msgid "Agent settings"
@@ -4810,7 +4818,7 @@ msgstr "Dezelfde computer als de site? Gebruik dan WP-CLI"
 msgid ""
 "For a local or staging site: no password needed. Run this in a terminal:"
 msgstr ""
-"Voor een lokale of staging-site: geen wachtwoord nodig. Voer dit uit in een "
+"Voor een lokale of staging-site: geen wachtwoord nodig. Dit uitvoeren in een "
 "terminal:"
 
 #: app/Services/TranslationStrings.php:159
@@ -4897,7 +4905,7 @@ msgstr "Uit"
 #: app/Services/TranslationStrings.php:180
 #, php-format
 msgid "Connect “%s”"
-msgstr "“%s” verbinden"
+msgstr "“%s” koppelen"
 
 #: app/Services/TranslationStrings.php:181
 msgid ""
@@ -4905,7 +4913,7 @@ msgid ""
 "connection and add a new one."
 msgstr ""
 "Kopieer dit nu: het wachtwoord wordt maar één keer getoond. Ben je het "
-"kwijt, trek de verbinding dan in en voeg een nieuwe toe."
+"kwijt, dan moet je de verbinding intrekken en een nieuwe toevoegen."
 
 #: app/Services/TranslationStrings.php:182
 msgid "Claude Code"
@@ -4917,17 +4925,17 @@ msgstr "Andere apps"
 
 #: app/Services/TranslationStrings.php:184
 msgid "Any MCP client that supports HTTP with a header:"
-msgstr "Elke MCP-client die HTTP met een header ondersteunt:"
+msgstr "Elke MCP-client met ondersteuning voor HTTP met een header:"
 
 #: app/Services/TranslationStrings.php:185
 msgid "Assistants can’t reach your store. Turn it on to connect one."
 msgstr ""
 "Assistenten kunnen je winkel niet bereiken. Zet het aan om er een te "
-"verbinden."
+"koppelen."
 
 #: app/Services/TranslationStrings.php:186
 msgid "Nothing has connected yet. Add a connection below."
-msgstr "Er is nog niets verbonden. Voeg hieronder een verbinding toe."
+msgstr "Er is nog niets verbonden. Je kunt hieronder een koppeling toevoegen."
 
 #: app/Services/TranslationStrings.php:187
 msgid "Make changes"
@@ -4968,7 +4976,7 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:193
 msgid "Share customer details"
-msgstr "Klantgegevens delen"
+msgstr "Klantdetails delen"
 
 #: app/Services/TranslationStrings.php:194
 msgid ""
@@ -4977,8 +4985,8 @@ msgid ""
 "logged."
 msgstr ""
 "Uit: assistenten zien namen op het account, groepen en totalen, maar geen e-"
-"mailadressen of antwoorden op het registratieformulier. Aan: ze kunnen die "
-"ook zien, en elke leesactie wordt vastgelegd."
+"mails of antwoorden op het registratieformulier. Aan: ze kunnen die ook "
+"zien, en elke leesactie wordt vastgelegd."
 
 #: app/Services/TranslationStrings.php:195
 msgid "Looks things up"
@@ -5010,7 +5018,7 @@ msgstr "Gelezen"
 
 #: app/Services/TranslationStrings.php:202
 msgid "Connection setup"
-msgstr "Verbindingsinstellingen"
+msgstr "Setup van verbinding"
 
 #. translators: %s: the connection name
 #: app/Services/TranslationStrings.php:204
@@ -5113,7 +5121,9 @@ msgstr "Items in de prullenbak worden na %s dagen definitief verwijderd."
 
 #: app/Services/TranslationStrings.php:239
 msgid "Items stay in the Trash until you delete them permanently."
-msgstr "Items blijven in de prullenbak tot je ze definitief verwijdert."
+msgstr ""
+"Items blijven in de prullenbak tot je ervoor kiest ze definitief te "
+"verwijderen."
 
 #. translators: 1: number of customers, 2: number of price rules
 #: app/Services/TranslationStrings.php:241
@@ -5189,12 +5199,13 @@ msgid ""
 "If it is helping your wholesale store, a quick 5-star review means the world "
 "to us — and helps other merchants find it."
 msgstr ""
-"Als het je groothandelswinkel helpt, betekent een snelle 5-sterrenreview "
-"heel veel voor ons — en helpt het andere winkeliers om het te vinden."
+"Als het je groothandelswinkel helpt, betekent het heel veel voor ons als je "
+"het snel met 5 sterren wilt beoordelen — en het helpt andere winkeliers om "
+"het te vinden."
 
 #: app/Services/TranslationStrings.php:274
 msgid "Leave a 5-star review"
-msgstr "Laat een 5-sterrenreview achter"
+msgstr "Met 5 sterren beoordelen"
 
 #: app/Services/TranslationStrings.php:275
 msgid "Maybe later"
@@ -5372,13 +5383,13 @@ msgstr "%1$s van %2$s klaar"
 
 #: app/Services/TranslationStrings.php:335
 msgid "Setup progress"
-msgstr "Voortgang installatie"
+msgstr "Voortgang setup"
 
 #. translators: %s: setup step name
 #: app/Services/TranslationStrings.php:337
 #, php-format
 msgid "%s — done. Review this step."
-msgstr "%s — klaar. Bekijk deze stap."
+msgstr "%s — klaar. Deze stap beoordelen."
 
 #. translators: %s: setup step name
 #: app/Services/TranslationStrings.php:339
@@ -5392,7 +5403,7 @@ msgstr "Instellen"
 
 #: app/Services/TranslationStrings.php:341
 msgid "Waiting for you"
-msgstr "Wacht op jou"
+msgstr "Wacht op je actie"
 
 #: app/Services/TranslationStrings.php:342
 msgid "B2B sales"
@@ -5464,7 +5475,7 @@ msgstr "Nog geen klantgroepen."
 
 #: app/Services/TranslationStrings.php:360
 msgid "Review"
-msgstr "Bekijken"
+msgstr "Beoordelen"
 
 #: app/Services/TranslationStrings.php:361
 msgid "Scheduled tasks are unavailable"
@@ -5490,7 +5501,7 @@ msgstr "Laatste opschoning: %s"
 #: app/Services/TranslationStrings.php:366
 #, php-format
 msgid "%1$s: next run %2$s"
-msgstr "%1$s: volgende uitvoering %2$s"
+msgstr "%1$s: draait weer %2$s"
 
 #. translators: %s: background job name
 #: app/Services/TranslationStrings.php:368
@@ -5520,7 +5531,7 @@ msgstr "Aanvragen om te beoordelen"
 
 #: app/Services/TranslationStrings.php:375
 msgid "Quotes waiting for you"
-msgstr "Offertes die op jou wachten"
+msgstr "Offertes die op je wachten"
 
 #: app/Services/TranslationStrings.php:376
 msgid "Unanswered quote messages"
@@ -5715,7 +5726,7 @@ msgid ""
 "and gate payment and shipping methods (e.g. wholesale = invoice only). "
 "Included in B2B Suite Pro."
 msgstr ""
-"Voer een besloten winkel of hybride B2C+B2B-catalogus, verberg categorieën "
+"Draai een besloten winkel of hybride B2C+B2B-catalogus, verberg categorieën "
 "per groep en beperk betaal- en verzendmethoden (bijv. groothandel = alleen "
 "factuur). Inbegrepen in B2B Suite Pro."
 
@@ -5848,12 +5859,11 @@ msgstr "Bijvoorbeeld “5% korting op bestellingen boven $1,000”."
 
 #: app/Services/TranslationStrings.php:483
 msgid "Add your first discount"
-msgstr "Voeg je eerste korting toe"
+msgstr "Je eerste korting toevoegen"
 
 #: app/Services/TranslationStrings.php:484
 msgid "Needs Pro: several tiers, or a discount by item count or weight."
-msgstr ""
-"Vereist Pro: meerdere staffels, of korting op aantal artikelen of gewicht."
+msgstr "Vereist Pro: meerdere staffels, of korting op aantal items of gewicht."
 
 #: app/Services/TranslationStrings.php:485
 msgid "Edit cart discount"
@@ -5881,7 +5891,7 @@ msgstr "Subtotaal winkelwagentje"
 
 #: app/Services/TranslationStrings.php:491
 msgid "Number of items"
-msgstr "Aantal artikelen"
+msgstr "Aantal items"
 
 #: app/Services/TranslationStrings.php:492
 msgid "Cart weight"
@@ -5916,8 +5926,8 @@ msgid ""
 "Applies to B2B customers only, never to retail shoppers or guests. Free gift "
 "items don’t count."
 msgstr ""
-"Geldt alleen voor B2B-klanten, nooit voor retailklanten of gasten. Gratis "
-"cadeaus tellen niet mee."
+"Geldt alleen voor B2B-klanten, nooit voor retailshoppers of gasten. Gratis "
+"cadeau-items tellen niet mee."
 
 #: app/Services/TranslationStrings.php:500
 msgid "Save discount"
@@ -5929,7 +5939,7 @@ msgstr "Subtotaal winkelwagentje vanaf"
 
 #: app/Services/TranslationStrings.php:502
 msgid "Items from"
-msgstr "Artikelen vanaf"
+msgstr "Items vanaf"
 
 #. translators: %s: weight unit, e.g. kg
 #: app/Services/TranslationStrings.php:504
@@ -5941,7 +5951,7 @@ msgstr "Gewicht vanaf (%s)"
 #: app/Services/TranslationStrings.php:506
 #, php-format
 msgid "%s items"
-msgstr "%s artikelen"
+msgstr "%s items"
 
 #. translators: 1: discount such as 5% or $20, 2: where the tier starts, e.g.
 #. $1,000 or 50 items
@@ -5956,7 +5966,7 @@ msgstr "Deze korting naar de prullenbak verplaatsen?"
 
 #: app/Services/TranslationStrings.php:510
 msgid "Carts stop getting this discount straight away."
-msgstr "Winkelwagentjes krijgen deze korting direct niet meer."
+msgstr "Winkelwagens krijgen deze korting direct niet meer."
 
 #: app/Services/TranslationStrings.php:511
 msgid "Moved to the Trash."
@@ -6029,7 +6039,7 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:539
 msgid "Add your first deal"
-msgstr "Voeg je eerste deal toe"
+msgstr "Je eerste deal toevoegen"
 
 #: app/Services/TranslationStrings.php:540
 msgid "Deal"
@@ -6086,7 +6096,8 @@ msgstr "bijv. Doosdeal — palletwikkel"
 #: app/Services/TranslationStrings.php:553
 msgid "Only you see this. Buyers see the free gift in their cart."
 msgstr ""
-"Alleen jij ziet dit. Kopers zien het gratis cadeau in hun winkelwagentje."
+"Dit is alleen voor je zichtbaar. Kopers zien het gratis cadeau in hun "
+"winkelwagentje."
 
 #: app/Services/TranslationStrings.php:554
 msgid "What triggers the deal?"
@@ -6149,7 +6160,7 @@ msgstr "Geef als beloning"
 #: app/Services/TranslationStrings.php:564
 msgid "Gifting a different product, or the cheapest item, is a Pro feature."
 msgstr ""
-"Een ander product weggeven, of het goedkoopste artikel, is een Pro-functie."
+"Een ander product weggeven, of het goedkoopste item, is een Pro-functie."
 
 #: app/Services/TranslationStrings.php:565
 msgid "Which gift product?"
@@ -6209,7 +6220,9 @@ msgstr "het cadeauproduct"
 
 #: app/Services/TranslationStrings.php:582
 msgid "Set the buy and reward quantities to preview the deal."
-msgstr "Stel het koop- en beloningsaantal in om de deal te bekijken."
+msgstr ""
+"Stel het koop- en beloningsaantal in om een voorbeeld van de deal te "
+"bekijken."
 
 #. translators: %s: dynamic value(s) inserted at runtime
 #: app/Services/TranslationStrings.php:584
@@ -6229,7 +6242,7 @@ msgstr "gratis"
 #: app/Services/TranslationStrings.php:590
 #, php-format
 msgid "the cheapest %s qualifying item(s)"
-msgstr "de goedkoopste %s kwalificerende artikel(en)"
+msgstr "de goedkoopste %s kwalificerende item(s)"
 
 #. translators: %s: dynamic value(s) inserted at runtime
 #: app/Services/TranslationStrings.php:592
@@ -6383,7 +6396,7 @@ msgstr "Rol"
 
 #: app/Services/TranslationStrings.php:649
 msgid "Per-order limit"
-msgstr "Limiet per bestelling"
+msgstr "Beperking per bestelling"
 
 #: app/Services/TranslationStrings.php:650
 msgid "Held for approval above this"
@@ -6391,7 +6404,7 @@ msgstr "Boven dit bedrag vastgehouden voor goedkeuring"
 
 #: app/Services/TranslationStrings.php:652
 msgid "Monthly limit"
-msgstr "Maandlimiet"
+msgstr "Maandelijkse beperking"
 
 #: app/Services/TranslationStrings.php:653
 msgid "Across the calendar month"
@@ -6447,11 +6460,11 @@ msgstr "Uitnodiging verzonden."
 
 #: app/Services/TranslationStrings.php:671
 msgid "Spend limit saved."
-msgstr "Bestedingslimiet opgeslagen."
+msgstr "Bestedingsbeperking opgeslagen."
 
 #: app/Services/TranslationStrings.php:672
 msgid "Role updated."
-msgstr "Rol bijgewerkt."
+msgstr "Rol geüpdatet."
 
 #. translators: %s: dynamic value(s) inserted at runtime
 #: app/Services/TranslationStrings.php:674
@@ -6496,7 +6509,7 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:695
 msgid "Search name or email"
-msgstr "Zoek op naam of e-mail"
+msgstr "Zoeken op naam of e-mail"
 
 #: app/Services/TranslationStrings.php:697
 msgid "No customers match that"
@@ -6511,8 +6524,8 @@ msgid ""
 "Customers appear here once they’re on a trade account — approve an "
 "application, or assign a customer to a group from the row menu."
 msgstr ""
-"Klanten verschijnen hier zodra ze een zakelijk account hebben — keur een "
-"aanvraag goed, of wijs een klant vanuit het rijmenu aan een groep toe."
+"Klanten verschijnen hier zodra ze een zakelijk account hebben — een aanvraag "
+"goedkeuren, of een klant vanuit het rijmenu aan een groep toewijzen."
 
 #: app/Services/TranslationStrings.php:703
 msgid "Retail (no group)"
@@ -6564,7 +6577,8 @@ msgid ""
 "(downloads and order emails). Business details come from"
 msgstr ""
 "Kies een kant-en-klaar ontwerp — het wordt overal gebruikt waar een factuur-"
-"PDF wordt gegenereerd (downloads en bestelmails). Bedrijfsgegevens komen uit"
+"PDF wordt gegenereerd (downloads en e-mails bij bestellingen). "
+"Bedrijfsdetails komen uit"
 
 #: app/Services/TranslationStrings.php:731
 msgid "Settings › General"
@@ -6633,7 +6647,7 @@ msgstr "“%s” is nu je factuurontwerp."
 
 #: app/Services/TranslationStrings.php:748
 msgid "Font updated."
-msgstr "Lettertype bijgewerkt."
+msgstr "Lettertype geüpdatet."
 
 #: app/Services/TranslationStrings.php:749
 msgid "Choose a watermark image"
@@ -6694,8 +6708,8 @@ msgid ""
 "Start with one group called “Wholesale”, give it a discount, then add your "
 "trade customers to it."
 msgstr ""
-"Begin met één groep genaamd “Groothandel”, geef deze een korting en voeg "
-"vervolgens je zakelijke klanten eraan toe."
+"Begin met één groep genaamd “Groothandel” en geef deze een korting. Daarna "
+"kun je je zakelijke klanten eraan toevoegen."
 
 #: app/Services/TranslationStrings.php:774
 msgid "Create your first group"
@@ -6764,7 +6778,7 @@ msgstr "Prijsregels"
 
 #: app/Services/TranslationStrings.php:795
 msgid "Coupons"
-msgstr "Kortingsbonnen"
+msgstr "Waardebonnen"
 
 #: app/Services/TranslationStrings.php:796
 msgid "Not allowed"
@@ -6790,7 +6804,7 @@ msgstr "Groothandel"
 
 #: app/Services/TranslationStrings.php:803
 msgid "Only you see this name. Customers never see it."
-msgstr "Alleen jij ziet deze naam. Klanten zien deze nooit."
+msgstr "Deze naam is alleen voor je zichtbaar. Klanten zien deze nooit."
 
 #: app/Services/TranslationStrings.php:804
 msgid "Short description (optional)"
@@ -6802,7 +6816,7 @@ msgstr "Zakelijke klanten met een ondertekend account"
 
 #: app/Services/TranslationStrings.php:806
 msgid "Don’t allow coupons for this group"
-msgstr "Sta geen kortingsbonnen toe voor deze groep"
+msgstr "Geen waardebonnen toestaan voor deze groep"
 
 #: app/Services/TranslationStrings.php:807
 msgid ""
@@ -6825,7 +6839,7 @@ msgstr "Klanten in %s"
 #: app/Services/TranslationStrings.php:813
 #: app/Services/TranslationStrings.php:1105
 msgid "Search customers by name or email"
-msgstr "Zoek klanten op naam of e-mail"
+msgstr "Klanten zoeken op naam of e-mail"
 
 #: app/Services/TranslationStrings.php:814
 msgid "Add to group"
@@ -6891,7 +6905,7 @@ msgid ""
 msgstr ""
 "Verplaats je groepen, klanten en prijsregels vanuit B2BKing of Wholesale "
 "Suite. Bekijk eerst een voorbeeld — er verandert niets tot je importeert — "
-"en het is veilig om vaker uit te voeren."
+"en je kunt het veilig vaker uitvoeren."
 
 #: app/Services/TranslationStrings.php:847
 msgid "Data found — ready to import."
@@ -6929,7 +6943,7 @@ msgstr "Nieuw"
 
 #: app/Services/TranslationStrings.php:855
 msgid "Updated"
-msgstr "Bijgewerkt"
+msgstr "Geüpdatet"
 
 #: app/Services/TranslationStrings.php:856
 msgid "Skipped"
@@ -6946,8 +6960,7 @@ msgstr "Vereist controle (%s):"
 #, php-format
 msgid "Import your data from %s? This is safe to run again later."
 msgstr ""
-"Je gegevens importeren vanuit %s? Dit is veilig om later opnieuw uit te "
-"voeren."
+"Je gegevens importeren vanuit %s? Je kunt dit later veilig opnieuw uitvoeren."
 
 #: app/Services/TranslationStrings.php:864
 msgid "Import now"
@@ -6961,7 +6974,7 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:880
 msgid "Net terms & credit"
-msgstr "Betaling op rekening en krediet"
+msgstr "Betalingsvoorwaarden en krediet"
 
 #: app/Services/TranslationStrings.php:881
 msgid ""
@@ -6975,7 +6988,7 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:882
 msgid "Net terms are a Pro feature"
-msgstr "Betaling op rekening is een Pro-functie"
+msgstr "Betalingsvoorwaarden zijn een Pro-functie"
 
 #: app/Services/TranslationStrings.php:883
 msgid ""
@@ -7081,7 +7094,7 @@ msgstr "Bedrag"
 
 #: app/Services/TranslationStrings.php:912
 msgid "No ledger entries yet"
-msgstr "Nog geen grootboekregels"
+msgstr "Nog geen grootboekvermeldingen"
 
 #: app/Services/TranslationStrings.php:913
 msgid "Record a payment"
@@ -7109,7 +7122,7 @@ msgstr "Bedrag (+ meer verschuldigd, − minder verschuldigd)"
 
 #: app/Services/TranslationStrings.php:919
 msgid "Audit note (required)"
-msgstr "Auditnotitie (verplicht)"
+msgstr "Auditnotitie (vereist)"
 
 #: app/Services/TranslationStrings.php:920
 msgid "Reason for this adjustment"
@@ -7179,7 +7192,7 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:947
 msgid "Skip setup"
-msgstr "Installatie overslaan"
+msgstr "Setup overslaan"
 
 #: app/Services/TranslationStrings.php:948
 msgid "Get started"
@@ -7277,8 +7290,8 @@ msgid ""
 "Everything you just set up keeps working without Pro — these are what it "
 "adds."
 msgstr ""
-"Alles wat je zojuist hebt ingesteld, blijft werken zonder Pro — dit is wat "
-"het toevoegt."
+"Alles wat je zojuist hebt ingesteld, blijft werken zonder Pro — dit kan Pro "
+"eraan toevoegen."
 
 #: app/Services/TranslationStrings.php:974
 msgid "Company accounts with multiple buyers per business"
@@ -7287,7 +7300,7 @@ msgstr "Bedrijfsaccounts met meerdere kopers per bedrijf"
 #: app/Services/TranslationStrings.php:975
 msgid "Net terms & credit — let trusted buyers pay on account"
 msgstr ""
-"Betaling op rekening en krediet — laat vertrouwde kopers op rekening betalen"
+"Betalingsvoorwaarden en krediet — laat vertrouwde kopers op rekening betalen"
 
 #: app/Services/TranslationStrings.php:976
 msgid "RFQ / quoting for negotiated deals"
@@ -7358,7 +7371,7 @@ msgstr "Aanvragen beoordelen"
 
 #: app/Services/TranslationStrings.php:994
 msgid "One more tool: the bulk order form"
-msgstr "Nog één hulpmiddel: het bulkbestelformulier"
+msgstr "Nog één tool: het formulier voor bulkbestellingen"
 
 #: app/Services/TranslationStrings.php:995
 msgid ""
@@ -7368,7 +7381,7 @@ msgid ""
 msgstr ""
 "Laat kopers op één scherm hoeveelheden voor veel producten invullen — ideaal "
 "om snel opnieuw te bestellen. Voeg deze shortcode in, of gebruik het blok "
-"“B2B-bulkbestelformulier” in de editor."
+"“B2B-formulier voor bulkbestellingen” in de editor."
 
 #: app/Services/TranslationStrings.php:1007
 #: app/Services/TranslationStrings.php:1635
@@ -7382,7 +7395,7 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:1012
 msgid "Search customers (or leave empty for a guest)"
-msgstr "Zoek klanten (of laat leeg voor een gast)"
+msgstr "Klanten zoeken (of laat leeg voor een gast)"
 
 #: app/Services/TranslationStrings.php:1013
 #: app/Services/TranslationStrings.php:1086
@@ -7444,8 +7457,8 @@ msgid ""
 msgstr ""
 "Als meer dan één regel op hetzelfde niveau past, beslist het hoogste "
 "“Prioriteit”-getal; zijn die gelijk, dan wint de grootste korting. Regels "
-"worden live gecontroleerd, dus als je een product aan een categorie met "
-"korting toevoegt, geldt de prijs direct."
+"worden live gecontroleerd, dus bij het toevoegen van een product aan een "
+"categorie met korting geldt de prijs direct."
 
 #: app/Services/TranslationStrings.php:1038
 msgid "Import CSV"
@@ -7481,7 +7494,7 @@ msgid ""
 "Start from an export: edit rows, or add rows with an empty id. Rules not in "
 "the file are left alone."
 msgstr ""
-"Begin met een export: bewerk rijen, of voeg rijen toe met een leeg id. "
+"Begin met een export: rijen bewerken, of rijen toevoegen met een leeg id. "
 "Regels die niet in het bestand staan, blijven ongewijzigd."
 
 #: app/Services/TranslationStrings.php:1046
@@ -7494,7 +7507,7 @@ msgstr "toe te voegen"
 
 #: app/Services/TranslationStrings.php:1048
 msgid "to update"
-msgstr "bij te werken"
+msgstr "te updaten"
 
 #: app/Services/TranslationStrings.php:1049
 msgid "unchanged"
@@ -7561,8 +7574,9 @@ msgid ""
 "category applies its price straight away."
 msgstr ""
 "Alleen wanneer twee regels van hetzelfde type allebei passen, geeft het "
-"getal bij ‘Prioriteit’ de doorslag. Regels worden live gecontroleerd: voeg "
-"een product toe aan een afgeprijsde categorie en die prijs geldt meteen."
+"getal bij ‘Prioriteit’ de doorslag. Regels worden live gecontroleerd: bij "
+"het toevoegen van een product aan een afgeprijsde categorie geldt die prijs "
+"meteen."
 
 #: app/Services/TranslationStrings.php:1067
 msgid "Advanced (optional)"
@@ -7615,7 +7629,7 @@ msgstr ""
 #: app/Services/TranslationStrings.php:1081
 #: app/Services/TranslationStrings.php:1177
 msgid "Add your first rule"
-msgstr "Voeg je eerste regel toe"
+msgstr "Je eerste regel toevoegen"
 
 #: app/Services/TranslationStrings.php:1082
 #: app/Services/TranslationStrings.php:1178
@@ -7700,15 +7714,15 @@ msgstr "Tot hoeveelheid"
 
 #: app/Services/TranslationStrings.php:1112
 msgid "No limit"
-msgstr "Geen limiet"
+msgstr "Geen beperking"
 
 #: app/Services/TranslationStrings.php:1113
 msgid ""
 "Leave “up to” empty for no upper limit. Use this to give a better price for "
 "larger orders."
 msgstr ""
-"Laat “tot” leeg voor geen bovengrens. Gebruik dit om een betere prijs te "
-"geven voor grotere bestellingen."
+"Laat “tot” leeg als er geen beperking naar boven is. Gebruik dit om een "
+"betere prijs te geven voor grotere bestellingen."
 
 #: app/Services/TranslationStrings.php:1114
 msgid ""
@@ -7771,8 +7785,8 @@ msgid ""
 "Order rules for one group need Pro. Without it only the all-customers rule "
 "applies."
 msgstr ""
-"Bestelregels voor één groep vereisen Pro. Zonder Pro geldt alleen de regel "
-"voor alle klanten."
+"Bestellingsregels voor één groep vereisen Pro. Zonder Pro geldt alleen de "
+"regel voor alle klanten."
 
 #: app/Services/TranslationStrings.php:1148
 msgid "Needs Pro"
@@ -7783,36 +7797,36 @@ msgid ""
 "Order rules for one group are a Pro feature. Leave this empty to set the "
 "rule for all customers."
 msgstr ""
-"Bestelregels voor één groep zijn een Pro-functie. Laat dit leeg om de regel "
-"voor alle klanten in te stellen."
+"Bestellingsregels voor één groep zijn een Pro-functie. Laat dit leeg om de "
+"regel voor alle klanten in te stellen."
 
 #: app/Services/TranslationStrings.php:1150
 msgid "Minimum order value"
-msgstr "Minimale bestelwaarde"
+msgstr "Minimale waarde van bestelling"
 
 #: app/Services/TranslationStrings.php:1151
 msgid "Maximum order value"
-msgstr "Maximale bestelwaarde"
+msgstr "Maximale waarde van bestelling"
 
 #: app/Services/TranslationStrings.php:1152
 msgid "Minimum items"
-msgstr "Minimum aantal artikelen"
+msgstr "Minimum aantal items"
 
 #: app/Services/TranslationStrings.php:1153
 msgid "Maximum items"
-msgstr "Maximum aantal artikelen"
+msgstr "Maximum aantal items"
 
 #. translators: %s: number of items
 #: app/Services/TranslationStrings.php:1155
 #, php-format
 msgid "at least %s items"
-msgstr "minstens %s artikelen"
+msgstr "minstens %s items"
 
 #. translators: %s: number of items
 #: app/Services/TranslationStrings.php:1157
 #, php-format
 msgid "at most %s items"
-msgstr "maximaal %s artikelen"
+msgstr "maximaal %s items"
 
 #. translators: %s: a list of limits, e.g. "at least $100, at most 50 items"
 #: app/Services/TranslationStrings.php:1159
@@ -7825,8 +7839,9 @@ msgid ""
 "Checked on the cart and checkout. Order values are before tax and shipping; "
 "free gift items don’t count."
 msgstr ""
-"Gecontroleerd in het winkelwagentje en bij het afrekenen. Bestelwaarden zijn "
-"exclusief belasting en verzending; gratis cadeaus tellen niet mee."
+"Gecontroleerd in het winkelwagentje en bij het afrekenen. Waarden van "
+"bestellingen zijn exclusief belasting en verzending; gratis cadeau-items "
+"tellen niet mee."
 
 #: app/Services/TranslationStrings.php:1163
 msgid "Sell in packs (“cases of 6”) or set a trade minimum."
@@ -7868,12 +7883,12 @@ msgstr "Geen effect"
 #: app/Services/TranslationStrings.php:1171
 #, php-format
 msgid "Order total of at least %s."
-msgstr "Besteltotaal van minstens %s."
+msgstr "Totaal van de bestelling van minstens %s."
 
 #: app/Services/TranslationStrings.php:1172
 #: app/Services/TranslationStrings.php:1631
 msgid "Order quantities"
-msgstr "Bestelhoeveelheden"
+msgstr "Hoeveelheden per bestelling"
 
 #: app/Services/TranslationStrings.php:1173
 msgid ""
@@ -7898,7 +7913,7 @@ msgid ""
 "doesn’t fit."
 msgstr ""
 "Gebruik deze om per verpakking te verkopen (“dozen van 6”) of om een "
-"zakelijk minimum in te stellen. Kopers zien een duidelijke melding in het "
+"zakelijk minimum in te stellen. Kopers zien een duidelijk bericht in het "
 "winkelwagentje en opnieuw bij het afrekenen als de hoeveelheid niet klopt."
 
 #: app/Services/TranslationStrings.php:1180
@@ -7967,7 +7982,7 @@ msgstr "Kopers moeten %s bestellen."
 
 #: app/Services/TranslationStrings.php:1212
 msgid "No limits set."
-msgstr "Geen limieten ingesteld."
+msgstr "Geen beperkingen ingesteld."
 
 #: app/Services/TranslationStrings.php:1213
 msgid "Set a minimum, maximum or pack size to see what buyers can order."
@@ -8010,7 +8025,7 @@ msgid ""
 "negotiation, and one-click conversion to an order at the quoted prices. "
 "Included in B2B Suite Pro."
 msgstr ""
-"Laat kopers een offerte aanvragen in plaats van tegen catalogusprijs te "
+"Laat kopers een offerteaanvraag doen in plaats van tegen catalogusprijs te "
 "kopen: een \"Toevoegen aan offerte\"-mandje, een beheerdersinbox met "
 "aanbiedingen en vervaldatum per regel, onderhandeling in een thread, en "
 "omzetting met één klik naar een bestelling tegen de geoffreerde prijzen. "
@@ -8034,7 +8049,7 @@ msgstr "Offerte"
 
 #: app/Services/TranslationStrings.php:1243
 msgid "Items"
-msgstr "Artikelen"
+msgstr "Items"
 
 #: app/Services/TranslationStrings.php:1245
 #: app/Services/TranslationStrings.php:1947
@@ -8060,7 +8075,7 @@ msgstr "Je bod (per stuk)"
 
 #: app/Services/TranslationStrings.php:1252
 msgid "No line items on this quote."
-msgstr "Geen regels in deze offerte."
+msgstr "Geen regelitems in deze offerte."
 
 #: app/Services/TranslationStrings.php:1253
 msgid "Offer expires"
@@ -8081,7 +8096,7 @@ msgstr "Offerte afwijzen"
 #: app/Services/TranslationStrings.php:1257
 #: app/Services/TranslationStrings.php:1990
 msgid "Conversation"
-msgstr "Gesprek"
+msgstr "Conversatie"
 
 #: app/Services/TranslationStrings.php:1258
 msgid "No messages yet."
@@ -8117,8 +8132,8 @@ msgid ""
 "This removes the quote and its items. The conversation thread is kept. This "
 "can’t be undone."
 msgstr ""
-"Hiermee worden de offerte en de items ervan verwijderd. Het gesprek blijft "
-"bewaard. Dit kan niet ongedaan worden gemaakt."
+"Deze actie zal de offerte en de items ervan verwijderen. De "
+"conversatiethread blijft bewaard. Dit kan niet ongedaan worden gemaakt."
 
 #: app/Services/TranslationStrings.php:1268
 msgid "Only draft, declined, or expired quotes can be deleted."
@@ -8203,7 +8218,9 @@ msgstr "Geselecteerde afwijzen"
 
 #: app/Services/TranslationStrings.php:1306
 msgid "Add this shortcode to a page and applications will appear here:"
-msgstr "Voeg deze shortcode toe aan een pagina en aanvragen verschijnen hier:"
+msgstr ""
+"Na het toevoegen van deze shortcode aan een pagina verschijnen aanvragen "
+"hier:"
 
 #: app/Services/TranslationStrings.php:1307
 msgid "shortcode, and applications will appear here."
@@ -8310,7 +8327,7 @@ msgstr ""
 "Pas het nultarief toe op de kopers die daarvoor in aanmerking komen: "
 "handmatig vrijgestelde groepen en klanten, of geldige EU "
 "grensoverschrijdende btw-nummers (verlegging). Belasting wordt herberekend "
-"bij zowel klassiek als block-afrekenen."
+"in zowel de klassieke afrekenpagina als het afrekenblok."
 
 #: app/Services/TranslationStrings.php:1348
 msgid "Tax exemption & VIES are Pro features"
@@ -8324,7 +8341,7 @@ msgid ""
 msgstr ""
 "Markeer groepen of klanten als belastingvrij met een certificaat in het "
 "dossier, en valideer EU btw-nummers live tegen VIES voor automatische "
-"verlegging — met een goede terugval wanneer VIES niet bereikbaar is. "
+"verlegging — met een goede fallback wanneer VIES niet bereikbaar is. "
 "Inbegrepen in B2B Suite Pro."
 
 #: app/Services/TranslationStrings.php:1351
@@ -8401,9 +8418,9 @@ msgid ""
 "CRM, or automation. The REST API is included; outbound webhooks are part of "
 "Pro."
 msgstr ""
-"Lees je B2B-gegevens overal via REST uit en stuur gebeurtenissen naar je "
-"ERP, CRM of automatisering. De REST API is inbegrepen; uitgaande webhooks "
-"maken deel uit van Pro."
+"Lees je B2B-gegevens overal via REST uit en stuur events naar je ERP, CRM of "
+"automatisering. De REST API is inbegrepen; uitgaande webhooks maken deel uit "
+"van Pro."
 
 #: app/Services/TranslationStrings.php:1383
 msgid "Add webhook"
@@ -8458,7 +8475,7 @@ msgid ""
 "registration, a submitted quote, an order awaiting approval, an overdue "
 "invoice. Each delivery is signed ("
 msgstr ""
-"Stuur gebeurtenissen naar je ERP, CRM of automatisering op het moment dat ze "
+"Stuur events naar je ERP, CRM of automatisering op het moment dat ze "
 "plaatsvinden — een nieuwe registratie, een ingediende offerte, een "
 "bestelling die op goedkeuring wacht, een achterstallige factuur. Elke "
 "levering is ondertekend ("
@@ -8480,13 +8497,13 @@ msgid ""
 "Add an endpoint and choose which events to send. Each delivery is signed so "
 "your receiver can verify it came from this store."
 msgstr ""
-"Voeg een endpoint toe en kies welke gebeurtenissen je verstuurt. Elke "
+"Je kunt een endpoint toevoegen en kiezen welke events je verstuurt. Elke "
 "levering is ondertekend zodat je ontvanger kan verifiëren dat deze van deze "
 "winkel komt."
 
 #: app/Services/TranslationStrings.php:1399
 msgid "Add your first webhook"
-msgstr "Voeg je eerste webhook toe"
+msgstr "Je eerste webhook toevoegen"
 
 #: app/Services/TranslationStrings.php:1400
 msgid "Endpoint"
@@ -8526,7 +8543,7 @@ msgstr "Levering-URL"
 
 #: app/Services/TranslationStrings.php:1409
 msgid "Events to send"
-msgstr "Te versturen gebeurtenissen"
+msgstr "Te versturen events"
 
 #: app/Services/TranslationStrings.php:1411
 msgid "Signing secret"
@@ -8573,7 +8590,7 @@ msgstr "Webhook verwijderen?"
 #: app/Services/TranslationStrings.php:1423
 #, php-format
 msgid "Nothing more will be sent to %s."
-msgstr "Er wordt niets meer naar %s verstuurd."
+msgstr "Er wordt niets meer naar %s verzonden."
 
 #: app/Services/TranslationStrings.php:1424
 msgid "Webhook removed."
@@ -8582,7 +8599,7 @@ msgstr "Webhook verwijderd."
 #: app/Services/TranslationStrings.php:1436
 #: app/Services/TranslationStrings.php:1656
 msgid "Bulk order form"
-msgstr "Bulkbestelformulier"
+msgstr "Formulier voor bulkbestellingen"
 
 #: app/Services/TranslationStrings.php:1437
 msgid "Bulk ordering matrix"
@@ -8603,8 +8620,8 @@ msgid ""
 "Size, or Size × Color). Products with three or more attributes, or more than "
 "400 variations, use the standard add-to-cart form instead."
 msgstr ""
-"Geldt voor variabele producten met een of twee variatiekenmerken (bijv. "
-"Maat, of Maat × Kleur). Producten met drie of meer kenmerken, of meer dan "
+"Geldt voor variabele producten met een of twee variatie-attributen (bijv. "
+"Maat, of Maat × Kleur). Producten met drie of meer attributen, of meer dan "
 "400 variaties, gebruiken in plaats daarvan het standaardformulier voor "
 "toevoegen aan winkelwagen."
 
@@ -8616,11 +8633,13 @@ msgstr "Inbegrepen in B2B Suite Pro."
 #: app/Services/TranslationStrings.php:1442
 #, php-format
 msgid "How the storefront bulk order table (%s) looks and behaves."
-msgstr "Hoe de bulkbesteltabel in de winkel (%s) eruitziet en zich gedraagt."
+msgstr ""
+"Hoe de tabel voor bulkbestellingen in de winkel (%s) eruitziet en zich "
+"gedraagt."
 
 #: app/Services/TranslationStrings.php:1444
 msgid "Layout"
-msgstr "Indeling"
+msgstr "Lay-out"
 
 #: app/Services/TranslationStrings.php:1445
 msgid "Products per page"
@@ -8671,7 +8690,7 @@ msgstr "Gedrag"
 
 #: app/Services/TranslationStrings.php:1456
 msgid "Keep the order total bar sticky at the bottom"
-msgstr "Houd de bestellingtotaalbalk vast onderaan"
+msgstr "Houd de totaalbalk van de bestelling sticky onderaan"
 
 #: app/Services/TranslationStrings.php:1457
 msgid "Hide out-of-stock products (instead of showing them disabled)"
@@ -8685,7 +8704,7 @@ msgstr "Toon in de tabel"
 
 #: app/Services/TranslationStrings.php:1459
 msgid "Product thumbnails"
-msgstr "Productminiaturen"
+msgstr "Productthumbnails"
 
 #: app/Services/TranslationStrings.php:1460
 msgid "SKU under the product name"
@@ -8701,7 +8720,7 @@ msgstr "“Bespaar %”-badge bij kortingen"
 
 #: app/Services/TranslationStrings.php:1463
 msgid "Tools buyers can use"
-msgstr "Hulpmiddelen die kopers kunnen gebruiken"
+msgstr "Tools die kopers kunnen gebruiken"
 
 #: app/Services/TranslationStrings.php:1464
 msgid "Paste SKUs / CSV quick add"
@@ -8777,7 +8796,7 @@ msgstr "Wanneer je verwijdert"
 #: app/Services/TranslationStrings.php:1492
 msgid "Delete B2B settings, groups and pricing when the plugin is deleted"
 msgstr ""
-"Verwijder B2B-instellingen, groepen en prijzen wanneer de plugin wordt "
+"B2B-instellingen, groepen en prijzen verwijderen wanneer de plugin wordt "
 "verwijderd"
 
 #: app/Services/TranslationStrings.php:1493
@@ -8792,16 +8811,15 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:1494
 msgid "Also delete credit ledgers and financial records"
-msgstr "Verwijder ook kredietgrootboeken en financiële gegevens"
+msgstr "Ook kredietgrootboeken en financiële gegevens verwijderen"
 
 #: app/Services/TranslationStrings.php:1495
 msgid ""
 "Only tick this if you’re sure. You may be legally required to keep "
 "accounting records — export them first if in doubt."
 msgstr ""
-"Vink dit alleen aan als je het zeker weet. Je bent mogelijk wettelijk "
-"verplicht om boekhoudkundige gegevens te bewaren — exporteer ze eerst bij "
-"twijfel."
+"Vink dit alleen aan als je het zeker weet. Mogelijk is het wettelijk vereist "
+"dat je boekhoudkundige gegevens bewaart — exporteer ze eerst bij twijfel."
 
 #: app/Services/TranslationStrings.php:1513
 msgid "Integrations"
@@ -8809,11 +8827,11 @@ msgstr "Integraties"
 
 #: app/Services/TranslationStrings.php:1514
 msgid "Connect B2B Suite to the tools your team already works in."
-msgstr "Koppel B2B Suite aan de tools waarmee je team al werkt."
+msgstr "B2B Suite koppelen aan de tools waarmee je team al werkt."
 
 #: app/Services/TranslationStrings.php:1515
 msgid "Connect your CRM and marketing tools"
-msgstr "Koppel je CRM- en marketingtools"
+msgstr "Je CRM- en marketingtools koppelen"
 
 #: app/Services/TranslationStrings.php:1516
 msgid "Not installed"
@@ -8825,7 +8843,7 @@ msgstr "Verbonden"
 
 #: app/Services/TranslationStrings.php:1518
 msgid "Enabled — reload to connect"
-msgstr "Ingeschakeld — herlaad om te verbinden"
+msgstr "Ingeschakeld — herlaad om te koppelen"
 
 #: app/Services/TranslationStrings.php:1519
 msgid "Detected"
@@ -8840,7 +8858,7 @@ msgstr ""
 "Start automatiseringen wanneer aanvragen binnenkomen, niveaus veranderen, "
 "offertes vorderen of facturen achterstallig raken; segmenteer campagnes op "
 "groep, bedrijf en krediet; en laat automatiseringen aanvragen goedkeuren of "
-"groepen wijzigen als je dat toestaat."
+"groepen wijzigen als je dat wilt toestaan."
 
 #: app/Services/TranslationStrings.php:1521
 msgid "Install and activate FluentCRM to use this integration."
@@ -8877,8 +8895,9 @@ msgid ""
 "and tags are unaffected."
 msgstr ""
 "Aan, maar FluentCRM heeft het nog niet ingesteld — open FluentCRM › "
-"Settings › Experimental Features en sla één keer op. Bedrijfssynchronisatie "
-"wacht tot dan; contacten en tags worden niet beïnvloed."
+"Settings › Experimental Features en klik één keer op opslaan. "
+"Bedrijfssynchronisatie wacht tot dan; contacten en tags worden niet "
+"beïnvloed."
 
 #: app/Services/TranslationStrings.php:1528
 msgid "Automation conditions"
@@ -8900,13 +8919,13 @@ msgid ""
 "Not run yet — start it from the B2B Suite panel in FluentCRM once the "
 "integration is enabled below."
 msgstr ""
-"Nog niet uitgevoerd — start het vanuit het B2B Suite-paneel in FluentCRM "
-"zodra de integratie hieronder is ingeschakeld."
+"Nog niet gedraaid — start het vanuit het B2B Suite-paneel in FluentCRM zodra "
+"de integratie hieronder is ingeschakeld."
 
 #: app/Services/TranslationStrings.php:1533
 msgid "Available — add B2B conditions to any FluentCRM automation"
 msgstr ""
-"Beschikbaar — voeg B2B-voorwaarden toe aan elke FluentCRM-automatisering"
+"Beschikbaar — B2B-voorwaarden toevoegen aan elke FluentCRM-automatisering"
 
 #: app/Services/TranslationStrings.php:1534
 msgid ""
@@ -8926,10 +8945,10 @@ msgid ""
 "FluentCRM › Settings › Integrations › B2B Suite, where you choose the "
 "default lists, tags and contact status and run the first sync."
 msgstr ""
-"Er wordt niets naar FluentCRM verstuurd totdat dit aan staat. Rond daarna de "
-"installatie af in FluentCRM › Settings › Integrations › B2B Suite, waar je "
-"de standaardlijsten, tags en contactstatus kiest en de eerste synchronisatie "
-"uitvoert."
+"Er wordt niets naar FluentCRM verzonden totdat dit aan staat. Rond daarna de "
+"setup af in FluentCRM › Settings › Integrations › B2B Suite, waar je de "
+"standaardlijsten, tags en contactstatus kiest en de eerste synchronisatie "
+"kunt uitvoeren."
 
 #: app/Services/TranslationStrings.php:1537
 msgid "Open the B2B Suite panel in FluentCRM"
@@ -9055,7 +9074,7 @@ msgstr "Verberg ook de toevoegen-aan-winkelwagen-knop"
 #: app/Services/TranslationStrings.php:1568
 msgid "Stops visitors adding items they can’t see a price for."
 msgstr ""
-"Voorkomt dat bezoekers artikelen toevoegen waarvan ze geen prijs kunnen zien."
+"Voorkomt dat bezoekers items toevoegen waarvan ze geen prijs kunnen zien."
 
 #: app/Services/TranslationStrings.php:1569
 msgid "What visitors see instead of the price"
@@ -9094,7 +9113,7 @@ msgstr "Aanvragers zien normale retailprijzen tot je ze goedkeurt."
 
 #: app/Services/TranslationStrings.php:1576
 msgid "Approve new applicants automatically"
-msgstr "Keur nieuwe aanvragers automatisch goed"
+msgstr "Nieuwe aanvragers automatisch goedkeuren"
 
 #: app/Services/TranslationStrings.php:1577
 msgid "Off by default — most stores review applications by hand."
@@ -9159,8 +9178,8 @@ msgid ""
 "Adds a small “Save 20%” badge next to a B2B price that is lower than the "
 "regular price."
 msgstr ""
-"Toont een klein ‘Bespaar 20%’-label naast een B2B-prijs die lager is dan de "
-"normale prijs."
+"Voegt toe: een klein ‘Bespaar 20%’-label naast een B2B-prijs die lager is "
+"dan de normale prijs."
 
 #: app/Services/TranslationStrings.php:1592
 msgid "Show B2B prices"
@@ -9192,7 +9211,7 @@ msgstr "Wordt na elke B2B-prijs getoond, bijvoorbeeld ‘per doos’."
 
 #: app/Services/TranslationStrings.php:1598
 msgid "Invoice business details"
-msgstr "Zakelijke factuurgegevens"
+msgstr "Zakelijke factuurdetails"
 
 #: app/Services/TranslationStrings.php:1599
 msgid "Shown on your invoice PDFs. Choose the design under"
@@ -9216,7 +9235,7 @@ msgstr "Contact-e-mailadres"
 
 #: app/Services/TranslationStrings.php:1606
 msgid "Footer note (payment terms, thank-you message)"
-msgstr "Voettekstnotitie (betalingsvoorwaarden, bedankbericht)"
+msgstr "Footernotitie (betalingsvoorwaarden, bedankbericht)"
 
 #: app/Services/TranslationStrings.php:1607
 msgid "Copy failed — select the code and copy manually."
@@ -9224,7 +9243,7 @@ msgstr "Kopiëren mislukt — selecteer de code en kopieer handmatig."
 
 #: app/Services/TranslationStrings.php:1620
 msgid "Setup"
-msgstr "Installatie"
+msgstr "Setup"
 
 #: app/Services/TranslationStrings.php:1621
 msgid "Help"
@@ -9232,7 +9251,7 @@ msgstr "Help"
 
 #: app/Services/TranslationStrings.php:1623
 msgid "Setup progress and what needs attention"
-msgstr "Installatievoortgang en wat aandacht nodig heeft"
+msgstr "Setup-voortgang en wat aandacht nodig heeft"
 
 #: app/Services/TranslationStrings.php:1624
 msgid "Inbox"
@@ -9288,7 +9307,7 @@ msgstr "Prijzen onderhandelen vóór de bestelling"
 
 #: app/Services/TranslationStrings.php:1647
 msgid "Net terms"
-msgstr "Betaling op rekening"
+msgstr "Betalingsvoorwaarden"
 
 #: app/Services/TranslationStrings.php:1648
 msgid "Credit limits and pay-on-invoice"
@@ -9296,7 +9315,7 @@ msgstr "Kredietlimieten en betalen op factuur"
 
 #: app/Services/TranslationStrings.php:1651
 msgid "Store identity and invoice details"
-msgstr "Winkelidentiteit en factuurgegevens"
+msgstr "Winkelidentiteit en factuurdetails"
 
 #: app/Services/TranslationStrings.php:1652
 msgid "Tax & VAT"
@@ -9312,7 +9331,7 @@ msgstr "Wie prijzen kan zien en aan het winkelwagentje kan toevoegen"
 
 #: app/Services/TranslationStrings.php:1657
 msgid "Display, tools, accent colour and custom CSS"
-msgstr "Weergave, hulpmiddelen, accentkleur en aangepaste CSS"
+msgstr "Weergave, tools, accentkleur en aangepaste CSS"
 
 #: app/Services/TranslationStrings.php:1658
 msgid "Pages"
@@ -9327,8 +9346,8 @@ msgid ""
 "Add these shortcodes to any page to place a B2B storefront surface for your "
 "buyers."
 msgstr ""
-"Voeg deze shortcodes toe aan een pagina om een onderdeel van je B2B-winkel "
-"voor je kopers te plaatsen."
+"Je kunt deze shortcodes aan elke pagina toevoegen om een onderdeel van je "
+"B2B-winkel voor je kopers te plaatsen."
 
 #: app/Services/TranslationStrings.php:1661
 msgid "Storefront shortcodes"
@@ -9339,12 +9358,12 @@ msgid ""
 "Where prospects apply for a trade account. Approved applications appear "
 "under Registrations."
 msgstr ""
-"Waar prospects een zakelijk account aanvragen. Aanvragen verschijnen onder "
-"Registraties."
+"Waar prospects een zakelijk account aanvragen. Goedgekeurde aanvragen "
+"verschijnen onder Registraties."
 
 #: app/Services/TranslationStrings.php:1666
 msgid "Bulk / quick order form"
-msgstr "Bulk-/snelbestelformulier"
+msgstr "Formulier voor bulk-/snelbestellingen"
 
 #: app/Services/TranslationStrings.php:1667
 msgid ""
@@ -9352,7 +9371,7 @@ msgid ""
 "the “B2B bulk order form” editor block."
 msgstr ""
 "Kopers vullen op één scherm hoeveelheden voor veel producten in. Ook "
-"beschikbaar als het editorblok “B2B-bulkbestelformulier”."
+"beschikbaar als het editorblok “B2B-formulier voor bulkbestellingen”."
 
 #: app/Services/TranslationStrings.php:1668
 msgid "Buyer message centre"
@@ -9363,8 +9382,8 @@ msgid ""
 "Buyers read and reply to their threads. Also added automatically as a "
 "“Messages” tab under My Account."
 msgstr ""
-"Kopers lezen en beantwoorden hun gesprekken. Wordt ook automatisch "
-"toegevoegd als tabblad “Berichten” onder Mijn account."
+"Kopers lezen en beantwoorden hun threads. Wordt ook automatisch toegevoegd "
+"als tabblad “Berichten” onder Mijn account."
 
 #: app/Services/TranslationStrings.php:1670
 msgid "Buyer quote centre"
@@ -9400,11 +9419,11 @@ msgstr "API en webhooks"
 
 #: app/Services/TranslationStrings.php:1679
 msgid "REST access and event notifications"
-msgstr "REST-toegang en gebeurtenismeldingen"
+msgstr "REST-toegang en eventmeldingen"
 
 #: app/Services/TranslationStrings.php:1681
 msgid "What happens to your data if you remove the plugin"
-msgstr "Wat er met je gegevens gebeurt als je de plugin verwijdert"
+msgstr "Wat er met je gegevens gebeurt bij het verwijderen van de plugin"
 
 #: app/Services/TranslationStrings.php:1695
 msgid "Unread messages"
@@ -9422,7 +9441,7 @@ msgstr "Thema: %s"
 
 #: app/Services/TranslationStrings.php:1699
 msgid "Toggle color theme"
-msgstr "Kleurthema wisselen"
+msgstr "Toggle voor kleurthema"
 
 #: app/Services/TranslationStrings.php:1700
 msgid "Light"
@@ -9478,19 +9497,19 @@ msgstr ""
 
 #: app/Services/TranslationStrings.php:1726
 msgid "Contact support"
-msgstr "Contact opnemen met support"
+msgstr "Contact opnemen met ondersteuning"
 
 #: app/Services/TranslationStrings.php:1728
 msgid ""
 "A quick review on WordPress.org keeps us motivated and helps other merchants "
 "find the plugin. It only takes a minute."
 msgstr ""
-"Een korte review op WordPress.org houdt ons gemotiveerd en helpt andere "
-"winkeliers de plugin te vinden. Het kost maar een minuut."
+"Als je ons kort beoordeelt op WordPress.org, houdt dat ons gemotiveerd en "
+"helpt het andere winkeliers de plugin te vinden. Het kost maar een minuut."
 
 #: app/Services/TranslationStrings.php:1729
 msgid "Leave a review"
-msgstr "Laat een review achter"
+msgstr "Plugin beoordelen"
 
 #: app/Services/TranslationStrings.php:1732
 msgid "Quick links"
@@ -9502,7 +9521,7 @@ msgstr "Documentatie"
 
 #: app/Services/TranslationStrings.php:1734
 msgid "Setup guides, tutorials and FAQs"
-msgstr "Installatiehandleidingen, tutorials en veelgestelde vragen"
+msgstr "Setup-handleidingen, tutorials en FAQ's"
 
 #: app/Services/TranslationStrings.php:1735
 msgid "Plugin page"
@@ -9510,7 +9529,7 @@ msgstr "Pluginpagina"
 
 #: app/Services/TranslationStrings.php:1736
 msgid "Details, changelog and latest version"
-msgstr "Details, wijzigingslog en nieuwste versie"
+msgstr "Details, changelog en nieuwste versie"
 
 #: app/Services/TranslationStrings.php:1737
 msgid "Community forum"
@@ -9535,10 +9554,11 @@ msgid ""
 "a fixed amount off, or a set price. Assign customers to the group and they "
 "see their pricing everywhere, including at checkout."
 msgstr ""
-"Maak een klantgroep aan onder Prijzen › Klantgroepen en voeg daarna onder "
-"Prijzen › Prijsregels een prijsregel toe die op die groep is gericht — een "
-"percentage korting, een vast bedrag korting of een vaste prijs. Wijs klanten "
-"toe aan de groep en ze zien hun prijzen overal, ook bij het afrekenen."
+"Maak een klantgroep aan onder Prijzen › Klantgroepen. Daarna kun je onder "
+"Prijzen › Prijsregels een prijsregel toevoegen die op die groep is gericht — "
+"een percentage korting, een vast bedrag korting of een vaste prijs. Wijs "
+"klanten toe aan de groep en ze zien hun prijzen overal, ook bij het "
+"afrekenen."
 
 #: app/Services/TranslationStrings.php:1744
 msgid ""
@@ -9567,10 +9587,10 @@ msgid ""
 "applications appear under Customers › Applications, where you approve or "
 "reject them. Approved buyers are placed into the customer group you choose."
 msgstr ""
-"B2B Suite voegt een zakelijk registratieformulier toe met je eigen "
-"bedrijfsvelden. Nieuwe aanvragen verschijnen onder Klanten › Aanvragen, waar "
-"je ze goedkeurt of afwijst. Goedgekeurde kopers worden in de klantgroep "
-"geplaatst die je kiest."
+"B2B Suite voegt toe: een zakelijk registratieformulier, waaraan je je eigen "
+"bedrijfsvelden kunt toevoegen. Nieuwe aanvragen verschijnen onder Klanten › "
+"Aanvragen, waar je ze goedkeurt of afwijst. Goedgekeurde kopers worden in de "
+"klantgroep geplaatst die je kiest."
 
 #: app/Services/TranslationStrings.php:1748
 msgid "Does it work with both classic checkout and the Checkout Blocks?"
@@ -9596,10 +9616,10 @@ msgid ""
 "credit limits, RFQ/quoting, VIES VAT validation, and the REST API. The core "
 "group pricing, hidden prices, registration and bulk order form are free."
 msgstr ""
-"Pro voegt bedrijfsaccounts toe (meerdere kopers onder één account), betaling "
-"op rekening en kredietlimieten, RFQ/offertes, VIES-btw-validatie en de REST "
-"API. De basisfuncties groepsprijzen, verborgen prijzen, registratie en het "
-"bulkbestelformulier zijn gratis."
+"Pro voegt toe: bedrijfsaccounts (meerdere kopers onder één account), "
+"betaling op rekening en kredietlimieten, RFQ/offertes, VIES-btw-validatie en "
+"de REST API. De basisfuncties groepsprijzen, verborgen prijzen, registratie "
+"en het formulier voor bulkbestellingen zijn gratis."
 
 #: app/Services/TranslationStrings.php:1752
 msgid "Is my data removed if I uninstall the plugin?"
@@ -9611,9 +9631,9 @@ msgid ""
 "you want a clean removal, enable data deletion under Settings › Data & "
 "uninstall before removing the plugin."
 msgstr ""
-"Standaard worden je B2B-gegevens bewaard, zodat er niets verloren gaat als "
-"je de plugin opnieuw activeert. Wil je alles netjes verwijderen, schakel dan "
-"het verwijderen van gegevens in onder Instellingen › Gegevens en verwijderen "
+"Standaard worden je B2B-gegevens bewaard, zodat er niets verloren gaat bij "
+"het opnieuw activeren. Wil je alles netjes verwijderen, schakel dan "
+"verwijdering van gegevens in onder Instellingen › Gegevens en verwijderen "
 "voordat je de plugin verwijdert."
 
 #: app/Services/TranslationStrings.php:1756
@@ -9634,16 +9654,16 @@ msgid ""
 "AI alt text and image SEO, plus smart local compression and WebP — built for "
 "busy WordPress media libraries."
 msgstr ""
-"AI-alttekst en afbeeldings-SEO, plus slimme lokale compressie en WebP — "
+"AI-alt-text en afbeeldings-SEO, plus slimme lokale compressie en WebP — "
 "gemaakt voor drukke WordPress-mediabibliotheken."
 
 #: app/Services/TranslationStrings.php:1760
 msgid "AI alt text, image titles & file renaming"
-msgstr "AI-alttekst, afbeeldingstitels en bestanden hernoemen"
+msgstr "AI-alt-text, afbeeldingstitels en bestanden hernoemen"
 
 #: app/Services/TranslationStrings.php:1761
 msgid "Smart local image compression, WebP & restore"
-msgstr "Slimme lokale afbeeldingscompressie, WebP en herstellen"
+msgstr "Slimme lokale afbeeldingscompressie, WebP en terugzetten"
 
 #: app/Services/TranslationStrings.php:1762
 msgid "SEO audit dashboard & generic-alt detection"
@@ -9655,7 +9675,7 @@ msgstr "65+ talen, gebruik je eigen API-sleutel (Claude / GPT / Gemini)"
 
 #: app/Services/TranslationStrings.php:1764
 msgid "Learn more"
-msgstr "Meer informatie"
+msgstr "Lees verder"
 
 #: app/Services/TranslationStrings.php:1776
 msgid "Bulk order"
@@ -9689,7 +9709,7 @@ msgstr "In veelvouden van %d"
 
 #: app/Services/TranslationStrings.php:1784
 msgid "Order rules:"
-msgstr "Bestelregels:"
+msgstr "Regels voor bestellingen:"
 
 #: app/Services/TranslationStrings.php:1787
 #: app/Services/TranslationStrings.php:1827
@@ -9754,31 +9774,33 @@ msgstr "%d stuks"
 #: app/Services/TranslationStrings.php:1805
 #, php-format
 msgid "%d item added to your cart."
-msgstr "%d artikel aan je winkelwagen toegevoegd."
+msgstr "%d item aan je winkelwagen toegevoegd."
 
 #. translators: %d: number of items added
 #: app/Services/TranslationStrings.php:1807
 #, php-format
 msgid "%d items added to your cart."
-msgstr "%d artikelen aan je winkelwagen toegevoegd."
+msgstr "%d items aan je winkelwagen toegevoegd."
 
 #. translators: %d: number of items that could not be added
 #: app/Services/TranslationStrings.php:1809
 #, php-format
 msgid "%d could not be added — hover the red cell for the reason."
-msgstr "%d kon niet worden toegevoegd — beweeg over de rode cel voor de reden."
+msgstr ""
+"%d kon niet worden toegevoegd — door over de rode cel te hoveren zie je de "
+"reden."
 
 #. translators: %d: number of items that could not be added
 #: app/Services/TranslationStrings.php:1811
 #, php-format
 msgid "%d could not be added — hover the red cells for the reasons."
 msgstr ""
-"%d konden niet worden toegevoegd — beweeg over de rode cellen voor de "
-"redenen."
+"%d konden niet worden toegevoegd — door over de rode cellen te hoveren zie "
+"je de redenen."
 
 #: app/Services/TranslationStrings.php:1823
 msgid "Search products by name or SKU"
-msgstr "Zoek producten op naam of SKU"
+msgstr "Producten zoeken op naam of SKU"
 
 #: app/Services/TranslationStrings.php:1824
 msgid "All categories"
@@ -9902,13 +9924,13 @@ msgstr "%d producten"
 #: app/Services/TranslationStrings.php:1870
 #, php-format
 msgid "%d item"
-msgstr "%d artikel"
+msgstr "%d item"
 
 #. translators: %d: total quantity (plural)
 #: app/Services/TranslationStrings.php:1872
 #, php-format
 msgid "%d items"
-msgstr "%d artikelen"
+msgstr "%d items"
 
 #: app/Services/TranslationStrings.php:1874
 msgid "Saved lists"
@@ -9929,18 +9951,20 @@ msgstr "Geef deze lijst een naam, bijv. Maandelijkse aanvulling"
 #: app/Services/TranslationStrings.php:1879
 msgid "Set a quantity on at least one product to save a list."
 msgstr ""
-"Stel een hoeveelheid in op minstens één product om een lijst op te slaan."
+"Stel een hoeveelheid in op minstens één product om een lijst te kunnen "
+"opslaan."
 
 #: app/Services/TranslationStrings.php:1880
 msgid "List loaded — review the quantities, then add to cart."
 msgstr ""
-"Lijst geladen — controleer de hoeveelheden en voeg dan toe aan winkelwagen."
+"Lijst geladen — beoordeel de hoeveelheden en ga daarna verder met toevoegen "
+"aan de winkelwagen."
 
 #: app/Services/TranslationStrings.php:1881
 msgid "No saved lists yet. Build an order above and save it here."
 msgstr ""
-"Nog geen opgeslagen lijsten. Stel hierboven een bestelling samen en sla deze "
-"hier op."
+"Nog geen opgeslagen lijsten. Stel hierboven een bestelling samen; je kunt "
+"deze hier opslaan."
 
 #: app/Services/TranslationStrings.php:1884
 msgid "Load"
@@ -9989,7 +10013,7 @@ msgstr "Persoonlijk maken"
 msgid "No saved lists yet. Build an order on the bulk order page and save it."
 msgstr ""
 "Nog geen opgeslagen lijsten. Stel een bestelling samen op de "
-"bulkbestelpagina en sla deze op."
+"bulkbestelpagina; daar kun je deze opslaan."
 
 #: app/Services/TranslationStrings.php:1936
 msgid "New message"
@@ -9997,7 +10021,7 @@ msgstr "Nieuw bericht"
 
 #: app/Services/TranslationStrings.php:1937
 msgid "No messages yet. Start a conversation with the store."
-msgstr "Nog geen berichten. Start een gesprek met de winkel."
+msgstr "Nog geen berichten. Start een conversatie met de winkel."
 
 #: app/Services/TranslationStrings.php:1939
 msgid "Subject"
@@ -10023,7 +10047,7 @@ msgstr "Opgelost"
 #: app/Services/TranslationStrings.php:1948
 #: app/Services/TranslationStrings.php:1982
 msgid "Refresh"
-msgstr "Vernieuwen"
+msgstr "Verversen"
 
 #: app/Services/TranslationStrings.php:1949
 #: app/Services/TranslationStrings.php:1983
@@ -10037,7 +10061,7 @@ msgstr "Enter om te versturen · Shift+Enter voor een nieuwe regel"
 #: app/Services/TranslationStrings.php:1951
 #: app/Services/TranslationStrings.php:1984
 msgid "items"
-msgstr "artikelen"
+msgstr "items"
 
 #: app/Services/TranslationStrings.php:1952
 #: app/Services/TranslationStrings.php:1985
@@ -10054,7 +10078,7 @@ msgid ""
 "buyer is emailed; resolve a thread once it is handled."
 msgstr ""
 "Vragen en onderhandelingen van je zakelijke klanten. Reageer hier en de "
-"koper ontvangt een e-mail; markeer een gesprek als opgelost zodra het is "
+"koper ontvangt een e-mail; markeer een thread als opgelost zodra deze is "
 "afgehandeld."
 
 #: app/Services/TranslationStrings.php:1969
@@ -10067,7 +10091,7 @@ msgstr "Alle"
 
 #: app/Services/TranslationStrings.php:1973
 msgid "No conversations yet"
-msgstr "Nog geen gesprekken"
+msgstr "Nog geen conversaties"
 
 #. translators: %s: number of unread messages
 #: app/Services/TranslationStrings.php:1975
@@ -10077,7 +10101,7 @@ msgstr "%s nieuw"
 
 #: app/Services/TranslationStrings.php:1976
 msgid "Select a conversation to read and reply."
-msgstr "Selecteer een gesprek om te lezen en te reageren."
+msgstr "Selecteer een conversatie om te lezen en te reageren."
 
 #: app/Services/TranslationStrings.php:1977
 msgid "Reopen"
@@ -10105,26 +10129,26 @@ msgstr "Omgezet naar een offerte."
 
 #: app/Services/TranslationStrings.php:1992
 msgid "Delete conversation?"
-msgstr "Gesprek verwijderen?"
+msgstr "Conversatie verwijderen?"
 
 #: app/Services/TranslationStrings.php:1993
 msgid ""
 "This permanently removes the conversation and all its messages. This can’t "
 "be undone."
 msgstr ""
-"Hiermee worden het gesprek en alle berichten definitief verwijderd. Dit kan "
+"Dit zal de conversatie en alle berichten definitief verwijderen. Dit kan "
 "niet ongedaan worden gemaakt."
 
 #: app/Storefront/BulkOrderForm.php:56
 msgid "B2B bulk order form"
-msgstr "B2B-bulkbestelformulier"
+msgstr "B2B-formulier voor bulkbestellingen"
 
 #: app/Storefront/BulkOrderForm.php:59
 msgid ""
 "A fast order form where buyers set quantities across many products at once."
 msgstr ""
-"Een snel bestelformulier waar kopers hoeveelheden voor veel producten "
-"tegelijk instellen."
+"Een snel formulier om te bestellen, waarin kopers hoeveelheden voor veel "
+"producten tegelijk instellen."
 
 #: app/Storefront/BulkOrderForm.php:102
 msgid "Log in to your trade account to order in bulk."
@@ -10144,7 +10168,7 @@ msgstr ""
 
 #: app/Storefront/MessageCentre.php:99
 msgid "Please sign in to message the store."
-msgstr "Log in om de winkel een bericht te sturen."
+msgstr "Je moet je aanmelden om de winkel een bericht te sturen."
 
 #: app/Storefront/PurchaseListsAccount.php:86
 msgid "Purchase Lists"
@@ -10152,11 +10176,11 @@ msgstr "Inkooplijsten"
 
 #: app/Storefront/PurchaseOrder.php:62
 msgid "Purchase order number"
-msgstr "Inkoopordernummer"
+msgstr "Nummer van de inkoopbestelling"
 
 #: app/Storefront/PurchaseOrder.php:63
 msgid "Purchase order number (optional)"
-msgstr "Inkoopordernummer (optioneel)"
+msgstr "Nummer van de inkoopbestelling (optioneel)"
 
 #: app/Storefront/Reorder.php:57
 msgid "Order again"
@@ -10177,23 +10201,23 @@ msgstr "Je hebt geen toestemming om die bestelling opnieuw te bestellen."
 #, php-format
 msgid "%d item from your order was added to the cart."
 msgid_plural "%d items from your order were added to the cart."
-msgstr[0] "%d artikel uit je bestelling is aan de winkelwagen toegevoegd."
-msgstr[1] "%d artikelen uit je bestelling zijn aan de winkelwagen toegevoegd."
+msgstr[0] "%d item uit je bestelling is aan de winkelwagen toegevoegd."
+msgstr[1] "%d items uit je bestelling zijn aan de winkelwagen toegevoegd."
 
 #. translators: %d: number of items skipped
 #: app/Storefront/Reorder.php:138
 #, php-format
 msgid "%d item was unavailable and skipped."
 msgid_plural "%d items were unavailable and skipped."
-msgstr[0] "%d artikel was niet beschikbaar en is overgeslagen."
-msgstr[1] "%d artikelen waren niet beschikbaar en zijn overgeslagen."
+msgstr[0] "%d item was niet beschikbaar en is overgeslagen."
+msgstr[1] "%d items waren niet beschikbaar en zijn overgeslagen."
 
 #: app/Storefront/Reorder.php:149
 msgid ""
 "None of those items could be reordered — they may be out of stock or no "
 "longer sold."
 msgstr ""
-"Geen van die artikelen kon opnieuw worden besteld — ze zijn mogelijk niet op "
+"Geen van die items kon opnieuw worden besteld — ze zijn mogelijk niet op "
 "voorraad of worden niet meer verkocht."
 
 #: app/Storefront/TaxToggle.php:142
@@ -10307,7 +10331,7 @@ msgstr[1] ""
 
 #: app/Support/HealthCheck.php:134 app/Support/HealthCheck.php:273
 msgid "Review price rules"
-msgstr "Prijsregels bekijken"
+msgstr "Prijsregels beoordelen"
 
 #. translators: %d: number of products or categories
 #: app/Support/HealthCheck.php:167
@@ -10327,7 +10351,7 @@ msgstr[1] ""
 
 #: app/Support/HealthCheck.php:170 app/Support/HealthCheck.php:186
 msgid "Review order quantities"
-msgstr "Bestelhoeveelheden bekijken"
+msgstr "Hoeveelheden per bestelling beoordelen"
 
 #. translators: %d: number of rules
 #: app/Support/HealthCheck.php:183
@@ -10351,16 +10375,17 @@ msgid_plural ""
 "%d order minimums are paused. Imported order minimums were paused when B2B "
 "Suite started enforcing them; switch on the ones you want."
 msgstr[0] ""
-"%d bestelminimum is gepauzeerd. Geïmporteerde bestelminimums zijn gepauzeerd "
-"toen B2B Suite ze ging afdwingen; zet de minimums aan die je wilt gebruiken."
+"%d minimumbestelling is gepauzeerd. Geïmporteerde minimumbestellingen zijn "
+"gepauzeerd toen B2B Suite ze ging afdwingen; zet de minimumbestellingen aan "
+"die je wilt gebruiken."
 msgstr[1] ""
-"%d bestelminimums zijn gepauzeerd. Geïmporteerde bestelminimums zijn "
-"gepauzeerd toen B2B Suite ze ging afdwingen; zet de minimums aan die je wilt "
-"gebruiken."
+"%d minimumbestellingen zijn gepauzeerd. Geïmporteerde minimumbestellingen "
+"zijn gepauzeerd toen B2B Suite ze ging afdwingen; zet de minimumbestellingen "
+"aan die je wilt gebruiken."
 
 #: app/Support/HealthCheck.php:203
 msgid "Review order minimums"
-msgstr "Bestelminimums bekijken"
+msgstr "Minimumbestellingen beoordelen"
 
 #: app/Support/HealthCheck.php:224
 msgid ""
@@ -10428,7 +10453,7 @@ msgstr "B2B-winkelcontrole"
 
 #: app/Support/HealthCheck.php:408
 msgid "The B2B setup looks right"
-msgstr "De B2B-instelling ziet er goed uit"
+msgstr "De B2B-setup ziet er goed uit"
 
 #: app/Support/HealthCheck.php:411
 msgid ""
@@ -10440,7 +10465,7 @@ msgstr ""
 
 #: app/Support/HealthCheck.php:422
 msgid "The B2B setup has problems to fix"
-msgstr "De B2B-instelling heeft problemen die opgelost moeten worden"
+msgstr "De B2B-setup heeft problemen die opgelost moeten worden"
 
 #: app/Support/HealthCheck.php:429
 msgid "Open the B2B Suite dashboard"
@@ -10452,7 +10477,7 @@ msgstr "Bezorgbaarheid van B2B-e-mails"
 
 #: app/Support/MailHealth.php:62
 msgid "B2B emails are sent through a mail service"
-msgstr "B2B-e-mails worden verstuurd via een maildienst"
+msgstr "B2B-e-mails worden verzonden via een maildienst"
 
 #: app/Support/MailHealth.php:65
 msgid ""
@@ -10513,7 +10538,7 @@ msgid ""
 "is running PHP %2$s, so the plugin is paused."
 msgstr ""
 "Softminal B2B & Wholesale for WooCommerce heeft PHP %1$s of nieuwer nodig. "
-"Je site draait op PHP %2$s, dus de plugin is gepauzeerd."
+"Op je site wordt PHP %2$s uitgevoerd, dus de plugin is gepauzeerd."
 
 #~ msgid ""
 #~ "Searches the B2B customers (everyone assigned to a customer group) by "

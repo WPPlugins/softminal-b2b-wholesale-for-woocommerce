@@ -8,6 +8,7 @@ if (!defined('ABSPATH')) {
 
 use SoftminalB2B\Models\Group;
 use SoftminalB2B\Pricing\Context;
+use SoftminalB2B\Pricing\Resolver;
 
 /**
  * "View as" — the visual preview engine (FEATURES A7, upgraded in 1.2.0).
@@ -52,6 +53,12 @@ class ViewAsCustomer
         // wp_loaded:1 keeps every price computation in the request — page
         // render AND ajax refreshes — inside the same preview.
         add_action('wp_loaded', [self::class, 'restoreFromCookie'], 1);
+
+        // Shopper-facing REST calls (the Blocks cart and checkout via the
+        // Store API, the bulk order form, the Pro matrix) are restored here,
+        // after WordPress has authenticated the request. Admin API routes are
+        // never matched, so the SPA keeps seeing the merchant's own data.
+        add_filter('rest_pre_dispatch', [self::class, 'restoreForRestRequest'], 10, 3);
         add_action('template_redirect', [self::class, 'handleRequest'], 1);
         add_filter('smb2b_pricing_context_user', [self::class, 'filterContextUser']);
         add_filter('smb2b_pricing_context_group', [self::class, 'filterContextGroup'], 10, 2);
@@ -65,9 +72,10 @@ class ViewAsCustomer
     }
 
     /**
-     * Rehydrate the preview from the signed cookie on frontend requests only.
-     * wp_loaded also fires for wp-admin, admin-ajax and REST — all excluded,
-     * so the preview can never bleed into admin screens or API responses.
+     * Rehydrate the preview from the signed cookie on frontend page requests.
+     * wp_loaded also fires for wp-admin, admin-ajax and REST — all excluded
+     * here. Shopper REST routes are handled by restoreForRestRequest(), so the
+     * preview never bleeds into admin screens or admin API responses.
      */
     public static function restoreFromCookie(): void
     {
@@ -88,6 +96,85 @@ class ViewAsCustomer
             self::$preview = $stored;
             Context::flush();
         }
+    }
+
+    /**
+     * Keep a preview alive on the shopper REST routes. Without this, a Blocks
+     * cart in preview fell back to the merchant's own prices on the first
+     * quantity change, and the matrix could not add to the cart at all.
+     *
+     * A Store API checkout submitted while previewing is refused, matching
+     * the classic checkout block in blockCheckout().
+     *
+     * @param mixed            $result
+     * @param \WP_REST_Server  $server
+     * @param \WP_REST_Request $request
+     * @return mixed
+     */
+    public static function restoreForRestRequest($result, $server, $request)
+    {
+        if ($result !== null || !$request instanceof \WP_REST_Request) {
+            return $result;
+        }
+
+        $route = (string) $request->get_route();
+
+        if (!self::isShopperRoute($route) || !current_user_can(self::capability())) {
+            return $result;
+        }
+
+        if (self::$preview === null) {
+            $stored = self::fromCookie();
+
+            if ($stored === null) {
+                return $result;
+            }
+
+            self::$preview = $stored;
+            Context::flush();
+            Resolver::flushRequestMemo();
+        }
+
+        if ($request->get_method() === 'POST' && preg_match('#^/wc/store(/v\d+)?/checkout#', $route)) {
+            return new \WP_Error(
+                'smb2b_view_as_checkout',
+                __('You are previewing the shop as someone else — stop the preview before placing an order.', 'softminal-b2b-wholesale-for-woocommerce'),
+                ['status' => 403]
+            );
+        }
+
+        return $result;
+    }
+
+    /**
+     * Routes a shopper's browser calls while browsing the storefront. Only
+     * these may carry a preview; everything else (admin API, AI Connect,
+     * other plugins) keeps the real signed-in user.
+     */
+    public static function isShopperRoute(string $route): bool
+    {
+        $prefixes = (array) apply_filters('smb2b_view_as_rest_prefixes', [
+            '/wc/store/',
+            '/' . SMB2B_API_NAMESPACE . '/storefront/',
+        ]);
+
+        foreach ($prefixes as $prefix) {
+            if (is_string($prefix) && $prefix !== '' && str_starts_with($route, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * End the preview for the rest of this request (cookie untouched). Used
+     * by the verify suite to leave no state behind.
+     */
+    public static function reset(): void
+    {
+        self::$preview = null;
+        Context::flush();
     }
 
     private static function isRestRequest(): bool

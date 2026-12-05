@@ -4,7 +4,7 @@ Tags: wholesale, b2b, wholesale pricing, woocommerce wholesale, bulk order
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.txt
 
@@ -22,8 +22,6 @@ Turn WooCommerce into a real B2B & wholesale store: group pricing, hidden prices
 
 Softminal B2B Suite is built around a **single pricing pipeline**, so every discount, hidden price and quantity rule is resolved one way. That means your B2B pricing is correct everywhere — the shop, the product page, the cart and the block checkout — with no surprise prices at checkout.
 
-**Run one store for both B2B and B2C.** Retail shoppers keep their normal prices while approved trade customers see wholesale rates, net terms and quotes. B2B rules only ever apply to buyers in a group, so a retail shopper can never be shown a wholesale price by accident — or switch it into a login-only wholesale store whenever you want.
-
 **Requires WooCommerce 8.0 or newer.** Softminal B2B Suite extends your existing WooCommerce store; it does not work on its own.
 
 ### 🎯 Why store owners choose Softminal B2B Suite
@@ -32,7 +30,6 @@ Softminal B2B Suite is built around a **single pricing pipeline**, so every disc
 * **⚙️ One pricing engine, always correct** — every price flows through a single resolver, so wholesale and B2B prices match on the shop, product page, cart and block checkout. No conflicting filters, no checkout surprises.
 * **🧩 Everything in one plugin** — one WooCommerce wholesale plugin and B2B plugin that covers pricing, hidden prices, trade registration, company accounts, net terms, quotes, quantity rules and a bulk order form, instead of stitching five plugins together.
 * **🔄 Switch without breaking your catalogue** — move your groups, customers and price rules over from B2BKing, Wholesale Suite or WholesaleX. Every import previews first, so you see exactly what will change before a single row is written.
-* **💬 Free buyer messaging** — talk to trade customers from a unified Inbox in your admin, included at no cost.
 * **🤖 Ask your store, safely** — connect Claude or another AI app and get answers from your live store data. It only reads until you allow changes, and you confirm every change first.
 * **🕑 24/7 priority support** — a real support team, available around the clock, with priority help so you're never stuck.
 * **⚡ Modern & compatible** — HPOS-ready, works with the WooCommerce Cart & Checkout Blocks, and plays nicely with multilingual (WPML, Polylang) and multi-currency stores.
@@ -67,17 +64,6 @@ Softminal B2B Suite is built around a **single pricing pipeline**, so every disc
 * **🏪 Multivendor (Dokan)** — run B2B on a Dokan marketplace: vendor-scoped wholesale pricing, per-vendor invoices, marketplace trade registration and cross-vendor bulk ordering, with a "B2B Pricing" tab in each vendor's dashboard. Via the free **Softminal B2B for Dokan** add-on (requires Pro).
 * **📇 FluentCRM integration** — sync trade customers into FluentCRM tagged with their group and application status, start automations when an application arrives or is approved or a customer changes tier, segment campaigns by B2B group, and use B2B merge tags in emails. With Pro, B2B companies become FluentCRM companies, and quotes, overdue invoices, held orders and credit limits trigger automations too. Optional, off until you switch it on.
 * **🤖 AI Connect** — connect Claude or any AI app that supports MCP, and ask about your store in plain words: what a customer pays, which applications are waiting, what a new price rule would do. It reads by default. It makes changes only when you allow it, shows you each change first, and logs everything. Customer emails stay hidden unless you share them. Needs WordPress 6.9 or newer.
-* **🔌 Developer-ready** — a REST API and signed outbound webhooks for ERP, CRM and automation.
-
-Every price change flows through one resolver, so B2B pricing is correct on the shop, the product page, the cart and the block checkout alike. The plugin is HPOS-compatible and works with WooCommerce Cart & Checkout Blocks.
-
-### 🏪 Multivendor marketplaces (Dokan)
-
-Running a Dokan marketplace? The free **Softminal B2B for Dokan** bridge makes the whole suite vendor-aware: the marketplace owner sets wholesale pricing scoped to a vendor's catalogue, every multi-vendor order produces one invoice per vendor, the bulk order form shows which vendor sells each product, and each vendor gets a "B2B Pricing" tab in their Dokan dashboard to manage their own wholesale prices. The bridge is a free download unlocked by your Pro licence (it needs B2B Suite Pro and Dokan active).
-
-### 🌍 Works with multilingual & multi-currency stores
-
-Price, quantity and buy-X-get-Y rules apply across translations (WPML and Polylang). Softminal B2B Suite always works in your store's base currency and leaves conversion to your currency switcher, so prices stay correct when one is active.
 
 ### ⭐ Free vs Pro
 
@@ -85,27 +71,11 @@ The free plugin already gives you customer-group wholesale pricing, hidden price
 
 Advanced modules — **company accounts, net terms & credit, request-a-quote, category-level quantity rules, the variation order grid, quantity price tables, shared company purchase lists, VIES VAT validation, private catalogue, role-gated methods, premium invoice designs, the webhooks API and AI Connect for companies, quotes and credit** — are part of the [Pro add-on](https://b2bsuitewp.com).
 
-**🕑 24/7 priority support.** Questions never wait for business hours — our team is available around the clock, and Pro customers get priority responses. [Get support](https://support.softminal.com) any time.
-
 WooCommerce is a trademark of Automattic Inc. Softminal B2B Suite for WooCommerce is an independent plugin developed by Softminal and is not affiliated with, endorsed by, or sponsored by Automattic or WooCommerce. The name is used only to indicate compatibility.
 
 == Video ==
 
-A guided tour of Softminal B2B Suite, shown in a real WooCommerce store — from putting buyers into priced groups through to quotes, net terms and a bulk order pad.
-
-Watch it at the top of this page, or on [YouTube](https://www.youtube.com/watch?v=qSbU4mnfwI0).
-
-What the tour covers:
-
-* **Customer group pricing** — Wholesale, Distributor, VIP, each priced its own way: percentage off, amount off or a fixed trade price, by product, category, tag or quantity band.
-* **Hidden prices & trade sign-up** — prices stay hidden from the public until a buyer applies on a form you build by dragging fields, and you approve them.
-* **Company accounts & net terms** — one shared account for a business, with colleagues, roles, a spend limit, pay-on-account against a credit limit and automatic overdue reminders.
-* **Request a quote** — a buyer asks to negotiate, you counter line by line, they accept, and it becomes an order.
-* **Bulk order form** — an order pad with forty SKUs on one screen, or pasted straight from a CSV.
-* **One pricing engine** — why the price you promised is the price at checkout, on the shop, the cart and the block checkout alike, HPOS-ready and cached.
-* **Migration** — importing from B2BKing or WholesaleX with a full preview before a single row changes.
-
-More walkthroughs live on the [blog](https://b2bsuitewp.com/blog) and in the [documentation](https://b2bsuitewp.com/docs).
+A guided tour of Softminal B2B Suite in a real WooCommerce store: customer group pricing, hidden prices and trade sign-up, company accounts and net terms, quotes, the bulk order form, and migrating from B2BKing or WholesaleX. Watch it at the top of this page or on [YouTube](https://www.youtube.com/watch?v=qSbU4mnfwI0). More walkthroughs live on the [blog](https://b2bsuitewp.com/blog) and in the [documentation](https://b2bsuitewp.com/docs).
 
 == Installation ==
 
@@ -160,7 +130,7 @@ B2B Suite sends nothing anywhere by itself. Data goes only to the AI app you con
 
 Yes. Rules apply across WPML and Polylang translations. Softminal B2B Suite uses your store's base currency and lets your currency-switcher plugin convert prices for display.
 
-== Advanced use ==
+= Can developers extend Softminal B2B Suite? =
 
 Softminal B2B Suite is built to be extended, so developers can wire it into other systems and change its behaviour without editing the plugin.
 
@@ -179,6 +149,10 @@ Softminal B2B Suite is built to be extended, so developers can wire it into othe
 * `smb2b_invoice_data` / `smb2b_invoice_templates` — customise invoice content or register your own PDF designs.
 
 Core hooks use the `smb2b_` prefix; Pro hooks use `smb2bpro_`. The full hook reference, REST API details and setup guides are in the [developer documentation](https://b2bsuitewp.com/docs).
+
+= Where is the source code for the compiled JavaScript and CSS? =
+
+The JavaScript and CSS in the `assets/` folder are compiled with Vite from Vue 3 source files. The full, human-readable source (the `resources/` folder, `package.json` and `vite.config.js`) is public at [github.com/softminal/softminal-b2b-wholesale-for-woocommerce-public](https://github.com/softminal/softminal-b2b-wholesale-for-woocommerce-public). To build the assets yourself, run `yarn install` and then `yarn prod` (or `npm install` and `npm run prod`).
 
 == External services ==
 
@@ -218,6 +192,13 @@ No data is sent to either provider unless you enable it and add its keys.
 15. Registration form builder — drag fields onto the form, arrange them in columns, set each field's options and rules, and preview the real form. No code, all free.
 
 == Changelog ==
+
+= 1.5.3 (5 Dec, 2026) =
+* Fixed: "View shop as" now keeps the previewed prices in the block cart and checkout, the bulk order form and the variation matrix. Before, the block cart went back to your own prices after the first change.
+* Fixed: placing an order from the block checkout is refused while you preview the shop as someone else, like the classic checkout.
+* Fixed: an admin list could show old data right after you saved, for example a new customer group did not appear until you reloaded the page.
+* Improved: Dutch translation follows the WordPress Dutch glossary.
+* Improved: the plugin description on WordPress.org is shorter, so it is no longer cut off.
 
 = 1.5.2 (23 Nov, 2026) =
 * Security: guests can no longer see prices through the store's API, variation prices or price ranges when prices are hidden.
@@ -367,6 +348,9 @@ No data is sent to either provider unless you enable it and add its keys.
 * Initial release: customer-group pricing, hidden prices, trade registration and approval, quantity rules, bulk order form, buy-X-get-Y, reorder, PO numbers and an ex/inc VAT toggle.
 
 == Upgrade Notice ==
+
+= 1.5.3 =
+Fixes "View shop as" in the block cart and admin lists that did not refresh after a save. No settings change and no database update.
 
 = 1.5.2 =
 Security release. Recommended for all stores. No settings change and no database update.
